@@ -170,7 +170,7 @@ Item {
                 spacing: 12
 
                 Button {
-                    text: "About Qt"
+                    text: qsTranslate("AboutDialog", "About Qt")
                     onClicked: root.dialogController.showAboutQt()
                 }
 

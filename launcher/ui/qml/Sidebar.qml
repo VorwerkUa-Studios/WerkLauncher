@@ -183,7 +183,7 @@ Rectangle {
             radius: Theme.radiusMd
         }
         StyledMenuItem {
-            text: qsTranslate("MainWindow", "Статистика часу")
+            text: qsTranslate("MainWindow", "Playtime Statistics")
             visible: launcherController && launcherController.hasStatisticsAction()
             onTriggered: launcherController.on_actionStatistics_triggered()
         }
@@ -193,7 +193,7 @@ Rectangle {
             onTriggered: launcherController.on_actionDonatello_triggered()
         }
         StyledMenuItem {
-            text: qsTranslate("MainWindow", "Дискорд")
+            text: qsTranslate("MainWindow", "Discord")
             visible: launcherController && launcherController.hasDiscordAction()
             onTriggered: launcherController.on_actionDISCORD_triggered()
         }

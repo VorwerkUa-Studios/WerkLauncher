@@ -5213,3 +5213,1055 @@ msgstr "Грати в Minecraft з піратським акаунтом."
 msgctxt "MainWindow"
 msgid "Invalid nickname or password. Please check your credentials and try again."
 msgstr "Неправильний нікнейм або пароль. Будь ласка, перевірте дані та спробуйте ще раз."
+
+msgctxt "LauncherPage|"
+msgid "Launcher"
+msgstr "Лаунчер"
+
+msgctxt "LauncherPage|"
+msgid "Appearance"
+msgstr "Зовнішній вигляд"
+
+msgctxt "LauncherPage|"
+msgid "Application theme"
+msgstr "Тема програми"
+
+msgctxt "LauncherPage|"
+msgid "Accent color"
+msgstr "Акцентний колір"
+
+msgctxt "LauncherPage|"
+msgid "Select Color"
+msgstr "Обрати колір"
+
+msgctxt "LauncherPage|"
+msgid "Icon theme"
+msgstr "Тема значків"
+
+msgctxt "LauncherPage|"
+msgid "Flat"
+msgstr "Плоска"
+
+msgctxt "LauncherPage|"
+msgid "Colored"
+msgstr "Кольорова"
+
+msgctxt "LauncherPage|"
+msgid "White"
+msgstr "Світла"
+
+msgctxt "LauncherPage|"
+msgid "Background Image"
+msgstr "Фонове зображення"
+
+msgctxt "LauncherPage|"
+msgid "None"
+msgstr "Немає"
+
+msgctxt "LauncherPage|"
+msgid "Choose..."
+msgstr "Обрати..."
+
+msgctxt "LauncherPage|"
+msgid "Clear"
+msgstr "Очистити"
+
+msgctxt "LauncherPage|"
+msgid "Background opacity"
+msgstr "Прозорість фону"
+
+msgctxt "LauncherPage|"
+msgid "Blur background image"
+msgstr "Розмивати фонове зображення"
+
+msgctxt "LauncherPage|"
+msgid "Folders"
+msgstr "Теки"
+
+msgctxt "LauncherPage|"
+msgid "Instances:"
+msgstr "Збірки:"
+
+msgctxt "LauncherPage|"
+msgid "Browse..."
+msgstr "Огляд..."
+
+msgctxt "LauncherPage|"
+msgid "Icons:"
+msgstr "Значки:"
+
+msgctxt "LauncherPage|"
+msgid "Mods:"
+msgstr "Модифікації:"
+
+msgctxt "LauncherPage|"
+msgid "Skins:"
+msgstr "Скіни:"
+
+msgctxt "LauncherPage|"
+msgid "Open"
+msgstr "Відкрити"
+
+msgctxt "LauncherPage|"
+msgid "Updates"
+msgstr "Оновлення"
+
+msgctxt "LauncherPage|"
+msgid "Check for updates on start"
+msgstr "Перевіряти наявність оновлень при запуску"
+
+msgctxt "LauncherPage|"
+msgid "Update channel"
+msgstr "Канал оновлень"
+
+msgctxt "LauncherPage|"
+msgid "Check Now"
+msgstr "Перевірити зараз"
+
+msgctxt "LauncherPage|"
+msgid "Analytics"
+msgstr "Аналітика"
+
+msgctxt "LauncherPage|"
+msgid "Enable analytics"
+msgstr "Увімкнути аналітику"
+
+msgctxt "LauncherPage|"
+msgid "Help improve the launcher by sending anonymous usage statistics"
+msgstr "Допоможіть покращити лаунчер, надсилаючи анонімну статистику використання"
+
+msgctxt "LauncherPage|"
+msgid "Console"
+msgstr "Консоль"
+
+msgctxt "LauncherPage|"
+msgid "Show console while the game is running?"
+msgstr "Показувати консоль під час гри?"
+
+msgctxt "LauncherPage|"
+msgid "Show console when the game crashes?"
+msgstr "Показувати консоль після аварійного завершення гри?"
+
+msgctxt "LauncherPage|"
+msgid "Automatically close console when the game quits?"
+msgstr "Автоматично закривати консоль при виході з гри?"
+
+msgctxt "LauncherPage|"
+msgid "Font"
+msgstr "Шрифт"
+
+msgctxt "LauncherPage|"
+msgid "Choose Font..."
+msgstr "Обрати шрифт..."
+
+msgctxt "LauncherPage|"
+msgid "History limit"
+msgstr "Ліміт журналу"
+
+msgctxt "LauncherPage|"
+msgid "lines"
+msgstr "рядків"
+
+msgctxt "LauncherPage|"
+msgid "Stop logging when limit is reached"
+msgstr "Зупиняти запис журналу при досягненні ліміту"
+
+msgctxt "MinecraftPage|"
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgctxt "MinecraftPage|"
+msgid "Window Size"
+msgstr "Розмір вікна"
+
+msgctxt "MinecraftPage|"
+msgid "Start Minecraft maximized?"
+msgstr "Запускати Minecraft розгорнутим на весь екран?"
+
+msgctxt "MinecraftPage|"
+msgid "Window width:"
+msgstr "Ширина вікна:"
+
+msgctxt "MinecraftPage|"
+msgid "Window height:"
+msgstr "Висота вікна:"
+
+msgctxt "MinecraftPage|"
+msgid "Native library workarounds"
+msgstr "Обхідні шляхи для системних бібліотек"
+
+msgctxt "MinecraftPage|"
+msgid "Use native OpenAL"
+msgstr "Використовувати системний OpenAL"
+
+msgctxt "MinecraftPage|"
+msgid "Use native GLFW"
+msgstr "Використовувати системний GLFW"
+
+msgctxt "MinecraftPage|"
+msgid "Game Time"
+msgstr "Час у грі"
+
+msgctxt "MinecraftPage|"
+msgid "Record game time?"
+msgstr "Записувати час у грі?"
+
+msgctxt "MinecraftPage|"
+msgid "Show game time in the launcher?"
+msgstr "Показувати час у грі в лаунчері?"
+
+msgctxt "JavaPage|"
+msgid "Java"
+msgstr "Java"
+
+msgctxt "JavaPage|"
+msgid "Memory"
+msgstr "Пам'ять"
+
+msgctxt "JavaPage|"
+msgid "Minimum memory allocation"
+msgstr "Мінімальний обсяг пам'яті"
+
+msgctxt "JavaPage|"
+msgid "Maximum memory allocation"
+msgstr "Максимальний обсяг пам'яті"
+
+msgctxt "JavaPage|"
+msgid "PermGen"
+msgstr "PermGen"
+
+msgctxt "JavaPage|"
+msgid "Java Runtime"
+msgstr "Середовище Java"
+
+msgctxt "JavaPage|"
+msgid "Java Path"
+msgstr "Шлях до Java"
+
+msgctxt "JavaPage|"
+msgid "Auto-detect"
+msgstr "Автовизначення"
+
+msgctxt "JavaPage|"
+msgid "Browse..."
+msgstr "Огляд..."
+
+msgctxt "JavaPage|"
+msgid "Test"
+msgstr "Тестувати"
+
+msgctxt "JavaPage|"
+msgid "JVM Arguments"
+msgstr "Аргументи JVM"
+
+msgctxt "LanguagePage|"
+msgid "Language"
+msgstr "Мова"
+
+msgctxt "LanguagePage|"
+msgid "Select application interface language"
+msgstr "Оберіть мову інтерфейсу програми"
+
+msgctxt "MainWindow|"
+msgid "Play"
+msgstr "Грати"
+
+msgctxt "MainWindow|"
+msgid "Running"
+msgstr "У грі"
+
+msgctxt "MainWindow|"
+msgid "Folder"
+msgstr "Тека"
+
+msgctxt "MainWindow|"
+msgid "Edit Instance"
+msgstr "Налаштувати збірку"
+
+msgctxt "MainWindow|"
+msgid "Search instances..."
+msgstr "Пошук збірок..."
+
+msgctxt "MainWindow|"
+msgid "Sort by Name"
+msgstr "За назвою"
+
+msgctxt "MainWindow|"
+msgid "Sort by Last Played"
+msgstr "За останнім запуском"
+
+msgctxt "MainWindow|"
+msgid "Sort by Version"
+msgstr "За версією"
+
+msgctxt "MainWindow|"
+msgid "instance(s)"
+msgstr "збірок"
+
+msgctxt "MainWindow|"
+msgid "Launch"
+msgstr "Запустити"
+
+msgctxt "MainWindow|"
+msgid "Change Icon"
+msgstr "Змінити значок"
+
+msgctxt "MainWindow|"
+msgid "Change Group"
+msgstr "Змінити групу"
+
+msgctxt "MainWindow|"
+msgid "Minecraft Folder"
+msgstr "Тека Minecraft"
+
+msgctxt "MainWindow|"
+msgid "Config Folder"
+msgstr "Тека конфігурації"
+
+msgctxt "MainWindow|"
+msgid "Create Shortcut"
+msgstr "Створити ярлик"
+
+msgctxt "MainWindow|"
+msgid "Export"
+msgstr "Експорт"
+
+msgctxt "MainWindow|"
+msgid "Export instance..."
+msgstr "Експортувати збірку..."
+
+msgctxt "MainWindow|"
+msgid "Modrinth (WIP)"
+msgstr "Modrinth (в розробці)"
+
+msgctxt "MainWindow|"
+msgid "Delete"
+msgstr "Видалити"
+
+msgctxt "MainWindow|"
+msgid "Copy Instance"
+msgstr "Копіювати збірку"
+
+msgctxt "MainWindow|"
+msgid "Add Instance"
+msgstr "Створити збірку"
+
+msgctxt "MainWindow|"
+msgid "Folders"
+msgstr "Теки"
+
+msgctxt "MainWindow|"
+msgid "Settings"
+msgstr "Налаштування"
+
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr "Довідка"
+
+msgctxt "MainWindow|"
+msgid "Manage Accounts"
+msgstr "Керування акаунтами"
+
+msgctxt "MainWindow|"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "MainWindow|"
+msgid "Create instance"
+msgstr "Створити збірку"
+
+msgctxt "MainWindow|"
+msgid "Create group"
+msgstr "Створити групу"
+
+msgctxt "MainWindow|"
+msgid "Delete group '%1'"
+msgstr "Видалити групу '%1'"
+
+msgctxt "MainWindow|"
+msgid "No Default Account"
+msgstr "Без типового акаунта"
+
+msgctxt "MainWindow|"
+msgid "No accounts added!"
+msgstr "Не додано жодного акаунта!"
+
+msgctxt "MainWindow|"
+msgid "View Instance Folder"
+msgstr "Відкрити теку збірок"
+
+msgctxt "MainWindow|"
+msgid "View Central Mods Folder"
+msgstr "Відкрити центральну теку модів"
+
+msgctxt "AboutDialog|"
+msgid "WerkLauncher is a free, open source Minecraft launcher with multiple instances management, custom themes and enhanced mod support."
+msgstr "WerkLauncher — це безкоштовний лаунчер Minecraft із відкритим кодом з підтримкою кількох збірок, власних тем та покращеною роботою з модами."
+
+msgctxt "CopyInstanceDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Copy"
+msgstr "Копіювати"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Copy saves?"
+msgstr "Копіювати збереження?"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Group:"
+msgstr "Група:"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Instance name"
+msgstr "Назва збірки"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Keep playtime?"
+msgstr "Зберегти час гри?"
+
+msgctxt "CopyInstanceDialog|"
+msgid "Name:"
+msgstr "Назва:"
+
+msgctxt "CreateShortcutDialog|"
+msgid "Browse..."
+msgstr "Огляд..."
+
+msgctxt "CreateShortcutDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "CreateShortcutDialog|"
+msgid "Create"
+msgstr "Створити"
+
+msgctxt "CreateShortcutDialog|"
+msgid "Create script instead of link"
+msgstr "Створити скрипт замість ярлика"
+
+msgctxt "CreateShortcutDialog|"
+msgid "Server:"
+msgstr "Сервер:"
+
+msgctxt "CreateShortcutDialog|"
+msgid "Set username:"
+msgstr "Вказати ім'я користувача:"
+
+msgctxt "CreateShortcutDialog|"
+msgid "World:"
+msgstr "Світ:"
+
+msgctxt "GameOptionsPage|"
+msgid "Key"
+msgstr "Ключ"
+
+msgctxt "GameOptionsPage|"
+msgid "No game options found."
+msgstr "Параметрів гри не знайдено."
+
+msgctxt "GameOptionsPage|"
+msgid "Value"
+msgstr "Значення"
+
+msgctxt "GroupInputDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "GroupInputDialog|"
+msgid "OK"
+msgstr "Гаразд"
+
+msgctxt "IconPickerDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "IconPickerDialog|"
+msgid "OK"
+msgstr "Гаразд"
+
+msgctxt "IconPickerDialog|"
+msgid "Select Icon"
+msgstr "Вибрати піктограму"
+
+msgctxt "InstanceJavaPage|"
+msgid "..."
+msgstr "..."
+
+msgctxt "InstanceJavaPage|"
+msgid "Auto-detect..."
+msgstr "Автовизначення..."
+
+msgctxt "InstanceJavaPage|"
+msgid "Java path"
+msgstr "Шлях до Java"
+
+msgctxt "InstanceJavaPage|"
+msgid "Maximum memory allocation"
+msgstr "Максимальний обсяг пам'яті"
+
+msgctxt "InstanceJavaPage|"
+msgid "Minimum memory allocation"
+msgstr "Мінімальний обсяг пам'яті"
+
+msgctxt "InstanceJavaPage|"
+msgid "Override JVM arguments"
+msgstr "Перевизначити аргументи JVM"
+
+msgctxt "InstanceJavaPage|"
+msgid "Override Java installation"
+msgstr "Перевизначити версію Java"
+
+msgctxt "InstanceJavaPage|"
+msgid "Override memory settings"
+msgstr "Перевизначити налаштування пам'яті"
+
+msgctxt "InstanceJavaPage|"
+msgid "Test"
+msgstr "Тест"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Automatically close console when the game quits"
+msgstr "Автоматично закривати консоль після виходу з гри"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Console"
+msgstr "Консоль"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Game window"
+msgstr "Вікно гри"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Height"
+msgstr "Висота"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Instance settings"
+msgstr "Налаштування збірки"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Override global console settings"
+msgstr "Перевизначити глобальні налаштування консолі"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Override global game window settings"
+msgstr "Перевизначити глобальні налаштування вікна гри"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Override selected global settings for this instance."
+msgstr "Перевизначити вибрані глобальні налаштування для цієї збірки."
+
+msgctxt "InstanceSettingsPage|"
+msgid "Show console when the game crashes"
+msgstr "Показувати консоль у разі збою гри"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Show console while the game is running"
+msgstr "Показувати консоль під час роботи гри"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Start Minecraft maximized"
+msgstr "Запускати Minecraft розгорнутим"
+
+msgctxt "InstanceSettingsPage|"
+msgid "Width"
+msgstr "Ширина"
+
+msgctxt "JavaPage|"
+msgid "..."
+msgstr "..."
+
+msgctxt "JavaPage|"
+msgid "JVM arguments"
+msgstr "Аргументи JVM"
+
+msgctxt "JavaPage|"
+msgid "Java path"
+msgstr "Шлях до Java"
+
+msgctxt "LauncherPage|"
+msgid "Automatically close console when game quits"
+msgstr "Автоматично закривати консоль після виходу з гри"
+
+msgctxt "LauncherPage|"
+msgid "Console font size:"
+msgstr "Розмір шрифту консолі:"
+
+msgctxt "LauncherPage|"
+msgid "General"
+msgstr "Загальні"
+
+msgctxt "LauncherPage|"
+msgid "Last played"
+msgstr "Останній запуск"
+
+msgctxt "LauncherPage|"
+msgid "Maximum log lines:"
+msgstr "Максимальна кількість рядків журналу:"
+
+msgctxt "LauncherPage|"
+msgid "Minimize to tray on start?"
+msgstr "Згортати в трей під час запуску?"
+
+msgctxt "LauncherPage|"
+msgid "Name"
+msgstr "Назва"
+
+msgctxt "LauncherPage|"
+msgid "Show console when game crashes"
+msgstr "Показувати консоль у разі збою гри"
+
+msgctxt "LauncherPage|"
+msgid "Show console when game starts"
+msgstr "Показувати консоль під час запуску гри"
+
+msgctxt "LauncherPage|"
+msgid "Sort instances by:"
+msgstr "Сортувати збірки за:"
+
+msgctxt "LegacyUpgradePage|"
+msgid "Upgrade is required"
+msgstr "Потрібне оновлення"
+
+msgctxt "LogPage|"
+msgid "Copy"
+msgstr "Копіювати"
+
+msgctxt "LogPage|"
+msgid "No log messages yet."
+msgstr "Повідомлень журналу поки немає."
+
+msgctxt "LogPage|"
+msgid "The instance is not running."
+msgstr "Збірка не запущена."
+
+msgctxt "MainWindow|"
+msgid "Donatello"
+msgstr "Донателло"
+
+msgctxt "MainWindow|"
+msgid "Playtime Statistics"
+msgstr "Статистика часу гри"
+
+msgctxt "MainWindow|"
+msgid "Telegram"
+msgstr "Телеграм"
+
+msgctxt "ModFolderPage|"
+msgid "%1 items"
+msgstr "%1 елементів"
+
+msgctxt "ModFolderPage|"
+msgid "Add files"
+msgstr "Додати файли"
+
+msgctxt "ModFolderPage|"
+msgid "Ascending"
+msgstr "За зростанням"
+
+msgctxt "ModFolderPage|"
+msgid "Clear"
+msgstr "Очистити"
+
+msgctxt "ModFolderPage|"
+msgid "Descending"
+msgstr "За спаданням"
+
+msgctxt "ModFolderPage|"
+msgid "Disable selected"
+msgstr "Вимкнути вибране"
+
+msgctxt "ModFolderPage|"
+msgid "Download"
+msgstr "Завантажити"
+
+msgctxt "ModFolderPage|"
+msgid "Drop files here to add them"
+msgstr "Перетягніть файли сюди, щоб додати їх"
+
+msgctxt "ModFolderPage|"
+msgid "Enable %1"
+msgstr "Увімкнути %1"
+
+msgctxt "ModFolderPage|"
+msgid "Enable selected"
+msgstr "Увімкнути вибране"
+
+msgctxt "ModFolderPage|"
+msgid "Enabled state"
+msgstr "Стан увімкнення"
+
+msgctxt "ModFolderPage|"
+msgid "Filter by name, description, or author..."
+msgstr "Фільтр за назвою, описом або автором..."
+
+msgctxt "ModFolderPage|"
+msgid "Last changed"
+msgstr "Востаннє змінено"
+
+msgctxt "ModFolderPage|"
+msgid "Name"
+msgstr "Назва"
+
+msgctxt "ModFolderPage|"
+msgid "No items match this filter."
+msgstr "Жоден елемент не відповідає фільтру."
+
+msgctxt "ModFolderPage|"
+msgid "Open folder"
+msgstr "Відкрити теку"
+
+msgctxt "ModFolderPage|"
+msgid "Open project page"
+msgstr "Відкрити сторінку проєкту"
+
+msgctxt "ModFolderPage|"
+msgid "Remove selected"
+msgstr "Вилучити вибране"
+
+msgctxt "ModFolderPage|"
+msgid "Sort by"
+msgstr "Сортувати за"
+
+msgctxt "ModFolderPage|"
+msgid "This folder is empty."
+msgstr "Ця тека порожня."
+
+msgctxt "ModFolderPage|"
+msgid "Update"
+msgstr "Оновити"
+
+msgctxt "ModFolderPage|"
+msgid "Update all"
+msgstr "Оновити все"
+
+msgctxt "ModFolderPage|"
+msgid "Update available"
+msgstr "Доступне оновлення"
+
+msgctxt "ModFolderPage|"
+msgid "Version"
+msgstr "Версія"
+
+msgctxt "ModFolderPage|"
+msgid "View configs"
+msgstr "Переглянути конфігурації"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Brief modpack description"
+msgstr "Короткий опис модпаку"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Description:"
+msgstr "Опис:"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Export"
+msgstr "Експортувати"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Include global datapacks folder"
+msgstr "Включити глобальну теку датапаків"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Modpack name"
+msgstr "Назва модпаку"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Name:"
+msgstr "Назва:"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Output File (.mrpack)"
+msgstr "Вихідний файл (.mrpack)"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Path to export .mrpack file"
+msgstr "Шлях для експорту файлу .mrpack"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Relative folder path"
+msgstr "Відносний шлях до теки"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Version:"
+msgstr "Версія:"
+
+msgctxt "NewComponentDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "NewComponentDialog|"
+msgid "Component Name"
+msgstr "Назва компонента"
+
+msgctxt "NewComponentDialog|"
+msgid "Name:"
+msgstr "Назва:"
+
+msgctxt "NewComponentDialog|"
+msgid "New Component"
+msgstr "Новий компонент"
+
+msgctxt "NewComponentDialog|"
+msgid "OK"
+msgstr "Гаразд"
+
+msgctxt "NewComponentDialog|"
+msgid "UID:"
+msgstr "UID:"
+
+msgctxt "OfflineNameDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "OfflineNameDialog|"
+msgid "OK"
+msgstr "Гаразд"
+
+msgctxt "OfflineNameDialog|"
+msgid "Player Name"
+msgstr "Ім'я гравця"
+
+msgctxt "OtherLogsPage|"
+msgid "Copy"
+msgstr "Копіювати"
+
+msgctxt "OtherLogsPage|"
+msgid "No log files found."
+msgstr "Файлів журналу не знайдено."
+
+msgctxt "ProfileSelectDialog|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "ProfileSelectDialog|"
+msgid "OK"
+msgstr "Гаразд"
+
+msgctxt "ProfileSelectDialog|"
+msgid "Remember selection and use as default"
+msgstr "Запам'ятати вибір і використовувати як типовий"
+
+msgctxt "ProfileSelectDialog|"
+msgid "Use as default for this instance"
+msgstr "Використовувати як типовий для цієї збірки"
+
+msgctxt "ProfileSelectDialog|"
+msgid "in use"
+msgstr "використовується"
+
+msgctxt "ProgressDialog|"
+msgid "Abort"
+msgstr "Перервати"
+
+msgctxt "ScreenshotsPage|"
+msgid "%1 screenshots"
+msgstr "%1 знімків екрана"
+
+msgctxt "ScreenshotsPage|"
+msgid "%1 selected"
+msgstr "Вибрано: %1"
+
+msgctxt "ScreenshotsPage|"
+msgid "Copy files"
+msgstr "Копіювати файли"
+
+msgctxt "ScreenshotsPage|"
+msgid "Copy image"
+msgstr "Копіювати зображення"
+
+msgctxt "ScreenshotsPage|"
+msgid "No screenshots found."
+msgstr "Знімків екрана не знайдено."
+
+msgctxt "ScreenshotsPage|"
+msgid "Open folder"
+msgstr "Відкрити теку"
+
+msgctxt "ScreenshotsPage|"
+msgid "Select screenshots to use actions"
+msgstr "Виберіть знімки екрана, щоб застосувати дії"
+
+msgctxt "ServersPage|"
+msgid "%1 saved servers"
+msgstr "%1 збережених серверів"
+
+msgctxt "ServersPage|"
+msgid "Add server"
+msgstr "Додати сервер"
+
+msgctxt "ServersPage|"
+msgid "Always accept"
+msgstr "Завжди приймати"
+
+msgctxt "ServersPage|"
+msgid "Ask"
+msgstr "Запитувати"
+
+msgctxt "ServersPage|"
+msgid "Changes save automatically"
+msgstr "Зміни зберігаються автоматично"
+
+msgctxt "ServersPage|"
+msgid "Minecraft Server"
+msgstr "Сервер Minecraft"
+
+msgctxt "ServersPage|"
+msgid "Move down"
+msgstr "Перемістити вниз"
+
+msgctxt "ServersPage|"
+msgid "Move up"
+msgstr "Перемістити вгору"
+
+msgctxt "ServersPage|"
+msgid "Name"
+msgstr "Назва"
+
+msgctxt "ServersPage|"
+msgid "Never accept"
+msgstr "Ніколи не приймати"
+
+msgctxt "ServersPage|"
+msgid "No servers saved yet."
+msgstr "Серверів ще не збережено."
+
+msgctxt "ServersPage|"
+msgid "Server details"
+msgstr "Відомості про сервер"
+
+msgctxt "ServersPage|"
+msgid "Server resource packs"
+msgstr "Пакунки ресурсів сервера"
+
+msgctxt "ServersPage|"
+msgid "host:port"
+msgstr "вузол:порт"
+
+msgctxt "UpdateDialog|"
+msgid "Update Later"
+msgstr "Оновити пізніше"
+
+msgctxt "UpdateDialog|"
+msgid "Update Now"
+msgstr "Оновити зараз"
+
+msgctxt "VersionPage|"
+msgid "Add empty component"
+msgstr "Додати порожній компонент"
+
+msgctxt "VersionPage|"
+msgid "Add jar mods"
+msgstr "Додати jar-моди"
+
+msgctxt "VersionPage|"
+msgid "Download all"
+msgstr "Завантажити все"
+
+msgctxt "VersionPage|"
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgctxt "VersionPage|"
+msgid "Filter components..."
+msgstr "Фільтр компонентів..."
+
+msgctxt "VersionPage|"
+msgid "No components match this filter."
+msgstr "Жоден компонент не відповідає фільтру."
+
+msgctxt "VersionPage|"
+msgid "Open game folder"
+msgstr "Відкрити теку гри"
+
+msgctxt "VersionPage|"
+msgid "Replace Minecraft jar"
+msgstr "Замінити Minecraft jar"
+
+msgctxt "VersionPage|"
+msgid "Review and manage the components used by this instance."
+msgstr "Перегляд компонентів та керування ними для цієї збірки."
+
+msgctxt "VersionPage|"
+msgid "Version components"
+msgstr "Компоненти версії"
+
+msgctxt "WorldListPage|"
+msgid "%1 worlds"
+msgstr "%1 світів"
+
+msgctxt "WorldListPage|"
+msgid "Add world"
+msgstr "Додати світ"
+
+msgctxt "WorldListPage|"
+msgid "Ascending"
+msgstr "За зростанням"
+
+msgctxt "WorldListPage|"
+msgid "Copy seed"
+msgstr "Копіювати сід"
+
+msgctxt "WorldListPage|"
+msgid "Delete"
+msgstr "Видалити"
+
+msgctxt "WorldListPage|"
+msgid "Descending"
+msgstr "За спаданням"
+
+msgctxt "WorldListPage|"
+msgid "Filter worlds..."
+msgstr "Фільтр світів..."
+
+msgctxt "WorldListPage|"
+msgid "Game mode"
+msgstr "Режим гри"
+
+msgctxt "WorldListPage|"
+msgid "Last played"
+msgstr "Останній запуск"
+
+msgctxt "WorldListPage|"
+msgid "Name"
+msgstr "Назва"
+
+msgctxt "WorldListPage|"
+msgid "No worlds found."
+msgstr "Світів не знайдено."
+
+msgctxt "WorldListPage|"
+msgid "No worlds match this filter."
+msgstr "Жоден світ не відповідає фільтру."
+
+msgctxt "WorldListPage|"
+msgid "Open datapacks"
+msgstr "Відкрити датапаки"
+
+msgctxt "WorldListPage|"
+msgid "Open folder"
+msgstr "Відкрити теку"
+
+msgctxt "WorldListPage|"
+msgid "Open in MCEdit"
+msgstr "Відкрити в MCEdit"
+
+msgctxt "WorldListPage|"
+msgid "Reset icon"
+msgstr "Скинути піктограму"
+
+msgctxt "WorldListPage|"
+msgid "Seed: %1"
+msgstr "Сід: %1"
+
+msgctxt "WorldListPage|"
+msgid "Sort by"
+msgstr "Сортувати за"

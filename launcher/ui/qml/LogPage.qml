@@ -14,6 +14,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     function findInLog(reverse) {
         const row = pageController.findNext(searchField.text, reverse)
         if (row >= 0)

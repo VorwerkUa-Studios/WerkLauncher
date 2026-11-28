@@ -13,6 +13,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 12

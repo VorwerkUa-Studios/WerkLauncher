@@ -13,6 +13,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     function findInFile(reverse) {
         const query = searchField.text
         if (query.length === 0)

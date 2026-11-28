@@ -62,7 +62,7 @@ Item {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 90
+            height: 50
             visible: root.coverUrl !== ""
             clip: true
 
@@ -152,21 +152,21 @@ Item {
         // --- MAIN CONTENT ---
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 6
+            anchors.margins: 8
+            spacing: 4
 
             // Icon Container
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 70
+                Layout.preferredHeight: 54
                 Layout.alignment: Qt.AlignHCenter
 
                 Rectangle {
                     id: iconBg
                     anchors.centerIn: parent
-                    width: 60
-                    height: 60
-                    radius: Theme.radiusXl
+                    width: 50
+                    height: 50
+                    radius: Theme.radiusMd
                     color: root.bright ? "#f4f4f5" : "#14171d"
                     border.color: root.selected ? Theme.accent : Theme.borderSubtle
                     border.width: 1
@@ -181,11 +181,11 @@ Item {
                                 : (root.instanceData.iconKey
                                    ? "image://themedicon/" + root.instanceData.iconKey + "?v=" + root.iconVersion
                                    : "")
-                        width: 48
-                        height: 48
+                        width: 40
+                        height: 40
                         fillMode: Image.PreserveAspectFit
-                        sourceSize.width: 48
-                        sourceSize.height: 48
+                        sourceSize.width: 40
+                        sourceSize.height: 40
                     }
                 }
             }
@@ -193,10 +193,10 @@ Item {
             // Instance Name
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 34
+                Layout.preferredHeight: 26
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
-                font.pixelSize: 14
+                font.pixelSize: 13
                 font.family: Theme.fontFamily
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
@@ -209,13 +209,13 @@ Item {
             // Subtitle Pills (Version, Loader, Playtime)
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 6
+                spacing: 4
                 visible: root.gameVer !== "" || root.playDuration !== ""
 
                 // Loader / Version Badge
                 Rectangle {
-                    Layout.preferredHeight: 18
-                    implicitWidth: verText.implicitWidth + 12
+                    Layout.preferredHeight: 16
+                    implicitWidth: verText.implicitWidth + 8
                     radius: Theme.radiusPill
                     color: Theme.bgPill
                     border.color: Theme.borderSubtle
@@ -226,7 +226,7 @@ Item {
                         anchors.centerIn: parent
                         text: (root.modLoader ? root.modLoader + " " : "") + root.gameVer
                         color: Theme.textSecondary
-                        font.pixelSize: 10
+                        font.pixelSize: 9
                         font.family: Theme.fontFamily
                         font.bold: true
                     }
@@ -234,8 +234,8 @@ Item {
 
                 // Playtime Badge
                 Rectangle {
-                    Layout.preferredHeight: 18
-                    implicitWidth: playText.implicitWidth + 12
+                    Layout.preferredHeight: 16
+                    implicitWidth: playText.implicitWidth + 8
                     radius: Theme.radiusPill
                     color: Theme.bgPill
                     border.color: Theme.borderSubtle
@@ -246,19 +246,17 @@ Item {
                         anchors.centerIn: parent
                         text: root.playDuration
                         color: Theme.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: 9
                         font.family: Theme.fontFamily
                     }
                 }
             }
 
-            Item { Layout.fillHeight: true }
-
             // Action Buttons Overlay
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                spacing: 6
+                Layout.preferredHeight: 26
+                spacing: 4
                 opacity: cardHover.hovered || root.selected ? 1 : 0
                 enabled: cardHover.hovered || root.selected
 
@@ -268,12 +266,12 @@ Item {
                 Button {
                     id: playButton
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
+                    Layout.preferredHeight: 26
                     background: Rectangle {
                         color: playButton.hovered
                                ? Theme.accent
                                : (root.bright ? "#e5e7eb" : "#2a2e39")
-                        radius: Theme.radiusMd
+                        radius: Theme.radiusSm
                         border.color: playButton.hovered ? Theme.accent : Theme.borderSubtle
                         Behavior on color { ColorAnimation { duration: 100 } }
                     }
@@ -282,21 +280,21 @@ Item {
                         Item { Layout.fillWidth: true }
                         Image {
                             id: playImage
-                            Layout.preferredWidth: 14
-                            Layout.preferredHeight: 14
+                            Layout.preferredWidth: 12
+                            Layout.preferredHeight: 12
                             source: root.controller ? root.controller.getThemedIconUrl("status-running") + "?v=" + root.iconVersion : ""
                             visible: false
                         }
                         ColorOverlay {
-                            Layout.preferredWidth: 14
-                            Layout.preferredHeight: 14
+                            Layout.preferredWidth: 12
+                            Layout.preferredHeight: 12
                             source: playImage
                             color: playButton.hovered ? Theme.textOnAccent : Theme.textPrimary
                         }
                         Text {
                             text: qsTranslate("MainWindow", "Play")
                             color: playButton.hovered ? Theme.textOnAccent : Theme.textPrimary
-                            font.pixelSize: 11
+                            font.pixelSize: 10
                             font.family: Theme.fontFamily
                             font.bold: true
                         }
@@ -311,20 +309,20 @@ Item {
                 // Edit Button
                 Button {
                     id: settingsButton
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 26
+                    Layout.preferredHeight: 26
                     background: Rectangle {
                         color: settingsButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#2a2e39")
                         border.color: Theme.borderSubtle
-                        radius: Theme.radiusMd
+                        radius: Theme.radiusSm
                     }
                     contentItem: Item {
                         Image {
                             id: settingsImage
                             anchors.centerIn: parent
                             source: root.controller ? root.controller.getThemedIconUrl("settings") + "?v=" + root.iconVersion : ""
-                            width: 14
-                            height: 14
+                            width: 12
+                            height: 12
                             visible: false
                         }
                         ColorOverlay {
@@ -344,20 +342,20 @@ Item {
                 // Folder Button
                 Button {
                     id: folderButton
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 26
+                    Layout.preferredHeight: 26
                     background: Rectangle {
                         color: folderButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#2a2e39")
                         border.color: Theme.borderSubtle
-                        radius: Theme.radiusMd
+                        radius: Theme.radiusSm
                     }
                     contentItem: Item {
                         Image {
                             id: folderImage
                             anchors.centerIn: parent
                             source: root.controller ? root.controller.getThemedIconUrl("viewfolder") + "?v=" + root.iconVersion : ""
-                            width: 14
-                            height: 14
+                            width: 12
+                            height: 12
                             visible: false
                         }
                         ColorOverlay {

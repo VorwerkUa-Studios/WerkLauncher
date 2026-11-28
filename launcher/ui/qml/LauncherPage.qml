@@ -12,6 +12,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     ScrollView {
         id: scrollView
         anchors.fill: parent
@@ -85,18 +90,34 @@ Item {
                     }
 
                     Button {
-                        text: qsTranslate("LauncherPage", "Select Color")
+                        Layout.preferredWidth: 160
+                        Layout.preferredHeight: 34
                         onClicked: root.pageController.pickAccentColor()
 
-                        Rectangle {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 14
-                            height: 14
-                            radius: 3
-                            color: root.pageController.customAccentColor || palette.highlight
-                            border.color: palette.mid
+                        contentItem: RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 8
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTranslate("LauncherPage", "Select Color")
+                                color: palette.buttonText
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
+                                radius: 4
+                                color: root.pageController.customAccentColor || palette.highlight
+                                border.color: palette.mid
+                                border.width: 1
+                            }
                         }
                     }
                 }

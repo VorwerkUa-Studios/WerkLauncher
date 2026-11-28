@@ -10,6 +10,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     TextArea {
         anchors.fill: parent
         text: root.pageController.noteText

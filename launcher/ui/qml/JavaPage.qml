@@ -11,6 +11,11 @@ Item {
         colorGroup: SystemPalette.Active
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: palette.window
+    }
+
     ScrollView {
         anchors.fill: parent
         clip: true
