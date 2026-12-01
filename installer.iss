@@ -26,7 +26,7 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 
 ; Осучаснення вигляду
-WizardStyle=modern
+WizardStyle=modern dark
 WizardSizePercent=110
 DisableWelcomePage=no
 
