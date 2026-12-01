@@ -71,7 +71,7 @@ jobs:
         host: 'linux'
         target: 'desktop'
         arch: 'linux_gcc_64'
-        modules: 'qtnetworkauth qt5compat qtshadertools qtimageformats'
+        modules: 'qtnetworkauth qt5compat qtshadertools'
     - name: Resolve Version
       run: |
         VER=""

@@ -87,7 +87,7 @@ else
 fi
 export QML_SOURCES_PATHS="${PWD}/launcher/ui/qml"
 export VERSION="${APP_VERSION}"
-export EXTRA_QT_PLUGINS="iconengines,imageformats,tls"
+export EXTRA_QT_PLUGINS="iconengines,tls"
 export APPIMAGE_EXTRACT_AND_RUN=1
 
 ./linuxdeploy --appdir "${APPDIR}" --plugin qt --output appimage
