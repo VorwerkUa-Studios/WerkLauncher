@@ -138,8 +138,30 @@ const
   COLOR_MUTED    = $AFA39C; // #9CA3AF - Вторинний приглушений текст
   COLOR_DARK_TEXT= $80726B; // #6B7280 - Темніший допоміжний текст
 
-procedure InitializeWizard;
+function DwmSetWindowAttribute(hwnd: HWND; dwAttribute: DWORD; var pvAttribute: DWORD; cbAttribute: DWORD): Longint;
+  external 'DwmSetWindowAttribute@dwmapi.dll stdcall';
+
+procedure StyleDarkMemo(Memo: TRichEditViewer);
+var
+  SavedText: String;
 begin
+  SavedText := Memo.Lines.Text;
+  Memo.UseRichEdit := False;
+  Memo.Color := COLOR_INPUT;
+  Memo.Font.Name := 'Segoe UI';
+  Memo.Font.Color := COLOR_TEXT;
+  if SavedText <> '' then
+    Memo.Lines.Text := SavedText;
+end;
+
+procedure InitializeWizard;
+var
+  CaptionColor: DWORD;
+begin
+  // Підлаштування кольору верхнього Windows 11 тітл-бара під шапку (#181B22)
+  CaptionColor := COLOR_CARD;
+  DwmSetWindowAttribute(WizardForm.Handle, 35, CaptionColor, SizeOf(CaptionColor));
+
   // Налаштування базових шрифтів та форми
   WizardForm.Font.Name := 'Segoe UI';
   WizardForm.Font.Size := 9;
@@ -221,9 +243,7 @@ begin
   WizardForm.GroupEdit.Font.Color := COLOR_TEXT;
 
   // Текстові поля (Ліцензія та Підсумок)
-  WizardForm.LicenseMemo.Color := COLOR_INPUT;
-  WizardForm.LicenseMemo.Font.Name := 'Segoe UI';
-  WizardForm.LicenseMemo.Font.Color := COLOR_TEXT;
+  StyleDarkMemo(WizardForm.LicenseMemo);
 
   WizardForm.ReadyMemo.Color := COLOR_INPUT;
   WizardForm.ReadyMemo.Font.Name := 'Segoe UI';
