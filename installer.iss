@@ -27,6 +27,7 @@ AppUpdatesURL={#MyAppURL}
 
 ; Осучаснення вигляду
 WizardStyle=modern dark
+WizardStyleFile=branding\WerkLauncherDark.vsf
 WizardSizePercent=110
 DisableWelcomePage=no
 
@@ -275,4 +276,12 @@ begin
   WizardForm.TasksList.Color := COLOR_INPUT;
   WizardForm.TasksList.Font.Name := 'Segoe UI';
   WizardForm.TasksList.Font.Color := COLOR_TEXT;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  CaptionColor: DWORD;
+begin
+  CaptionColor := COLOR_CARD;
+  DwmSetWindowAttribute(WizardForm.Handle, 35, CaptionColor, SizeOf(CaptionColor));
 end;
