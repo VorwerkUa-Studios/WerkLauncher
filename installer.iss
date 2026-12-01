@@ -26,7 +26,7 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 
 ; Осучаснення вигляду
-WizardStyle=modern dark
+WizardStyle=modern
 WizardSizePercent=110
 DisableWelcomePage=no
 
@@ -141,6 +141,9 @@ const
 function DwmSetWindowAttribute(hwnd: HWND; dwAttribute: DWORD; var pvAttribute: DWORD; cbAttribute: DWORD): Longint;
   external 'DwmSetWindowAttribute@dwmapi.dll stdcall';
 
+function SetWindowTheme(hwnd: HWND; pszSubAppName, pszSubIdList: string): Longint;
+  external 'SetWindowTheme@uxtheme.dll stdcall';
+
 procedure StyleDarkMemo(Memo: TRichEditViewer);
 var
   SavedText: String;
@@ -156,11 +159,17 @@ end;
 
 procedure InitializeWizard;
 var
+  DarkMode: DWORD;
   CaptionColor: DWORD;
+  TitleTextColor: DWORD;
 begin
-  // Підлаштування кольору верхнього Windows 11 тітл-бара під шапку (#181B22)
+  // Темна рамка та колір верхнього Windows 11 тітл-бара під шапку (#181B22)
+  DarkMode := 1;
+  DwmSetWindowAttribute(WizardForm.Handle, 20, DarkMode, SizeOf(DarkMode));
   CaptionColor := COLOR_CARD;
   DwmSetWindowAttribute(WizardForm.Handle, 35, CaptionColor, SizeOf(CaptionColor));
+  TitleTextColor := COLOR_TEXT;
+  DwmSetWindowAttribute(WizardForm.Handle, 36, TitleTextColor, SizeOf(TitleTextColor));
 
   // Налаштування базових шрифтів та форми
   WizardForm.Font.Name := 'Segoe UI';
@@ -254,14 +263,18 @@ begin
   WizardForm.PreparingMemo.Font.Color := COLOR_TEXT;
 
   // Радіокнопки ліцензії
+  SetWindowTheme(WizardForm.LicenseAcceptedRadio.Handle, '', '');
   WizardForm.LicenseAcceptedRadio.Font.Name := 'Segoe UI';
   WizardForm.LicenseAcceptedRadio.Font.Color := COLOR_TEXT;
+  SetWindowTheme(WizardForm.LicenseNotAcceptedRadio.Handle, '', '');
   WizardForm.LicenseNotAcceptedRadio.Font.Name := 'Segoe UI';
   WizardForm.LicenseNotAcceptedRadio.Font.Color := COLOR_MUTED;
 
   // Радіокнопки підготовки
+  SetWindowTheme(WizardForm.PreparingYesRadio.Handle, '', '');
   WizardForm.PreparingYesRadio.Font.Name := 'Segoe UI';
   WizardForm.PreparingYesRadio.Font.Color := COLOR_TEXT;
+  SetWindowTheme(WizardForm.PreparingNoRadio.Handle, '', '');
   WizardForm.PreparingNoRadio.Font.Name := 'Segoe UI';
   WizardForm.PreparingNoRadio.Font.Color := COLOR_MUTED;
 
