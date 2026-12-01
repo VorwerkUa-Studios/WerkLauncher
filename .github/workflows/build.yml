@@ -19,7 +19,8 @@ jobs:
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
-        version: '6.8.3'
+        version: '6.10.2'
+        arch: 'win64_msvc2022_64'
         modules: 'qtnetworkauth qt5compat qtshadertools qtimageformats'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
@@ -66,7 +67,7 @@ jobs:
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
-        version: '6.8.3'
+        version: '6.10.2'
         host: 'linux'
         target: 'desktop'
         arch: 'linux_gcc_64'
