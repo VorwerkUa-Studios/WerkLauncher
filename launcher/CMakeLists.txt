@@ -949,7 +949,7 @@ if(WIN32)
     add_dependencies(${Launcher_Name} JavaCheck NewLaunch)
     add_custom_command(TARGET ${Launcher_Name} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E echo "Deploying assets..."
-        COMMAND "${QT_BIN_DIR}/windeployqt.exe" --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/ui/qml" --no-compiler-runtime --no-opengl-sw --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-virtualkeyboard --dir $<TARGET_FILE_DIR:${Launcher_Name}> $<TARGET_FILE:${Launcher_Name}>
+        COMMAND "${QT_BIN_DIR}/windeployqt.exe" --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/ui/qml" --no-compiler-runtime --no-opengl-sw --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --dir $<TARGET_FILE_DIR:${Launcher_Name}> $<TARGET_FILE:${Launcher_Name}>
         COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:${Launcher_Name}>/translations
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/translations/en_GB.po $<TARGET_FILE_DIR:${Launcher_Name}>/translations/
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/translations/uk.po $<TARGET_FILE_DIR:${Launcher_Name}>/translations/
