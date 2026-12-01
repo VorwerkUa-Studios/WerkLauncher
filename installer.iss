@@ -26,7 +26,7 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 
 ; Осучаснення вигляду
-WizardStyle=modern
+WizardStyle=modern dark
 WizardSizePercent=110
 DisableWelcomePage=no
 
@@ -140,9 +140,6 @@ const
 
 function DwmSetWindowAttribute(hwnd: HWND; dwAttribute: DWORD; var pvAttribute: DWORD; cbAttribute: DWORD): Longint;
   external 'DwmSetWindowAttribute@dwmapi.dll stdcall';
-
-function SetWindowTheme(hwnd: HWND; pszSubAppName, pszSubIdList: string): Longint;
-  external 'SetWindowTheme@uxtheme.dll stdcall';
 
 procedure StyleDarkMemo(Memo: TRichEditViewer);
 var
@@ -263,18 +260,14 @@ begin
   WizardForm.PreparingMemo.Font.Color := COLOR_TEXT;
 
   // Радіокнопки ліцензії
-  SetWindowTheme(WizardForm.LicenseAcceptedRadio.Handle, '', '');
   WizardForm.LicenseAcceptedRadio.Font.Name := 'Segoe UI';
   WizardForm.LicenseAcceptedRadio.Font.Color := COLOR_TEXT;
-  SetWindowTheme(WizardForm.LicenseNotAcceptedRadio.Handle, '', '');
   WizardForm.LicenseNotAcceptedRadio.Font.Name := 'Segoe UI';
   WizardForm.LicenseNotAcceptedRadio.Font.Color := COLOR_MUTED;
 
   // Радіокнопки підготовки
-  SetWindowTheme(WizardForm.PreparingYesRadio.Handle, '', '');
   WizardForm.PreparingYesRadio.Font.Name := 'Segoe UI';
   WizardForm.PreparingYesRadio.Font.Color := COLOR_TEXT;
-  SetWindowTheme(WizardForm.PreparingNoRadio.Handle, '', '');
   WizardForm.PreparingNoRadio.Font.Name := 'Segoe UI';
   WizardForm.PreparingNoRadio.Font.Color := COLOR_MUTED;
 
