@@ -27,7 +27,6 @@ AppUpdatesURL={#MyAppURL}
 
 ; Осучаснення вигляду
 WizardStyle=modern dark
-WizardStyleFile=branding\WerkLauncherDark.vsf
 WizardSizePercent=110
 DisableWelcomePage=no
 
@@ -139,9 +138,6 @@ const
   COLOR_MUTED    = $AFA39C; // #9CA3AF - Вторинний приглушений текст
   COLOR_DARK_TEXT= $80726B; // #6B7280 - Темніший допоміжний текст
 
-function DwmSetWindowAttribute(hwnd: HWND; dwAttribute: DWORD; var pvAttribute: DWORD; cbAttribute: DWORD): Longint;
-  external 'DwmSetWindowAttribute@dwmapi.dll stdcall';
-
 procedure StyleDarkMemo(Memo: TRichEditViewer);
 var
   SavedText: String;
@@ -156,19 +152,7 @@ begin
 end;
 
 procedure InitializeWizard;
-var
-  DarkMode: DWORD;
-  CaptionColor: DWORD;
-  TitleTextColor: DWORD;
 begin
-  // Темна рамка та колір верхнього Windows 11 тітл-бара під шапку (#181B22)
-  DarkMode := 1;
-  DwmSetWindowAttribute(WizardForm.Handle, 20, DarkMode, SizeOf(DarkMode));
-  CaptionColor := COLOR_CARD;
-  DwmSetWindowAttribute(WizardForm.Handle, 35, CaptionColor, SizeOf(CaptionColor));
-  TitleTextColor := COLOR_TEXT;
-  DwmSetWindowAttribute(WizardForm.Handle, 36, TitleTextColor, SizeOf(TitleTextColor));
-
   // Налаштування базових шрифтів та форми
   WizardForm.Font.Name := 'Segoe UI';
   WizardForm.Font.Size := 9;
@@ -276,12 +260,4 @@ begin
   WizardForm.TasksList.Color := COLOR_INPUT;
   WizardForm.TasksList.Font.Name := 'Segoe UI';
   WizardForm.TasksList.Font.Color := COLOR_TEXT;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-var
-  CaptionColor: DWORD;
-begin
-  CaptionColor := COLOR_CARD;
-  DwmSetWindowAttribute(WizardForm.Handle, 35, CaptionColor, SizeOf(CaptionColor));
 end;
