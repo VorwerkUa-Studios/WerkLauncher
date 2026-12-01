@@ -1,20 +1,34 @@
 #include "JavaPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QFileDialog>
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QUrl>
+#include "ui/GuiUtil.h"
 #include <QVariant>
 
+#include "ui/GuiUtil.h"
 #include "Application.h"
+#include "ui/GuiUtil.h"
 #include "FileSystem.h"
+#include "ui/GuiUtil.h"
 #include "JavaCommon.h"
+#include "ui/GuiUtil.h"
 #include "java/JavaInstall.h"
+#include "ui/GuiUtil.h"
 #include "java/JavaInstallList.h"
+#include "ui/GuiUtil.h"
 #include "sys.h"
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/VersionSelectDialog.h"
 
+#include "ui/GuiUtil.h"
 JavaPage::JavaPage(QWidget *parent)
     : QWidget(parent)
 {
@@ -25,7 +39,7 @@ JavaPage::JavaPage(QWidget *parent)
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("javaPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

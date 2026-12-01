@@ -96,7 +96,7 @@ ModFolderPage::ModFolderPage(BaseInstance *inst,
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(m_id + QStringLiteral("PageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

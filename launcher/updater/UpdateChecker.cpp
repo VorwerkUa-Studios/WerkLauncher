@@ -16,10 +16,15 @@
 #include "UpdateChecker.h"
 #include "Logger.h"
 
+#include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QVersionNumber>
 
 #define API_VERSION 0
 #define CHANLIST_FORMAT 0
@@ -27,12 +32,139 @@
 #include "BuildConfig.h"
 #include "sys.h"
 
+namespace {
+
+bool selectBestAssetForPlatform(const QJsonArray &assets, QString &outName,
+                                QString &outUrl, qint64 &outSize) {
+  struct Candidate {
+    int priority = 999;
+    QString name;
+    QString url;
+    qint64 size = 0;
+  };
+  QList<Candidate> candidates;
+
+#ifdef Q_OS_WIN
+  const bool isInstalled =
+      QFileInfo::exists(QCoreApplication::applicationDirPath() + "/unins000.exe");
+#elif defined(Q_OS_LINUX)
+  const bool isAppImage = qEnvironmentVariableIsSet("APPIMAGE");
+#endif
+
+  for (const QJsonValue &val : assets) {
+    QJsonObject asset = val.toObject();
+    QString name = asset.value("name").toString();
+    QString url = asset.value("browser_download_url").toString();
+    qint64 size = asset.value("size").toVariant().toLongLong();
+    if (name.isEmpty() || url.isEmpty())
+      continue;
+
+    const QString lower = name.toLower();
+    int priority = 999;
+
+#ifdef Q_OS_WIN
+    if (lower.endsWith(".exe") &&
+        (lower.contains("setup") || lower.contains("installer") ||
+         lower.contains("werklauncher"))) {
+      priority = isInstalled ? 1 : 2;
+    } else if (lower.endsWith(".zip") &&
+               (lower.contains("win") || lower.contains("werklauncher"))) {
+      priority = isInstalled ? 2 : 1;
+    }
+#elif defined(Q_OS_MAC)
+    if (lower.endsWith(".dmg")) {
+      priority = 1;
+    } else if (lower.endsWith(".zip") &&
+               (lower.contains("mac") || lower.contains("osx") ||
+                lower.contains("darwin"))) {
+      priority = 2;
+    }
+#elif defined(Q_OS_LINUX)
+    if (lower.endsWith(".appimage")) {
+      priority = isAppImage ? 1 : 2;
+    } else if (lower.endsWith(".deb")) {
+      priority = isAppImage ? 2 : 1;
+    } else if (lower.endsWith(".tar.gz") || lower.endsWith(".tar.xz")) {
+      priority = 3;
+    }
+#endif
+
+    if (priority < 999) {
+      candidates.append({priority, name, url, size});
+    }
+  }
+
+  if (candidates.isEmpty()) {
+    return false;
+  }
+
+  std::sort(candidates.begin(), candidates.end(),
+            [](const Candidate &a, const Candidate &b) {
+              return a.priority < b.priority;
+            });
+
+  outName = candidates.first().name;
+  outUrl = candidates.first().url;
+  outSize = candidates.first().size;
+  return true;
+}
+
+} // namespace
+
 UpdateChecker::UpdateChecker(shared_qobject_ptr<QNetworkAccessManager> nam,
-                             QString channelUrl, int currentBuild) {
+                             QString channelUrl, int currentBuild,
+                             QString currentVersion) {
   m_network = nam;
   m_channelUrl = channelUrl;
   m_currentChannel = "develop";
   m_currentBuild = currentBuild;
+  m_currentVersion = currentVersion.isEmpty()
+                         ? BuildConfig.printableVersionString()
+                         : currentVersion;
+  m_isGitHubMode = m_channelUrl.contains("api.github.com", Qt::CaseInsensitive);
+}
+
+QString UpdateChecker::normalizeVersion(const QString &tag) {
+  QString v = tag.trimmed();
+  if (v.startsWith('v', Qt::CaseInsensitive)) {
+    v.remove(0, 1);
+  }
+  return v;
+}
+
+bool UpdateChecker::isNewerVersion(const QString &remoteTag,
+                                   const QString &currentVersion) {
+  const QString remoteNorm = normalizeVersion(remoteTag);
+  const QString currNorm = normalizeVersion(currentVersion);
+
+  qsizetype remoteSuffixIdx = -1;
+  QVersionNumber remoteVer =
+      QVersionNumber::fromString(remoteNorm, &remoteSuffixIdx);
+
+  qsizetype currSuffixIdx = -1;
+  QVersionNumber currVer =
+      QVersionNumber::fromString(currNorm, &currSuffixIdx);
+
+  if (remoteVer.isNull() || currVer.isNull()) {
+    return remoteNorm != currNorm && !remoteNorm.isEmpty();
+  }
+
+  const int cmp = QVersionNumber::compare(remoteVer, currVer);
+  if (cmp > 0) {
+    return true;
+  }
+  if (cmp < 0) {
+    return false;
+  }
+
+  // Same numeric version: a stable release is newer than a pre-release (-dev, -beta, etc.)
+  const bool remoteHasPre =
+      (remoteSuffixIdx >= 0 && remoteSuffixIdx < remoteNorm.size() &&
+       remoteNorm.at(remoteSuffixIdx) == '-');
+  const bool currHasPre =
+      (currSuffixIdx >= 0 && currSuffixIdx < currNorm.size() &&
+       currNorm.at(currSuffixIdx) == '-');
+  return !remoteHasPre && currHasPre;
 }
 
 QList<UpdateChecker::ChannelListEntry> UpdateChecker::getChannelList() const {
@@ -42,6 +174,32 @@ QList<UpdateChecker::ChannelListEntry> UpdateChecker::getChannelList() const {
 bool UpdateChecker::hasChannels() const { return !m_channels.isEmpty(); }
 
 void UpdateChecker::checkForUpdate(bool notifyNoUpdate) {
+  if (m_isGitHubMode) {
+    qCDebug(L_UPDATER) << "Checking GitHub Releases for updates:" << m_channelUrl;
+    if (m_updateChecking) {
+      qCDebug(L_UPDATER)
+          << "Ignoring update check request. Already checking for updates.";
+      return;
+    }
+
+    m_updateChecking = true;
+    indexData.clear();
+
+    indexJob = new NetJob("GitHub Releases Update Check", m_network);
+    auto dl = Net::Download::makeByteArray(QUrl(m_channelUrl), &indexData);
+    dl->setHeader("Accept", "application/vnd.github+json");
+    indexJob->addNetAction(dl);
+
+    connect(indexJob.get(), &NetJob::succeeded, this,
+            [this, notifyNoUpdate]() { gitHubCheckFinished(notifyNoUpdate); });
+    connect(indexJob.get(), &NetJob::failed, this,
+            [this, notifyNoUpdate](QString reason) {
+              gitHubCheckFailed(reason, notifyNoUpdate);
+            });
+    indexJob->start();
+    return;
+  }
+
   qCDebug(L_UPDATER) << "Checking for updates.";
   QString updateChannel = "develop";
 
@@ -61,8 +219,7 @@ void UpdateChecker::checkForUpdate(bool notifyNoUpdate) {
     return;
   }
 
-  // Find the desired channel within the channel list and get its repo URL. If
-  // if cannot be found, error.
+  // Find the desired channel within the channel list and get its repo URL.
   QString developUrl;
   m_newRepoUrl = "";
   for (ChannelListEntry entry : m_channels) {
@@ -88,7 +245,6 @@ void UpdateChecker::checkForUpdate(bool notifyNoUpdate) {
     m_newRepoUrl = developUrl;
   }
 
-  // If nothing applies, error
   if (m_newRepoUrl.isEmpty()) {
     qCritical() << "failed to select any update repository for: "
                 << updateChannel;
@@ -107,6 +263,94 @@ void UpdateChecker::checkForUpdate(bool notifyNoUpdate) {
   connect(indexJob.get(), &NetJob::failed, this,
           &UpdateChecker::updateCheckFailed);
   indexJob->start();
+}
+
+void UpdateChecker::gitHubCheckFinished(bool notifyNoUpdate) {
+  QJsonParseError jsonError;
+  indexJob.reset();
+
+  QJsonDocument doc = QJsonDocument::fromJson(indexData, &jsonError);
+  indexData.clear();
+  m_updateChecking = false;
+
+  if (jsonError.error != QJsonParseError::NoError) {
+    qWarning() << "Failed to parse GitHub releases JSON:"
+               << jsonError.errorString();
+    if (notifyNoUpdate) {
+      emit updateCheckError(jsonError.errorString());
+    }
+    return;
+  }
+
+  QJsonObject latestRelease;
+  if (doc.isArray()) {
+    const QJsonArray releases = doc.array();
+    for (const QJsonValue &val : releases) {
+      QJsonObject obj = val.toObject();
+      if (obj.value("draft").toBool() || obj.value("prerelease").toBool()) {
+        continue;
+      }
+      latestRelease = obj;
+      break;
+    }
+  } else if (doc.isObject()) {
+    QJsonObject obj = doc.object();
+    if (!obj.value("draft").toBool() && !obj.value("prerelease").toBool() &&
+        obj.contains("tag_name")) {
+      latestRelease = obj;
+    }
+  }
+
+  if (latestRelease.isEmpty()) {
+    qCDebug(L_UPDATER) << "No published stable GitHub releases found yet.";
+    if (notifyNoUpdate) {
+      emit noUpdateFound();
+    }
+    return;
+  }
+
+  const QString tagName = latestRelease.value("tag_name").toString();
+  const QString normalizedNewVer = normalizeVersion(tagName);
+  qCDebug(L_UPDATER) << "Latest GitHub release:" << tagName
+                     << "| Current version:" << m_currentVersion;
+
+  if (!isNewerVersion(tagName, m_currentVersion)) {
+    if (notifyNoUpdate) {
+      emit noUpdateFound();
+    }
+    return;
+  }
+
+  GoUpdate::Status status;
+  status.updateAvailable = true;
+  status.isGitHubRelease = true;
+  status.currentVersion = m_currentVersion;
+  status.newVersion = normalizedNewVer;
+  status.releaseTitle = latestRelease.value("name").toString();
+  if (status.releaseTitle.isEmpty()) {
+    status.releaseTitle = tagName;
+  }
+  status.releaseNotes = latestRelease.value("body").toString();
+  status.releaseHtmlUrl = latestRelease.value("html_url").toString();
+
+  selectBestAssetForPlatform(latestRelease.value("assets").toArray(),
+                             status.assetName, status.assetDownloadUrl,
+                             status.assetSize);
+
+  qCDebug(L_UPDATER) << "Update available:" << status.newVersion
+                     << "| Asset:" << status.assetName
+                     << "| URL:" << status.assetDownloadUrl;
+  emit updateAvailable(status);
+}
+
+void UpdateChecker::gitHubCheckFailed(QString reason, bool notifyNoUpdate) {
+  indexJob.reset();
+  indexData.clear();
+  m_updateChecking = false;
+  qWarning() << "GitHub update check failed:" << reason;
+  if (notifyNoUpdate) {
+    emit updateCheckError(reason);
+  }
 }
 
 void UpdateChecker::updateCheckFinished(bool notifyNoUpdate) {
@@ -168,6 +412,8 @@ void UpdateChecker::updateCheckFinished(bool notifyNoUpdate) {
 }
 
 void UpdateChecker::updateCheckFailed() {
+  indexJob.reset();
+  m_updateChecking = false;
   qCritical() << "Update check failed for reasons unknown.";
 }
 
@@ -202,7 +448,6 @@ void UpdateChecker::chanListDownloadFinished(bool notifyNoUpdate) {
   QJsonDocument jsonDoc = QJsonDocument::fromJson(chanlistData, &jsonError);
   chanlistData.clear();
   if (jsonError.error != QJsonParseError::NoError) {
-    // TODO: Report errors to the user.
     qCritical() << "Failed to parse channel list JSON:"
                 << jsonError.errorString() << "at" << jsonError.offset;
     m_chanListLoading = false;
@@ -241,14 +486,12 @@ void UpdateChecker::chanListDownloadFinished(bool notifyNoUpdate) {
     loadedChannels.append(entry);
   }
 
-  // Swap  the channel list we just loaded into the object's channel list.
   m_channels.swap(loadedChannels);
 
   m_chanListLoading = false;
   m_chanListLoaded = true;
   qCDebug(L_UPDATER) << "Successfully loaded UpdateChecker channel list.";
 
-  // If we're waiting to check for updates, do that now.
   if (m_checkUpdateWaiting) {
     checkForUpdate(notifyNoUpdate);
   }

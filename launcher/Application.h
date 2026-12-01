@@ -134,6 +134,8 @@ public:
 
   void ShowGlobalSettings(class QWidget *parent, QString open_page = QString());
 
+  void trimMemory();
+
 signals:
   void updateAllowedChanged(bool status);
   void globalSettingsAboutToOpen();

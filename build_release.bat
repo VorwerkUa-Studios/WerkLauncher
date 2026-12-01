@@ -16,7 +16,7 @@ call "%VCVARSALL%" x64
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 echo Configuring Release build...
-cmake -S . -B out/build/x64-Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/Users/knyaz/vcpkg/scripts/buildsystems/vcpkg.cmake
+cmake -S . -B out/build/x64-Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_TOOLCHAIN_FILE=C:/Users/knyaz/vcpkg/scripts/buildsystems/vcpkg.cmake
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 echo Building Release...

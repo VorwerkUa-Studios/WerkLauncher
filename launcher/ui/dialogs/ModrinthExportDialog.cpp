@@ -35,7 +35,7 @@ ModrinthExportDialog::ModrinthExportDialog(InstancePtr instance, QWidget *parent
     titleBar->setTitle(tr("Export Modrinth modpack"));
     mainLayout->addWidget(titleBar);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("modrinthExportDialogQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

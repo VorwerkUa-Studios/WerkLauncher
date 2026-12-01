@@ -43,6 +43,7 @@ Item {
                         text: root.dialogController.launcherName
                         color: palette.windowText
                         font.pixelSize: 20
+                        font.family: Theme.fontDisplay
                         font.bold: true
                     }
 

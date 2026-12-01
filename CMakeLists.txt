@@ -6,7 +6,10 @@ if(WIN32)
 endif()
 
 project(Launcher)
-enable_testing()
+option(BUILD_TESTING "Build unit tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+endif()
 
 string(COMPARE EQUAL "${CMAKE_SOURCE_DIR}" "${CMAKE_BUILD_DIR}" IS_IN_SOURCE_BUILD)
 if(IS_IN_SOURCE_BUILD)
@@ -57,7 +60,10 @@ set(CMAKE_C_STANDARD 11)
 include(GenerateExportHeader)
 if(MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W3 /wd4251 /DQT_NO_DEPRECATED_WARNINGS=Y")
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /Gy /Gw")
+    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /Gy /Gw")
+    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /OPT:REF /OPT:ICF")
+    set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /OPT:REF /OPT:ICF")
 else()
     set(CMAKE_CXX_FLAGS " -Wall -pedantic -Wno-deprecated-declarations -fstack-protector-strong --param=ssp-buffer-size=4 ${CMAKE_CXX_FLAGS}")
     set(CMAKE_CXX_FLAGS_RELEASE " -O3 -D_FORTIFY_SOURCE=2 ${CMAKE_CXX_FLAGS_RELEASE}")
@@ -76,6 +82,10 @@ set(Launcher_NEWS_URL "" CACHE STRING "URL to open Launcher's news.")
 set(Launcher_NEWS_RSS_URL "" CACHE STRING "URL to fetch Launcher's news RSS feed from.")
 
 ######## Set version numbers ########
+# Optional explicit override (e.g. -DLauncher_VERSION=1.2.0)
+set(Launcher_VERSION "" CACHE STRING "Override full version X.Y.Z.")
+
+# Fallback version when no release tag (vX.Y.Z) is present in git
 set(Launcher_VERSION_MAJOR    1)
 set(Launcher_VERSION_MINOR    1)
 set(Launcher_VERSION_HOTFIX   5)
@@ -86,20 +96,42 @@ set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number
 # Build platform.
 set(Launcher_BUILD_PLATFORM "" CACHE STRING "A short string identifying the platform that this build was built for. Only used by the notification system and to display in the about dialog.")
 
-# Channel list URL
-set(Launcher_UPDATER_BASE "" CACHE STRING "Base URL for the updater.")
+# GitHub Releases updater endpoint (defaults to VorwerkUa-Studios/WerkLauncher releases)
+set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases?per_page=5" CACHE STRING "Base URL for the updater.")
 
 # Notification URL
 set(Launcher_NOTIFICATION_URL "" CACHE STRING "URL for checking for notifications.")
 
-#### Check the current Git commit and branch
+#### Check the current Git commit and branch / release tag
 include(GetGitRevisionDescription)
 get_git_head_revision(Launcher_GIT_REFSPEC Launcher_GIT_COMMIT)
+
+set(_detected_ver "")
+if(Launcher_VERSION)
+    set(_detected_ver "${Launcher_VERSION}")
+elseif(Launcher_GIT_REFSPEC MATCHES "^refs/tags/v?([0-9]+\\.[0-9]+\\.[0-9]+)")
+    set(_detected_ver "${CMAKE_MATCH_1}")
+else()
+    git_describe(_git_release_tag --tags --match "v[0-9]*.[0-9]*.[0-9]*" --abbrev=0)
+    if(_git_release_tag AND NOT _git_release_tag MATCHES "NOTFOUND")
+        string(REGEX REPLACE "^v" "" _detected_ver "${_git_release_tag}")
+    endif()
+endif()
+
+if(_detected_ver MATCHES "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)")
+    set(Launcher_VERSION_MAJOR "${CMAKE_MATCH_1}")
+    set(Launcher_VERSION_MINOR "${CMAKE_MATCH_2}")
+    set(Launcher_VERSION_HOTFIX "${CMAKE_MATCH_3}")
+    message(STATUS "Version resolved from GitHub tag/override: ${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
+else()
+    message(STATUS "No vX.Y.Z git tag found; using fallback version: ${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
+endif()
 
 message(STATUS "Git commit: ${Launcher_GIT_COMMIT}")
 message(STATUS "Git refspec: ${Launcher_GIT_REFSPEC}")
 
 set(Launcher_RELEASE_VERSION_NAME "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
+file(WRITE "${CMAKE_BINARY_DIR}/version.txt" "${Launcher_RELEASE_VERSION_NAME}")
 
 #### Custom target to just print the version.
 add_custom_target(version echo "Version: ${Launcher_RELEASE_VERSION_NAME}")
@@ -108,14 +140,19 @@ add_custom_target(tcversion echo "\\#\\#teamcity[setParameter name=\\'env.LAUNCH
 ################################ 3rd Party Libs ################################
 
 # Find the required Qt parts
-# Use QT_DIR environment variable if set, otherwise fall back to default path
+# Use QT_DIR / Qt6_DIR environment variables if set, otherwise fall back to default path
 if(DEFINED ENV{QT_DIR})
     list(APPEND CMAKE_PREFIX_PATH "$ENV{QT_DIR}")
+elseif(DEFINED ENV{Qt6_DIR})
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{Qt6_DIR}")
 else()
     list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.10.2/msvc2022_64")
 endif()
 list(APPEND CMAKE_PREFIX_PATH "$ENV{USERPROFILE}/vcpkg/installed/x64-windows")
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets Concurrent Network NetworkAuth Test Xml Svg OpenGL Quick Qml QuickControls2 QuickWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Concurrent Network NetworkAuth Xml Svg OpenGL Quick Qml QuickControls2 QuickWidgets)
+if(BUILD_TESTING)
+    find_package(Qt6 OPTIONAL_COMPONENTS Test)
+endif()
 
 if(WIN32)
     if(DEFINED ENV{VCPKG_INSTALLATION_ROOT})
@@ -141,12 +178,10 @@ if(WIN32)
         "${QT_BIN_DIR}/Qt6Network.dll"
         "${QT_BIN_DIR}/Qt6Widgets.dll"
         "${QT_BIN_DIR}/Qt6Xml.dll"
-        "${QT_BIN_DIR}/Qt6Test.dll"
         "${QT_BIN_DIR}/Qt6Concurrent.dll"
         "${QT_BIN_DIR}/Qt6Svg.dll"
         "${QT_BIN_DIR}/Qt6NetworkAuth.dll"
         "${QT_BIN_DIR}/Qt6Core5Compat.dll"
-        "${QT_BIN_DIR}/d3dcompiler_47.dll"
     )
 
     set(COMMON_DLLS_DEBUG
@@ -205,7 +240,7 @@ set(Launcher_DisplayName "WerkLauncher")
 set(Launcher_APP_BINARY_NAME "WerkLauncher")
 set(Launcher_UserAgent "${Launcher_CommonName}/${Launcher_RELEASE_VERSION_NAME}")
 set(Launcher_ConfigFile "werklauncher.cfg")
-set(Launcher_Git "https://github.com/WerkLauncher/Launcher")
+set(Launcher_Git "https://github.com/VorwerkUa-Studios/WerkLauncher")
 
 set(Launcher_Branding_ICNS "${PROJECT_SOURCE_DIR}/branding/${Launcher_CommonName}.icns")
 set(Launcher_Branding_WindowsRC "${PROJECT_SOURCE_DIR}/branding/werklauncher.rc")
@@ -216,7 +251,7 @@ set(Launcher_CURSEFORGE_API_KEY "" CACHE STRING "CurseForge API key")
 set(Launcher_PASTE_EE_API_KEY "")
 set(Launcher_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb")
 set(Launcher_IMGUR_CLIENT_ID "")
-set(Launcher_BUG_TRACKER_URL "https://github.com/WerkLauncher/Launcher/issues")
+set(Launcher_BUG_TRACKER_URL "https://github.com/VorwerkUa-Studios/WerkLauncher/issues")
 set(Launcher_DISCORD_URL "https://discord.gg/PmkmWHRW8G")
 set(Launcher_TELEGRAM_URL "https://t.me/vorwerkua_chat")
 set(Launcher_SUBREDDIT_URL "")
@@ -256,13 +291,13 @@ if(Launcher_LAYOUT_REAL STREQUAL "mac-bundle")
 
     # Mac bundle settings
     set(MACOSX_BUNDLE_BUNDLE_NAME "${Launcher_Name}")
-    set(MACOSX_BUNDLE_INFO_STRING "${Launcher_Name}:  Minecraft launcher and management utility.")
-    set(MACOSX_BUNDLE_GUI_IDENTIFIER "org.multimc.${Launcher_Name}")
+    set(MACOSX_BUNDLE_INFO_STRING "${Launcher_Name}: Fast, modern, and lightweight Minecraft launcher.")
+    set(MACOSX_BUNDLE_GUI_IDENTIFIER "com.werklauncher.${Launcher_Name}")
     set(MACOSX_BUNDLE_BUNDLE_VERSION "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}.${Launcher_VERSION_BUILD}")
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}.${Launcher_VERSION_BUILD}")
     set(MACOSX_BUNDLE_LONG_VERSION_STRING "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}.${Launcher_VERSION_BUILD}")
     set(MACOSX_BUNDLE_ICON_FILE ${Launcher_Name}.icns)
-    set(MACOSX_BUNDLE_COPYRIGHT "Copyright 2015-2024 ${Launcher_Copyright}")
+    set(MACOSX_BUNDLE_COPYRIGHT "Copyright 2024-2026 ${Launcher_Copyright}")
 
     # directories to look for dependencies
     set(DIRS ${QT_LIBS_DIR} ${QT_LIBEXECS_DIR} ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
@@ -324,11 +359,8 @@ set(NBT_DEST_DIR ${LIBRARY_DEST_DIR})
 add_subdirectory(libraries/libnbtplusplus)
 
 add_subdirectory(libraries/systeminfo) # system information library
-add_subdirectory(libraries/hoedown) # markdown parser
 add_subdirectory(libraries/launcher) # java based launcher part for Minecraft
 add_subdirectory(libraries/javacheck) # java compatibility checker
-add_subdirectory(libraries/xz-embedded) # xz compression
-add_subdirectory(libraries/qrcode) # library for generating QR codes
 set(QUAZIP_QT_MAJOR_VERSION 6 CACHE STRING "Qt major version to use" FORCE)
 add_subdirectory(libraries/quazip) # zip manipulation library
 add_subdirectory(libraries/rainbow) # Qt extension for colors
@@ -336,8 +368,9 @@ add_subdirectory(libraries/iconfix) # fork of Qt's QIcon loader
 add_subdirectory(libraries/LocalPeer) # fork of a library from Qt solutions
 add_subdirectory(libraries/classparser) # java class file parser
 add_subdirectory(libraries/optional-bare)
-add_subdirectory(libraries/tomlc99) # toml parser
-add_subdirectory(libraries/katabasis) # An OAuth2 library that tried to do too much
+add_subdirectory(libraries/tomlc99) # toml parser for Forge mods
+add_subdirectory(libraries/katabasis) # OAuth2 / Auth library
+add_subdirectory(libraries/qrcode) # library for generating QR codes for Microsoft login
 
 ############################### Built Artifacts ###############################
 

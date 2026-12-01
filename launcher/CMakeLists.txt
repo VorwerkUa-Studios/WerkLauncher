@@ -391,6 +391,7 @@ add_unit_test(GradleSpecifier
     LIBS Launcher_logic
     )
 
+if(BUILD_TESTING)
 add_executable(PackageManifest
     mojang/PackageManifest_test.cpp
 )
@@ -401,11 +402,20 @@ target_link_libraries(PackageManifest
 target_include_directories(PackageManifest
     PRIVATE ../cmake/UnitTest/
 )
+if(WIN32)
+    add_custom_command(
+        TARGET PackageManifest POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:Qt6::Test>
+            $<TARGET_FILE_DIR:PackageManifest>
+    )
+endif()
 add_test(
     NAME PackageManifest
     COMMAND PackageManifest
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
+endif()
 
 add_unit_test(MojangVersionFormat
     SOURCES minecraft/MojangVersionFormat_test.cpp
@@ -583,7 +593,6 @@ SET(LAUNCHER_SOURCES
     DesktopServices.cpp
     VersionProxyModel.h
     VersionProxyModel.cpp
-    HoeDown.h
 
     # Super secret!
     KonamiCode.h
@@ -858,6 +867,7 @@ qt6_add_resources(LAUNCHER_RESOURCES
     resources/builtin/builtin.qrc
     resources/documents/documents.qrc
     resources/skins/skins.qrc
+    resources/fonts/fonts.qrc
     resources/qml.qrc
     ${Launcher_Branding_LogoQRC}
 )
@@ -897,7 +907,6 @@ target_link_libraries(Launcher_logic
 target_link_libraries(Launcher_logic
     Launcher_iconfix
     ${QUAZIP_LIBRARIES}
-    hoedown
     Launcher_rainbow
     LocalPeer
 )
@@ -940,7 +949,7 @@ if(WIN32)
     add_dependencies(${Launcher_Name} JavaCheck NewLaunch)
     add_custom_command(TARGET ${Launcher_Name} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E echo "Deploying assets..."
-        COMMAND "${QT_BIN_DIR}/windeployqt.exe" --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/ui/qml" --no-compiler-runtime --no-opengl-sw --no-translations --dir $<TARGET_FILE_DIR:${Launcher_Name}> $<TARGET_FILE:${Launcher_Name}>
+        COMMAND "${QT_BIN_DIR}/windeployqt.exe" --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/ui/qml" --no-compiler-runtime --no-opengl-sw --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-virtualkeyboard --dir $<TARGET_FILE_DIR:${Launcher_Name}> $<TARGET_FILE:${Launcher_Name}>
         COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:${Launcher_Name}>/translations
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/translations/en_GB.po $<TARGET_FILE_DIR:${Launcher_Name}>/translations/
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/translations/uk.po $<TARGET_FILE_DIR:${Launcher_Name}>/translations/

@@ -32,7 +32,7 @@ ProfileSelectDialog::ProfileSelectDialog(const QString &message, int flags,
   titleBar->setTitle(tr("Select Profile"));
   mainLayout->addWidget(titleBar);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("profileSelectDialogQml"));
   qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(

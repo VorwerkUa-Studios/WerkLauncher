@@ -38,7 +38,7 @@ NotificationDialog::NotificationDialog(
   titleBar->setTitle(tr("Notification"));
   mainLayout->addWidget(titleBar);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("notificationDialogQml"));
   qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(

@@ -26,10 +26,34 @@ Item {
                 Layout.fillHeight: true
                 spacing: 16
 
-                Text {
-                    text: root.dialogController.notificationType === "critical" ? "⚠️" : (root.dialogController.notificationType === "warning" ? "⚡" : "ℹ️")
-                    font.pixelSize: 36
-                    verticalAlignment: Text.AlignVCenter
+                Rectangle {
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 40
+                    radius: 20
+                    color: root.dialogController.notificationType === "critical"
+                           ? Qt.rgba(Theme.statusError.r, Theme.statusError.g, Theme.statusError.b, 0.16)
+                           : (root.dialogController.notificationType === "warning"
+                              ? Qt.rgba(Theme.statusWarning.r, Theme.statusWarning.g, Theme.statusWarning.b, 0.16)
+                              : Qt.rgba(Theme.statusInfo.r, Theme.statusInfo.g, Theme.statusInfo.b, 0.16))
+                    border.color: root.dialogController.notificationType === "critical"
+                                  ? Theme.statusError
+                                  : (root.dialogController.notificationType === "warning"
+                                     ? Theme.statusWarning
+                                     : Theme.statusInfo)
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: root.dialogController.notificationType === "critical" ? "!" : (root.dialogController.notificationType === "warning" ? "!" : "i")
+                        font.pixelSize: 22
+                        font.bold: true
+                        font.family: Theme.fontFamily
+                        color: root.dialogController.notificationType === "critical"
+                               ? Theme.statusError
+                               : (root.dialogController.notificationType === "warning"
+                                  ? Theme.statusWarning
+                                  : Theme.statusInfo)
+                    }
                 }
 
                 Text {

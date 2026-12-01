@@ -34,8 +34,10 @@
 #include <QQmlContext>
 #include <QQmlError>
 #include "ui/instanceview/InstanceProxyModel.h"
+#include "ui/ThemedIconProvider.h"
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <psapi.h>
 #endif
 
 #include <iostream>
@@ -56,6 +58,7 @@
 #include <QStyleFactory>
 #include <QTimer>
 #include <QTranslator>
+#include <QFontDatabase>
 
 #include "InstanceList.h"
 
@@ -202,6 +205,14 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
   setApplicationName(BuildConfig.LAUNCHER_NAME);
   setApplicationDisplayName(BuildConfig.LAUNCHER_DISPLAYNAME);
   setApplicationVersion(BuildConfig.printableVersionString());
+
+  // Load custom brand fonts
+  QFontDatabase::addApplicationFont(":/fonts/Inter.ttf");
+  QFontDatabase::addApplicationFont(":/fonts/Unbounded.ttf");
+
+  QFont appFont("Inter");
+  appFont.setStyleHint(QFont::SansSerif);
+  setFont(appFont);
 
   // High-level workarounds for Qt 5.15.2 networking issues on Windows
   qputenv("QT_BEARER_POLL_TIMEOUT",
@@ -610,6 +621,7 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
 
     // init QML engine (just create it, loading happens later in performMainStartupAction)
     m_qmlEngine = new QQmlApplicationEngine(this);
+    m_qmlEngine->addImageProvider(QLatin1String("themedicon"), new ThemedIconProvider());
 
     // init icon fonts
     QStringList fonts{":/fonts/icons/material.ttf"};
@@ -872,12 +884,18 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
 
   // initialize the updater
   if (BuildConfig.UPDATER_ENABLED) {
-    auto platform = getIdealPlatform(BuildConfig.BUILD_PLATFORM);
-    auto channelUrl = BuildConfig.UPDATER_BASE + platform + "/channels.json";
-    qDebug() << "Initializing updater with platform: " << platform << " -- "
-             << channelUrl;
+    QString updaterUrl = BuildConfig.UPDATER_BASE;
+    if (!updaterUrl.contains("api.github.com", Qt::CaseInsensitive)) {
+      auto platform = getIdealPlatform(BuildConfig.BUILD_PLATFORM);
+      updaterUrl = BuildConfig.UPDATER_BASE + platform + "/channels.json";
+      qDebug() << "Initializing updater with platform:" << platform << "--"
+               << updaterUrl;
+    } else {
+      qDebug() << "Initializing GitHub Releases updater:" << updaterUrl;
+    }
     m_updateChecker.reset(
-        new UpdateChecker(m_network, channelUrl, BuildConfig.VERSION_BUILD));
+        new UpdateChecker(m_network, updaterUrl, BuildConfig.VERSION_BUILD,
+                          BuildConfig.printableVersionString()));
     qDebug() << "<> Updater started.";
   }
 
@@ -1395,6 +1413,17 @@ void Application::addRunningInstance() {
   if (m_runningInstances == 1) {
     emit updateAllowedChanged(false);
   }
+  trimMemory();
+}
+
+void Application::trimMemory() {
+  if (m_qmlEngine) {
+    m_qmlEngine->trimComponentCache();
+    m_qmlEngine->collectGarbage();
+  }
+#if defined(Q_OS_WIN)
+  EmptyWorkingSet(GetCurrentProcess());
+#endif
 }
 
 void Application::subRunningInstance() {
@@ -1521,14 +1550,10 @@ MainWindow *Application::showMainWindow(bool minimized) {
       if (restoredGeometry) {
         if (!m_mainWindow->isMaximized()) {
           const QSize maxSize(
-              qMax(1, qMin(1280, available.width() * 75 / 100)),
-              qMax(1, qMin(800, available.height() * 75 / 100)));
+              qMax(1, qMin(1920, available.width() * 90 / 100)),
+              qMax(1, qMin(1080, available.height() * 90 / 100)));
           QSize restoredSize = m_mainWindow->size().boundedTo(maxSize);
-          const int maxFourThreeWidth =
-              qMax(1, restoredSize.height() * 4 / 3);
-          if (restoredSize.width() > maxFourThreeWidth) {
-            restoredSize.setWidth(maxFourThreeWidth);
-          }
+          restoredSize = restoredSize.expandedTo(QSize(1080, 680));
           m_mainWindow->resize(restoredSize);
           const int maxX = available.right() - m_mainWindow->width() + 1;
           const int maxY = available.bottom() - m_mainWindow->height() + 1;
@@ -1537,11 +1562,10 @@ MainWindow *Application::showMainWindow(bool minimized) {
               qBound(available.top(), m_mainWindow->y(), maxY));
         }
       } else {
-        const int defaultHeight =
-            qMax(1, qMin(800, available.height() * 75 / 100));
-        const int defaultWidth = qMax(
-            1, qMin(qMin(1280, available.width() * 75 / 100),
-                    defaultHeight * 4 / 3));
+        const int targetWidth = 1080;
+        const int targetHeight = 680;
+        const int defaultWidth = qMin(targetWidth, available.width() * 90 / 100);
+        const int defaultHeight = qMin(targetHeight, available.height() * 90 / 100);
         const QSize defaultSize(defaultWidth, defaultHeight);
         m_mainWindow->resize(defaultSize);
         m_mainWindow->move(available.center() -

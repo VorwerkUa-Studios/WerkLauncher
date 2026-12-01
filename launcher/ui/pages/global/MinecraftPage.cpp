@@ -1,14 +1,22 @@
 #include "MinecraftPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QUrl>
+#include "ui/GuiUtil.h"
 #include <QVariant>
 
+#include "ui/GuiUtil.h"
 #include "Application.h"
+#include "ui/GuiUtil.h"
 #include "settings/SettingsObject.h"
 
+#include "ui/GuiUtil.h"
 MinecraftPage::MinecraftPage(QWidget *parent)
     : QWidget(parent)
 {
@@ -17,7 +25,7 @@ MinecraftPage::MinecraftPage(QWidget *parent)
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("minecraftPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

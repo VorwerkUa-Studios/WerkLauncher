@@ -26,7 +26,7 @@ GroupInputDialog::GroupInputDialog(const QString &title, const QString &label,
     titleBar->setTitle(title);
     mainLayout->addWidget(titleBar);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("groupInputDialogQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

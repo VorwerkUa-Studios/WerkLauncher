@@ -7,7 +7,6 @@
 set -e
 
 APP_NAME="WerkLauncher"
-APP_VERSION="1.1.5"
 BUILD_DIR="${BUILD_DIR:-out/build/x64-Release}"
 APPDIR="AppDir"
 
@@ -29,6 +28,12 @@ if [ ! -f "${BUILD_DIR}/${APP_NAME}" ]; then
     cmake --build "${BUILD_DIR}"
     echo ""
 fi
+
+APP_VERSION="${APP_VERSION:-}"
+if [ -z "${APP_VERSION}" ] && [ -f "${BUILD_DIR}/version.txt" ]; then
+    APP_VERSION=$(tr -d '[:space:]' < "${BUILD_DIR}/version.txt")
+fi
+APP_VERSION="${APP_VERSION:-1.1.5}"
 
 # Clean previous AppDir
 rm -rf "${APPDIR}"
@@ -71,10 +76,16 @@ wget -q "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/
 chmod +x linuxdeploy-plugin-qt
 
 echo "Bundling Qt libraries and creating AppImage..."
-export QMAKE=/usr/lib/qt6/bin/qmake
-if [ ! -f "$QMAKE" ]; then
-    export QMAKE=$(which qmake6)
+if [ -n "${Qt6_DIR}" ] && [ -x "${Qt6_DIR}/bin/qmake" ]; then
+    export QMAKE="${Qt6_DIR}/bin/qmake"
+elif [ -n "${QT_ROOT_DIR}" ] && [ -x "${QT_ROOT_DIR}/bin/qmake" ]; then
+    export QMAKE="${QT_ROOT_DIR}/bin/qmake"
+elif [ -x "/usr/lib/qt6/bin/qmake" ]; then
+    export QMAKE="/usr/lib/qt6/bin/qmake"
+else
+    export QMAKE="$(command -v qmake6 || command -v qmake)"
 fi
+export QML_SOURCES_PATHS="${PWD}/launcher/ui/qml"
 export VERSION="${APP_VERSION}"
 export EXTRA_QT_PLUGINS="iconengines,imageformats,tls"
 

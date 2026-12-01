@@ -11,7 +11,8 @@ internal/qiconloader.cpp
 internal/qiconloader_p.h
 )
 
-add_library(Launcher_iconfix SHARED ${ICONFIX_SOURCES})
+add_library(Launcher_iconfix STATIC ${ICONFIX_SOURCES})
+target_compile_definitions(Launcher_iconfix PUBLIC LAUNCHER_ICONFIX_STATIC_DEFINE)
 target_include_directories(Launcher_iconfix PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} "${CMAKE_CURRENT_BINARY_DIR}" )
 
 target_link_libraries(Launcher_iconfix Qt6::Core Qt6::Widgets)
@@ -22,6 +23,5 @@ generate_export_header(Launcher_iconfix)
 # Install it
 install(
     TARGETS Launcher_iconfix
-    RUNTIME DESTINATION ${LIBRARY_DEST_DIR}
-    LIBRARY DESTINATION ${LIBRARY_DEST_DIR}
+    ARCHIVE DESTINATION ${LIBRARY_DEST_DIR}
 )

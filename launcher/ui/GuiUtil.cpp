@@ -5,6 +5,8 @@
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QScreen>
+#include <QQuickWidget>
+#include <QQmlApplicationEngine>
 
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -14,6 +16,18 @@
 #include <settings/SettingsObject.h>
 #include <DesktopServices.h>
 #include <BuildConfig.h>
+
+QQuickWidget *GuiUtil::createQuickWidget(QWidget *parent)
+{
+    QQuickWidget *widget = nullptr;
+    if (APPLICATION && APPLICATION->qmlEngine()) {
+        widget = new QQuickWidget(APPLICATION->qmlEngine(), parent);
+    } else {
+        widget = new QQuickWidget(parent);
+    }
+    widget->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    return widget;
+}
 
 QString GuiUtil::uploadPaste(const QString &text, QWidget *parentWidget)
 {

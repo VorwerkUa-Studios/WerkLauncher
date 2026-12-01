@@ -36,7 +36,8 @@ Item {
                     Layout.fillWidth: true
                     text: root.dialogController.headerText
                     color: palette.windowText
-                    font.pixelSize: 16
+                    font.pixelSize: 15
+                    font.family: Theme.fontDisplay
                     font.bold: true
                     wrapMode: Text.WordWrap
                 }
@@ -60,8 +61,10 @@ Item {
                         text: root.dialogController.changelogHtml
                         textFormat: Text.RichText
                         color: palette.windowText
+                        linkColor: palette.highlight
                         wrapMode: Text.WordWrap
                         font.pixelSize: 13
+                        font.family: Theme.fontFamily
                         onLinkActivated: function(link) { Qt.openUrlExternally(link) }
                     }
                 }

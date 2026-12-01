@@ -3,8 +3,11 @@
 #include <QSize>
 #include <QWidget>
 
+class QQuickWidget;
+
 namespace GuiUtil
 {
+QQuickWidget *createQuickWidget(QWidget *parent = nullptr);
 QString uploadPaste(const QString &text, QWidget *parentWidget);
 void setClipboardText(const QString &text);
 void fitWindowToAvailableScreen(QWidget *window, const QSize &preferredSize);

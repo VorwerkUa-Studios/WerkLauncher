@@ -13,6 +13,8 @@ if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
     set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 ) else if exist "C:\Program Files\Inno Setup 6\ISCC.exe" (
     set "ISCC=C:\Program Files\Inno Setup 6\ISCC.exe"
+) else if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" (
+    set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 ) else (
     for /f "delims=" %%I in ('where iscc 2^>nul') do set "ISCC=%%I"
 )
@@ -41,7 +43,12 @@ if not exist "out\build\x64-Release\WerkLauncher.exe" (
 )
 
 echo Creating installer...
-"%ISCC%" "installer.iss"
+set "APP_VER=1.1.5"
+if exist "out\build\x64-Release\version.txt" (
+    set /p APP_VER=<"out\build\x64-Release\version.txt"
+)
+echo Resolved version: %APP_VER%
+"%ISCC%" /dMyAppVersion="%APP_VER%" "installer.iss"
 if %errorlevel% neq 0 (
     echo.
     echo ERROR: Inno Setup compilation failed!
@@ -52,7 +59,7 @@ if %errorlevel% neq 0 (
 echo.
 echo ============================================
 echo   SUCCESS! Installer created in:
-echo   out\installer\WerkLauncher_Setup_1.1.5.exe
+echo   out\installer\WerkLauncher_Setup_%APP_VER%.exe
 echo ============================================
 pause
 exit /b 0

@@ -20,6 +20,17 @@ struct Status
 
     // path to the root of the application
     QString rootPath;
+
+    // GitHub Releases updater fields
+    bool isGitHubRelease = false;
+    QString currentVersion;
+    QString newVersion;
+    QString releaseTitle;
+    QString releaseNotes;
+    QString releaseHtmlUrl;
+    QString assetName;
+    QString assetDownloadUrl;
+    qint64 assetSize = 0;
 };
 
 /**

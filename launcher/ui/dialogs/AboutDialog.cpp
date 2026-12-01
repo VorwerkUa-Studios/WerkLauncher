@@ -1,7 +1,7 @@
 #include "AboutDialog.h"
 #include "Application.h"
 #include "BuildConfig.h"
-#include "HoeDown.h"
+#include <QTextDocument>
 #include "ui/GuiUtil.h"
 #include "ui/widgets/CustomTitleBar.h"
 
@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QQuickWidget>
+#include <QSysInfo>
 #include <QTextStream>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -39,11 +40,13 @@ QString getCreditsHtml(QStringList patrons) {
 }
 
 QString getLicenseHtml() {
-  HoeDown hoedown;
   QFile dataFile(":/documents/COPYING.md");
-  (void)dataFile.open(QIODevice::ReadOnly);
-  QString output = hoedown.process(dataFile.readAll());
-  return output;
+  if (!dataFile.open(QIODevice::ReadOnly)) {
+    return QString();
+  }
+  QTextDocument doc;
+  doc.setMarkdown(QString::fromUtf8(dataFile.readAll()));
+  return doc.toHtml();
 }
 } // namespace
 
@@ -61,7 +64,7 @@ AboutDialog::AboutDialog(QWidget *parent)
   titleBar->setTitle(tr("About %1").arg(BuildConfig.LAUNCHER_NAME));
   mainLayout->addWidget(titleBar);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("aboutDialogQml"));
   qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(
@@ -94,7 +97,10 @@ QString AboutDialog::versionString() const {
 }
 
 QString AboutDialog::platformString() const {
-  return BuildConfig.BUILD_PLATFORM;
+  if (!BuildConfig.BUILD_PLATFORM.isEmpty()) {
+    return BuildConfig.BUILD_PLATFORM;
+  }
+  return QSysInfo::prettyProductName();
 }
 
 QString AboutDialog::channelString() const {

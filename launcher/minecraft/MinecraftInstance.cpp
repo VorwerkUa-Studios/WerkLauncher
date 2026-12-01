@@ -630,14 +630,14 @@ MinecraftInstance::verboseDescription(AuthSessionPtr session,
       });
       for (auto &mod : modList) {
         if (mod.type() == Mod::MOD_FOLDER) {
-          out << u8"  [📁] " + mod.filename().fileName() + " (folder)";
+          out << "  [DIR] " + mod.filename().fileName() + " (folder)";
           continue;
         }
 
         if (mod.enabled()) {
-          out << u8"  [✔️] " + mod.filename().fileName();
+          out << "  [+] " + mod.filename().fileName();
         } else {
-          out << u8"  [❌] " + mod.filename().fileName() + " (disabled)";
+          out << "  [-] " + mod.filename().fileName() + " (disabled)";
         }
       }
       out << "";

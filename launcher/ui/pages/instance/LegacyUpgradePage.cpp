@@ -1,18 +1,29 @@
 #include "LegacyUpgradePage.h"
 
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
 
+#include "ui/GuiUtil.h"
 #include "BaseInstance.h"
+#include "ui/GuiUtil.h"
 #include "InstanceList.h"
+#include "ui/GuiUtil.h"
 #include "minecraft/legacy/LegacyInstance.h"
+#include "ui/GuiUtil.h"
 #include "minecraft/legacy/LegacyUpgradeTask.h"
+#include "ui/GuiUtil.h"
 #include "Application.h"
 
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/ProgressDialog.h"
 
+#include "ui/GuiUtil.h"
 LegacyUpgradePage::LegacyUpgradePage(InstancePtr inst, QWidget *parent)
     : QWidget(parent), m_inst(std::move(inst))
 {
@@ -22,7 +33,7 @@ LegacyUpgradePage::LegacyUpgradePage(InstancePtr inst, QWidget *parent)
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("legacyUpgradePageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

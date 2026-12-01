@@ -52,5 +52,9 @@
         <file>scalable/microsoft.svg</file>
         <file>scalable/unknown_server.svg</file>
         <file>scalable/curseforge.svg</file>
+        <file>scalable/account_microsoft.svg</file>
+        <file>scalable/account_offline.svg</file>
+        <file>scalable/statistics.svg</file>
+        <file>scalable/donatello.svg</file>
     </qresource>
 </RCC>

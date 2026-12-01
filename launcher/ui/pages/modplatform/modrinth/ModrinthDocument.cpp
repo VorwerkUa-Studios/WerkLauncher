@@ -8,7 +8,6 @@
 #include "ModrinthDocument.h"
 
 #include <Application.h>
-#include <HoeDown.h>
 #include <QDebug>
 #include <QPixmapCache>
 #include <net/NetJob.h>
@@ -16,10 +15,9 @@
 Modrinth::ModrinthDocument::ModrinthDocument(const QString &markdown,
                                              QObject *parent)
     : QTextDocument(parent) {
-  HoeDown hoedown;
-  // 100 MiB
-  QPixmapCache::setCacheLimit(102400);
-  setHtml(hoedown.process(markdown.toUtf8()));
+  // 10 MiB limit instead of 100 MiB
+  QPixmapCache::setCacheLimit(10240);
+  setMarkdown(markdown);
 }
 
 QVariant Modrinth::ModrinthDocument::loadResource(int type, const QUrl &name) {

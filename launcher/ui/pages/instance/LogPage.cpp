@@ -87,7 +87,7 @@ LogPage::LogPage(InstancePtr instance, QWidget *parent)
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("logPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

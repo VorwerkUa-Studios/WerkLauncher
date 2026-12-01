@@ -61,25 +61,36 @@ void PasteUpload::executeTask() {
   setStatus(tr("Uploading to paste.ee"));
   connect(rep, &QNetworkReply::uploadProgress, this, &Task::setProgress,
           Qt::UniqueConnection);
-  connect(rep, SIGNAL(error(QNetworkReply::NetworkError)), this,
-          SLOT(downloadError(QNetworkReply::NetworkError)),
+  connect(rep, &QNetworkReply::errorOccurred, this,
+          &PasteUpload::downloadError,
           Qt::UniqueConnection);
-  connect(rep, SIGNAL(finished()), this, SLOT(downloadFinished()),
+  connect(rep, &QNetworkReply::finished, this, &PasteUpload::downloadFinished,
           Qt::UniqueConnection);
 }
 
 void PasteUpload::downloadError(QNetworkReply::NetworkError error) {
   // error happened during download.
   qCritical() << "Network error: " << error;
-  emitFailed(m_reply->errorString());
+  QString errStr = m_reply ? m_reply->errorString() : tr("Unknown network error");
+  if (m_reply) {
+    m_reply->deleteLater();
+    m_reply = nullptr;
+  }
+  emitFailed(errStr);
 }
 
 void PasteUpload::downloadFinished() {
+  if (!m_reply) {
+    return;
+  }
   QByteArray data = m_reply->readAll();
+  auto err = m_reply->error();
+  QString errStr = m_reply->errorString();
+  m_reply->deleteLater();
+  m_reply = nullptr;
+
   // if the download succeeded
-  if (m_reply->error() == QNetworkReply::NetworkError::NoError) {
-    m_reply->deleteLater();
-    m_reply = nullptr;
+  if (err == QNetworkReply::NetworkError::NoError) {
     QJsonParseError jsonError;
     QJsonDocument doc = QJsonDocument::fromJson(data, &jsonError);
     if (jsonError.error != QJsonParseError::NoError) {
@@ -92,9 +103,7 @@ void PasteUpload::downloadFinished() {
       return;
     }
   } else {
-    emitFailed(QString("Network error: %1").arg(m_reply->errorString()));
-    m_reply->deleteLater();
-    m_reply = nullptr;
+    emitFailed(QString("Network error: %1").arg(errStr));
     return;
   }
   emitSucceeded();

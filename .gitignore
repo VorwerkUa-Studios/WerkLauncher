@@ -49,3 +49,12 @@ CMakePresets.json
 # Scripts not needed for build
 find_crash_symbol.py
 make_bmps.py
+
+# Scratch / debug artifacts
+..bfg-report/
+bfg.jar
+build_qml/
+debug_log.txt
+debug_out.txt
+qml_errors.txt
+runs.json

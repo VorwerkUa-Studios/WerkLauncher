@@ -72,12 +72,16 @@ Item {
                             Rectangle {
                                 width: 28
                                 height: 28
-                                radius: 4
-                                color: Qt.rgba(palette.mid.r, palette.mid.g, palette.mid.b, 0.3)
-                                Text {
+                                radius: 14
+                                color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.15)
+                                border.color: Theme.borderSubtle
+                                border.width: 1
+                                Image {
                                     anchors.centerIn: parent
-                                    text: "👤"
-                                    font.pixelSize: 16
+                                    width: 16
+                                    height: 16
+                                    source: "image://themed/accounts"
+                                    fillMode: Image.PreserveAspectFit
                                 }
                             }
 

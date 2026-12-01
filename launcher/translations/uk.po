@@ -6265,3 +6265,79 @@ msgstr "Сід: %1"
 msgctxt "WorldListPage|"
 msgid "Sort by"
 msgstr "Сортувати за"
+
+
+msgctxt "MainWindow|"
+msgid "Check for Updates"
+msgstr "Перевірити оновлення"
+
+msgctxt "MainWindow|"
+msgid " • Update %1"
+msgstr " • Оновлення %1"
+
+msgctxt "MainWindow|"
+msgid "Update Check Failed"
+msgstr "Помилка перевірки оновлень"
+
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Failed to check for updates:\n%1"
+msgstr "Не вдалося перевірити наявність оновлень:\n%1"
+
+msgctxt "MainWindow|"
+msgid "Update Error"
+msgstr "Помилка оновлення"
+
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Downloaded update file could not be found:\n%1"
+msgstr "Не знайдено завантажений файл оновлення:\n%1"
+
+msgctxt "MainWindow|"
+msgid "Failed to launch installer. Opening update folder instead."
+msgstr "Не вдалося запустити інсталятор. Відкриваємо теку із завантаженим файлом."
+
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Failed to extract update archive:\n%1"
+msgstr "Не вдалося розпакувати архів оновлення:\n%1"
+
+#, qt-format
+msgctxt "UpdateDialog|"
+msgid "New update for %1 is available: %2 → %3"
+msgstr "Доступне нове оновлення %1: %2 → %3"
+
+#, qt-format
+msgctxt "UpdateDialog|"
+msgid "A new update for %1 is available!"
+msgstr "Доступне нове оновлення %1!"
+
+#, qt-format
+msgctxt "UpdateDialog|"
+msgid "You are running the latest version (%1)."
+msgstr "Ви використовуєте найновішу версію (%1)."
+
+msgctxt "UpdateDialog|"
+msgid "All releases and changelogs are published on GitHub:"
+msgstr "Усі релізи та списки змін публікуються на GitHub:"
+
+msgctxt "UpdateDialog|"
+msgid "Package"
+msgstr "Пакунок"
+
+msgctxt "UpdateDialog|"
+msgid "No release notes provided for this version."
+msgstr "Для цієї версії не вказано опис змін."
+
+#, qt-format
+msgctxt "GoUpdate::DownloadTask|"
+msgid "Downloading %1..."
+msgstr "Завантаження %1..."
+
+msgctxt "GoUpdate::DownloadTask|"
+msgid "No downloadable update package found for your system."
+msgstr "Не знайдено пакунок оновлення для вашої операційної системи."
+
+msgctxt "GoUpdate::DownloadTask|"
+msgid "Couldn't create temporary folder for update download."
+msgstr "Не вдалося створити тимчасову теку для завантаження оновлення."

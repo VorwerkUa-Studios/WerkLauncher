@@ -1,9 +1,26 @@
 [Desktop Entry]
-Name=WerkLauncher
-Comment=Minecraft Launcher
-Exec=WerkLauncher
-Icon=werklauncher
 Type=Application
-Categories=Game;
+Version=1.0
+Name=WerkLauncher
+GenericName=Minecraft Launcher
+GenericName[uk]=Лаунчер Minecraft
+Comment=Fast, modern, and lightweight Minecraft launcher with modpack support
+Comment[uk]=Швидкий, сучасний та оптимізований лаунчер Minecraft з підтримкою модпаків
+Exec=WerkLauncher %u
+Icon=werklauncher
 Terminal=false
+Categories=Game;ActionGame;AdventureGame;
+Keywords=game;minecraft;launcher;forge;fabric;quilt;neoforge;modpack;гра;майнкрафт;лаунчер;моди;модпаки;
 StartupWMClass=WerkLauncher
+MimeType=application/x-modrinth-modpack+mrpack;application/x-curseforge-modpack;x-scheme-handler/werklauncher;
+Actions=SafeMode;CleanStart;
+
+[Desktop Action SafeMode]
+Name=Launch in Safe Mode
+Name[uk]=Запустити в безпечному режимі
+Exec=WerkLauncher --safe-mode
+
+[Desktop Action CleanStart]
+Name=Clean Temporary Cache
+Name[uk]=Очистити тимчасовий кеш
+Exec=WerkLauncher --clean-cache

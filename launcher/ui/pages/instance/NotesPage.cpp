@@ -1,18 +1,24 @@
 #include "NotesPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QUrl>
+#include "ui/GuiUtil.h"
 #include <QVariant>
 
+#include "ui/GuiUtil.h"
 NotesPage::NotesPage(BaseInstance *inst, QWidget *parent)
     : QWidget(parent), m_inst(inst), m_noteText(m_inst->notes())
 {
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("notesPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

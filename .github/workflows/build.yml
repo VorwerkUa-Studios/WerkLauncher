@@ -1,8 +1,9 @@
-name: Cross-Platform Build
+name: Cross-Platform Build & Release
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "feat/qml-migration" ]
+    tags: [ "v*" ]
   workflow_dispatch:
 
 jobs:
@@ -12,24 +13,35 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: recursive
+        fetch-depth: 0
     - name: Setup MSVC
       uses: ilammy/msvc-dev-cmd@v1
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
-        version: '6.6.1'
-        modules: 'qtnetworkauth qt5compat qtdeclarative qtquickcontrols2'
+        version: '6.8.3'
+        modules: 'qtnetworkauth qt5compat qtshadertools qtimageformats'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
+    - name: Resolve Version
+      shell: pwsh
+      run: |
+        $ver = ""
+        if ("${{ github.ref }}" -like "refs/tags/v*") {
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+        }
+        echo "LAUNCHER_VERSION=$ver" >> $env:GITHUB_ENV
     - name: Configure CMake
-      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
+      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DLauncher_VERSION="${{ env.LAUNCHER_VERSION }}" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
       run: cmake --build build
     - name: Test
       run: ctest --test-dir build -C Release --output-on-failure
     - name: Build Installer
+      shell: pwsh
       run: |
-        & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /dBuildDir="build" installer.iss
+        $ver = (Get-Content build/version.txt).Trim()
+        & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /dBuildDir="build" /dMyAppVersion="$ver" installer.iss
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
@@ -42,31 +54,50 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: recursive
-    - name: Install Qt6 and dependencies
+        fetch-depth: 0
+    - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y ninja-build cmake build-essential libgl1-mesa-dev zlib1g-dev \
-          qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
-          qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls \
-          qml6-module-qtquick-layouts qml6-module-qt5compat-graphicaleffects \
-          libqt6svg6-dev libqt6networkauth6-dev libqt6core5compat6-dev qt6-image-formats-plugins
+        sudo apt-get install -y ninja-build cmake build-essential zlib1g-dev \
+          libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+          libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+          libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xinerama0 \
+          libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1 libpulse0 libfuse2
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.8.3'
+        host: 'linux'
+        target: 'desktop'
+        arch: 'linux_gcc_64'
+        modules: 'qtnetworkauth qt5compat qtshadertools qtimageformats'
+    - name: Resolve Version
+      run: |
+        VER=""
+        if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+          VER="${GITHUB_REF_NAME#v}"
+        fi
+        echo "LAUNCHER_VERSION=$VER" >> "$GITHUB_ENV"
     - name: Configure
-      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
+      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DLauncher_VERSION="${{ env.LAUNCHER_VERSION }}" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
       run: cmake --build build
     - name: Test
       run: ctest --test-dir build --output-on-failure
-    - name: Build AppImage
+    - name: Build AppImage & DEB
       env:
         BUILD_DIR: build
       run: |
-        chmod +x build_appimage.sh
+        chmod +x build_appimage.sh build_deb.sh
         ./build_appimage.sh
+        ./build_deb.sh
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: WerkLauncher-Linux-AppImage
-        path: "*.AppImage"
+        name: WerkLauncher-Linux-Packages
+        path: |
+          *.AppImage
+          out/installer/*.deb
 
   build-macos:
     runs-on: macos-latest
@@ -74,18 +105,49 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: recursive
+        fetch-depth: 0
     - name: Install dependencies
       run: brew install qt@6 ninja cmake
+    - name: Resolve Version
+      run: |
+        VER=""
+        if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+          VER="${GITHUB_REF_NAME#v}"
+        fi
+        echo "LAUNCHER_VERSION=$VER" >> "$GITHUB_ENV"
     - name: Configure
-      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
+      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)" -DLauncher_VERSION="${{ env.LAUNCHER_VERSION }}" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
       run: cmake --build build
     - name: Test
       run: ctest --test-dir build --output-on-failure
     - name: Package DMG
-      run: $(brew --prefix qt@6)/bin/macdeployqt build/WerkLauncher.app -dmg
+      env:
+        BUILD_DIR: build
+      run: |
+        $(brew --prefix qt@6)/bin/macdeployqt build/WerkLauncher.app -qmldir=launcher/ui/qml
+        chmod +x build_dmg.sh
+        ./build_dmg.sh
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: WerkLauncher-macOS-DMG
-        path: build/WerkLauncher.dmg
+        path: out/installer/*.dmg
+
+  release:
+    needs: [build-windows, build-ubuntu, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      with:
+        path: release-assets
+        merge-multiple: true
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        generate_release_notes: true
+        files: release-assets/*

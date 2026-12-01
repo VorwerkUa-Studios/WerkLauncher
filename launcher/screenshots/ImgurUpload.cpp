@@ -63,8 +63,8 @@ void ImgurUpload::startImpl() {
           &ImgurUpload::downloadProgress, Qt::UniqueConnection);
   connect(rep, &QNetworkReply::finished, this, &ImgurUpload::downloadFinished,
           Qt::UniqueConnection);
-  connect(rep, SIGNAL(error(QNetworkReply::NetworkError)),
-          SLOT(downloadError(QNetworkReply::NetworkError)),
+  connect(rep, &QNetworkReply::errorOccurred, this,
+          &ImgurUpload::downloadError,
           Qt::UniqueConnection);
 }
 void ImgurUpload::downloadError(QNetworkReply::NetworkError error) {

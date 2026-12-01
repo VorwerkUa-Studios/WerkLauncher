@@ -1,10 +1,13 @@
 #include "MainWindow.h"
+#include "ui/GuiUtil.h"
 #ifdef Q_OS_WIN
 #define NOMINMAX
 #include <windows.h>
 #include <windowsx.h>
 #include <dwmapi.h>
+#include <shellapi.h>
 #pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "shell32.lib")
 #endif
 
 #include <QtCore/QDir>
@@ -29,6 +32,7 @@
 #include <QtWidgets/QStyle>
 
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QToolTip>
 
 #include <QtWidgets/QButtonGroup>
 
@@ -67,32 +71,7 @@
 
 #include "Application.h"
 #include "icons/IconList.h"
-
-class ThemedIconProvider : public QQuickImageProvider {
-public:
-    ThemedIconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
-
-    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requestedSize) override {
-        QString cleanId = id;
-        int queryIndex = cleanId.indexOf('?');
-        if (queryIndex != -1) {
-            cleanId = cleanId.left(queryIndex);
-        }
-
-        QIcon icon = APPLICATION->getThemedIcon(cleanId);
-        if (icon.isNull()) {
-            icon = APPLICATION->icons()->getIcon(cleanId);
-        }
-        if (icon.isNull()) {
-            return QPixmap();
-        }
-        QSize actualSize = requestedSize.isValid() ? requestedSize : QSize(32, 32);
-        if (size) {
-            *size = actualSize;
-        }
-        return icon.pixmap(actualSize);
-    }
-};
+#include "ui/ThemedIconProvider.h"
 
 #include <QtWidgets/QWidget>
 
@@ -796,7 +775,7 @@ public:
       MainWindow->setObjectName(QStringLiteral("MainWindow"));
     }
 
-    MainWindow->resize(1024, 768);
+    MainWindow->resize(1080, 680);
 
     MainWindow->setWindowIcon(APPLICATION->getThemedIcon("logo"));
 
@@ -955,12 +934,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_pageStack->setMinimumSize(0, 0);
     ui->horizontalLayout->addWidget(m_pageStack);
 
-    auto *sidebarWidget = new QQuickWidget(ui->centralWidget);
+    auto *sidebarWidget = GuiUtil::createQuickWidget(ui->centralWidget);
     sidebarWidget->setObjectName(QStringLiteral("qmlSidebarWidget"));
     sidebarWidget->setFixedWidth(48);
-    sidebarWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    sidebarWidget->engine()->addImageProvider(
-        QLatin1String("themedicon"), new ThemedIconProvider());
     sidebarWidget->rootContext()->setContextProperty("launcherController", this);
     auto *sidebarContainer = new QWidget(ui->centralWidget);
     sidebarContainer->setFixedWidth(48);
@@ -1016,7 +992,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *searchLayout = new QHBoxLayout();
 
-    searchLayout->setContentsMargins(8, 8, 8, 8);
+    searchLayout->setContentsMargins(8, 6, 8, 6);
 
     searchLayout->setSpacing(8);
 
@@ -1128,10 +1104,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->statusBar->hide();
 
     // ADD THE QML UI INSTEAD
-    auto *qmlWidget = new QQuickWidget(m_instanceViewPage);
+    auto *qmlWidget = GuiUtil::createQuickWidget(m_instanceViewPage);
     qmlWidget->setObjectName(QStringLiteral("mainQmlWidget"));
-    qmlWidget->engine()->addImageProvider(QLatin1String("themedicon"), new ThemedIconProvider());
-    qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->rootContext()->setContextProperty("launcherController", this);
     qmlWidget->rootContext()->setContextProperty("instanceModel", static_cast<QObject*>(proxymodel));
 
@@ -1291,11 +1265,22 @@ MainWindow::MainWindow(QWidget *parent)
 
             &MainWindow::updateNotAvailable);
 
-    // if automatic update checks are allowed, start one.
+    connect(updater.get(), &UpdateChecker::updateCheckError, this,
+            [this](QString reason) {
+              CustomMessageBox::selectable(
+                  this, tr("Update Check Failed"),
+                  tr("Failed to check for updates:\n%1").arg(reason),
+                  QMessageBox::Warning)
+                  ->show();
+            });
+
+    // if automatic update checks are allowed, start one shortly after UI shows.
 
     if (APPLICATION->settings()->get("AutoUpdate").toBool() && updatesAllowed) {
 
-      updater->checkForUpdate(false);
+      QTimer::singleShot(1500, this, [updater]() {
+        updater->checkForUpdate(false);
+      });
     }
   }
 
@@ -1388,6 +1373,9 @@ void MainWindow::retranslateUi() {
   }
 
   ui->retranslateUi(this);
+  if (!m_pageStack || m_pageStack->currentWidget() == m_instanceViewPage) {
+    updateTitleBarText();
+  }
 }
 
 MainWindow::~MainWindow() {
@@ -1437,6 +1425,10 @@ void MainWindow::showInstanceView() {
   ui->statusBar->hide();
   emit navigationChanged();
 
+  updateTitleBarText();
+}
+
+void MainWindow::updateTitleBarText() {
   QString winTitle = tr("%1 - Version %2", "Launcher - Version X")
                        .arg(BuildConfig.LAUNCHER_DISPLAYNAME,
                             BuildConfig.printableVersionString());
@@ -1444,7 +1436,12 @@ void MainWindow::showInstanceView() {
     winTitle += tr(" on %1", "on platform, as in operating system")
                     .arg(BuildConfig.BUILD_PLATFORM);
   }
-  m_titleBar->setTitle(winTitle);
+  if (!m_availableUpdateVersion.isEmpty()) {
+    winTitle += tr(" • Update %1").arg(m_availableUpdateVersion);
+  }
+  if (m_titleBar) {
+    m_titleBar->setTitle(winTitle);
+  }
 }
 
 void MainWindow::showPage(QWidget *page) {
@@ -1623,6 +1620,22 @@ bool MainWindow::hasDiscordAction() const {
 
 QString MainWindow::getAboutMenuLabel() const {
   return tr("About %1").arg(BuildConfig.LAUNCHER_NAME);
+}
+
+bool MainWindow::isUpdaterEnabled() const {
+  return BuildConfig.UPDATER_ENABLED;
+}
+
+void MainWindow::showToolTip(const QString &text, int globalX, int globalY) {
+  if (text.isEmpty()) {
+    QToolTip::hideText();
+  } else {
+    QToolTip::showText(QPoint(globalX, globalY), text, this);
+  }
+}
+
+void MainWindow::hideToolTip() {
+  QToolTip::hideText();
 }
 
 QString MainWindow::getThemeName() const {
@@ -1973,7 +1986,7 @@ void MainWindow::updateAvailable(GoUpdate::Status status) {
     return;
   }
 
-  UpdateDialog dlg(true, this);
+  UpdateDialog dlg(status, this);
 
   UpdateAction action = (UpdateAction)dlg.exec();
 
@@ -1982,11 +1995,17 @@ void MainWindow::updateAvailable(GoUpdate::Status status) {
   case UPDATE_LATER:
 
     qDebug() << "Update will be installed later.";
+    if (!status.newVersion.isEmpty()) {
+      m_availableUpdateVersion = status.newVersion;
+      updateTitleBarText();
+    }
 
     break;
 
   case UPDATE_NOW:
 
+    m_availableUpdateVersion.clear();
+    updateTitleBarText();
     downloadUpdates(status);
 
     break;
@@ -2063,6 +2082,13 @@ void MainWindow::downloadUpdates(GoUpdate::Status status) {
     return;
   }
 
+  if (status.isGitHubRelease && status.assetDownloadUrl.isEmpty()) {
+    if (!status.releaseHtmlUrl.isEmpty()) {
+      DesktopServices::openUrl(QUrl(status.releaseHtmlUrl));
+    }
+    return;
+  }
+
   qDebug() << "Downloading updates.";
 
   ProgressDialog updateDlg(this);
@@ -2091,6 +2117,11 @@ void MainWindow::downloadUpdates(GoUpdate::Status status) {
   // If the task succeeds, install the updates.
 
   if (updateDlg.execWithTask(&updateTask)) {
+
+    if (status.isGitHubRelease) {
+      applyGitHubUpdate(updateTask.downloadedAssetPath(), status);
+      return;
+    }
 
     /**
 
@@ -2121,6 +2152,127 @@ void MainWindow::downloadUpdates(GoUpdate::Status status) {
                                  QMessageBox::Warning)
 
         ->show();
+  }
+}
+
+void MainWindow::applyGitHubUpdate(const QString &assetPath,
+                                   const GoUpdate::Status &status) {
+  if (assetPath.isEmpty() || !QFileInfo::exists(assetPath)) {
+    CustomMessageBox::selectable(
+        this, tr("Update Error"),
+        tr("Downloaded update file could not be found:\n%1").arg(assetPath),
+        QMessageBox::Warning)
+        ->show();
+    return;
+  }
+
+#ifdef Q_OS_WIN
+  if (assetPath.endsWith(".exe", Qt::CaseInsensitive)) {
+    const QString nativeInstaller = QDir::toNativeSeparators(assetPath);
+    const QString nativeAppDir =
+        QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    const QString params = QString(
+        "/SILENT /SUPPRESSMSGBOXES /CLOSEAPPLICATIONS /DIR=\"%1\" /AUTORESTART=1")
+                               .arg(nativeAppDir);
+
+    qDebug() << "Launching Windows update installer:" << nativeInstaller
+             << params;
+
+    std::wstring wInstaller = nativeInstaller.toStdWString();
+    std::wstring wParams = params.toStdWString();
+    std::wstring wDir = nativeAppDir.toStdWString();
+
+    HINSTANCE res = ShellExecuteW(nullptr, L"open", wInstaller.c_str(),
+                                  wParams.c_str(), wDir.c_str(), SW_SHOWNORMAL);
+    if (reinterpret_cast<INT_PTR>(res) > 32) {
+      qApp->quit();
+    } else {
+      CustomMessageBox::selectable(
+          this, tr("Update Error"),
+          tr("Failed to launch installer. Opening update folder instead."),
+          QMessageBox::Warning)
+          ->show();
+      DesktopServices::openDirectory(QFileInfo(assetPath).absolutePath());
+    }
+    return;
+  }
+
+  if (assetPath.endsWith(".zip", Qt::CaseInsensitive)) {
+    const QString stageDir =
+        FS::PathCombine(QFileInfo(assetPath).absolutePath(), "extracted");
+    FS::deletePath(stageDir);
+    if (!MMCZip::extractDir(assetPath, stageDir).has_value()) {
+      CustomMessageBox::selectable(
+          this, tr("Update Error"),
+          tr("Failed to extract update archive:\n%1").arg(assetPath),
+          QMessageBox::Warning)
+          ->show();
+      return;
+    }
+
+    QString sourceDir = stageDir;
+    QDir extractedRoot(stageDir);
+    const QFileInfoList topEntries = extractedRoot.entryInfoList(
+        QDir::NoDotAndDotDot | QDir::AllEntries);
+    if (topEntries.size() == 1 && topEntries.first().isDir()) {
+      sourceDir = topEntries.first().absoluteFilePath();
+    }
+
+    const QString scriptPath = FS::PathCombine(
+        QDir::tempPath(),
+        QString("werklauncher_update_%1.bat")
+            .arg(QCoreApplication::applicationPid()));
+    const QString nativeSource = QDir::toNativeSeparators(sourceDir);
+    const QString nativeTarget =
+        QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    const QString nativeExe =
+        QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+
+    QFile scriptFile(scriptPath);
+    if (scriptFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+      const QString bat =
+          QString("@echo off\r\n"
+                  "ping 127.0.0.1 -n 3 >nul\r\n"
+                  "xcopy /E /Y /I /Q \"%1\\*\" \"%2\\\"\r\n"
+                  "start \"\" \"%3\"\r\n"
+                  "rmdir /S /Q \"%4\" >nul 2>&1\r\n"
+                  "del \"%%~f0\" >nul 2>&1\r\n")
+              .arg(nativeSource, nativeTarget, nativeExe,
+                   QDir::toNativeSeparators(QFileInfo(assetPath).absolutePath()));
+      scriptFile.write(bat.toUtf8());
+      scriptFile.close();
+
+      if (QProcess::startDetached("cmd.exe", {"/C", scriptPath})) {
+        qApp->quit();
+        return;
+      }
+    }
+  }
+#elif defined(Q_OS_LINUX)
+  if (assetPath.endsWith(".AppImage", Qt::CaseInsensitive) &&
+      qEnvironmentVariableIsSet("APPIMAGE")) {
+    const QString targetAppImage = qEnvironmentVariable("APPIMAGE");
+    const QString stagingPath = targetAppImage + ".new";
+    QFile::remove(stagingPath);
+    if (QFile::copy(assetPath, stagingPath)) {
+      QFile::setPermissions(
+          stagingPath, QFile::permissions(stagingPath) | QFile::ExeUser |
+                           QFile::ExeGroup | QFile::ExeOther);
+      QFile::remove(targetAppImage);
+      if (QFile::rename(stagingPath, targetAppImage)) {
+        QProcess::startDetached(targetAppImage, qApp->arguments().mid(1));
+        qApp->quit();
+        return;
+      }
+    }
+  }
+#endif
+
+  // Fallback for macOS DMG, Linux .deb, or unknown package formats
+  if (!DesktopServices::openFile(assetPath)) {
+    if (!status.releaseHtmlUrl.isEmpty()) {
+      DesktopServices::openUrl(QUrl(status.releaseHtmlUrl));
+    }
   }
 }
 
@@ -2821,12 +2973,14 @@ void MainWindow::changeEvent(QEvent *event) {
       this->setContentsMargins(0, 0, 0, 0);
     }
 
-    if (isMinimized() &&
-        APPLICATION->settings()->get("MinimizeToTray").toBool()) {
-      if (m_trayIcon && m_trayIcon->isVisible()) {
-        QTimer::singleShot(0, this, &QWidget::hide);
-        event->ignore();
-        return;
+    if (isMinimized()) {
+      APPLICATION->trimMemory();
+      if (APPLICATION->settings()->get("MinimizeToTray").toBool()) {
+        if (m_trayIcon && m_trayIcon->isVisible()) {
+          QTimer::singleShot(0, this, &QWidget::hide);
+          event->ignore();
+          return;
+        }
       }
     }
   }

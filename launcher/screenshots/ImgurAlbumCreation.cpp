@@ -49,8 +49,8 @@ void ImgurAlbumCreation::startImpl() {
           &ImgurAlbumCreation::downloadProgress, Qt::UniqueConnection);
   connect(rep, &QNetworkReply::finished, this,
           &ImgurAlbumCreation::downloadFinished, Qt::UniqueConnection);
-  connect(rep, SIGNAL(error(QNetworkReply::NetworkError)),
-          SLOT(downloadError(QNetworkReply::NetworkError)),
+  connect(rep, &QNetworkReply::errorOccurred, this,
+          &ImgurAlbumCreation::downloadError,
           Qt::UniqueConnection);
 }
 void ImgurAlbumCreation::downloadError(QNetworkReply::NetworkError error) {
@@ -58,6 +58,10 @@ void ImgurAlbumCreation::downloadError(QNetworkReply::NetworkError error) {
     return;
   qDebug() << m_reply->errorString();
   m_status = Job_Failed;
+  if (m_reply) {
+    m_reply->deleteLater();
+    m_reply = nullptr;
+  }
   emit failed(m_index_within_job);
 }
 void ImgurAlbumCreation::downloadFinished() {

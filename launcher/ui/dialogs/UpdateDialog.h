@@ -3,6 +3,7 @@
 #include <QDialog>
 #include <QString>
 #include "net/NetJob.h"
+#include "updater/GoUpdate.h"
 
 enum UpdateAction
 {
@@ -25,6 +26,7 @@ class UpdateDialog : public QDialog
 
 public:
     explicit UpdateDialog(bool hasUpdate = true, QWidget *parent = nullptr);
+    explicit UpdateDialog(const GoUpdate::Status &status, QWidget *parent = nullptr);
     ~UpdateDialog() override;
 
     bool hasUpdate() const { return m_hasUpdate; }
@@ -46,9 +48,12 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
+    void initUi();
+
     bool m_hasUpdate = true;
+    GoUpdate::Status m_status;
     QString m_changelogHtml;
-    ChangelogType m_changelogType = CHANGELOG_COMMITS;
+    ChangelogType m_changelogType = CHANGELOG_MARKDOWN;
     NetJob::Ptr dljob;
     QByteArray changelogData;
 };

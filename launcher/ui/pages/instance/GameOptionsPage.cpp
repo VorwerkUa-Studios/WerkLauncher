@@ -1,22 +1,31 @@
 #include "GameOptionsPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QUrl>
+#include "ui/GuiUtil.h"
 #include <QVariant>
+#include "ui/GuiUtil.h"
 #include <QVariantMap>
 
+#include "ui/GuiUtil.h"
 #include "minecraft/MinecraftInstance.h"
+#include "ui/GuiUtil.h"
 #include "minecraft/gameoptions/GameOptions.h"
 
+#include "ui/GuiUtil.h"
 GameOptionsPage::GameOptionsPage(MinecraftInstance *inst, QWidget *parent)
     : QWidget(parent), m_model(inst->gameOptionsModel())
 {
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("gameOptionsPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

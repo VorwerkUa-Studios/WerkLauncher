@@ -67,6 +67,9 @@ public:
   Q_INVOKABLE bool hasStatisticsAction() const;
   Q_INVOKABLE bool hasDiscordAction() const;
   Q_INVOKABLE QString getAboutMenuLabel() const;
+  Q_INVOKABLE bool isUpdaterEnabled() const;
+  Q_INVOKABLE void showToolTip(const QString &text, int globalX, int globalY);
+  Q_INVOKABLE void hideToolTip();
   QString getAccentColor() const;
   QString getThemeName() const;
   QString getAccountIconUrl() const { return m_accountIconUrl; }
@@ -141,7 +144,7 @@ public slots:
 
 
 
-  void checkForUpdates();
+  Q_INVOKABLE void checkForUpdates();
 
   void on_actionSettings_triggered();
 
@@ -247,6 +250,8 @@ public:
 
 private:
   void retranslateUi();
+  void updateTitleBarText();
+  void applyGitHubUpdate(const QString &assetPath, const GoUpdate::Status &status);
 
   void addInstance(QString url = QString(), QString forcedGroup = QString());
   void confirmDeleteGroup(const QString &group);
@@ -296,4 +301,5 @@ private:
   void updateCachedBackground();
 
   QString m_accountIconUrl;
+  QString m_availableUpdateVersion;
 };

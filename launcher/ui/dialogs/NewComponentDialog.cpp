@@ -28,7 +28,7 @@ NewComponentDialog::NewComponentDialog(const QString &initialName,
     titleBar->setTitle(tr("New Component"));
     mainLayout->addWidget(titleBar);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("newComponentDialogQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

@@ -15,33 +15,59 @@
 
 #include "ScreenshotsPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QClipboard>
+#include "ui/GuiUtil.h"
 #include <QDebug>
+#include "ui/GuiUtil.h"
 #include <QDir>
+#include "ui/GuiUtil.h"
 #include <QFile>
+#include "ui/GuiUtil.h"
 #include <QFileInfo>
+#include "ui/GuiUtil.h"
 #include <QFileSystemWatcher>
+#include "ui/GuiUtil.h"
 #include <QImage>
+#include "ui/GuiUtil.h"
 #include <QInputDialog>
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QMessageBox>
+#include "ui/GuiUtil.h"
 #include <QMimeData>
+#include "ui/GuiUtil.h"
 #include <QQmlError>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QUrl>
+#include "ui/GuiUtil.h"
 #include <algorithm>
 
+#include "ui/GuiUtil.h"
 #include "Application.h"
+#include "ui/GuiUtil.h"
 #include "DesktopServices.h"
+#include "ui/GuiUtil.h"
 #include "FileSystem.h"
+#include "ui/GuiUtil.h"
 #include "net/NetJob.h"
+#include "ui/GuiUtil.h"
 #include "screenshots/ImgurAlbumCreation.h"
+#include "ui/GuiUtil.h"
 #include "screenshots/ImgurUpload.h"
+#include "ui/GuiUtil.h"
 #include "tasks/SequentialTask.h"
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/ProgressDialog.h"
 
+#include "ui/GuiUtil.h"
 ScreenshotsPage::ScreenshotsPage(QString path, QWidget *parent)
     : QWidget(parent), m_folder(std::move(path))
 {
@@ -53,7 +79,7 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget *parent)
     auto *stack = new QStackedLayout(this);
     stack->setContentsMargins(0, 0, 0, 0);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("screenshotsPageQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

@@ -51,8 +51,8 @@ void HashLookupRequest::startImpl() {
           &HashLookupRequest::downloadProgress, Qt::UniqueConnection);
   connect(rep, &QNetworkReply::finished, this,
           &HashLookupRequest::downloadFinished, Qt::UniqueConnection);
-  connect(rep, SIGNAL(error(QNetworkReply::NetworkError)),
-          SLOT(downloadError(QNetworkReply::NetworkError)),
+  connect(rep, &QNetworkReply::errorOccurred, this,
+          &HashLookupRequest::downloadError,
           Qt::UniqueConnection);
 }
 

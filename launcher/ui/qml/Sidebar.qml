@@ -55,11 +55,9 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: 12
-        anchors.bottomMargin: 12
-        spacing: 12
-
-        Item { Layout.preferredHeight: 34 }
+        anchors.topMargin: 6
+        anchors.bottomMargin: 8
+        spacing: 10
 
         ToolbarButton {
             Layout.alignment: Qt.AlignHCenter
@@ -139,7 +137,7 @@ Rectangle {
     ToolbarButton {
         visible: launcherController && launcherController.canGoBack
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 6
         anchors.horizontalCenter: parent.horizontalCenter
         bright: sidebar.bright
         accentColor: sidebar.accentColor
@@ -184,25 +182,36 @@ Rectangle {
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Playtime Statistics")
+            icon.source: launcherController ? launcherController.getThemedIconUrl("statistics") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasStatisticsAction()
             onTriggered: launcherController.on_actionStatistics_triggered()
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Donatello")
+            icon.source: launcherController ? launcherController.getThemedIconUrl("donatello") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasStatisticsAction()
             onTriggered: launcherController.on_actionDonatello_triggered()
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Discord")
+            icon.source: launcherController ? launcherController.getThemedIconUrl("discord") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasDiscordAction()
             onTriggered: launcherController.on_actionDISCORD_triggered()
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Telegram")
+            icon.source: launcherController ? launcherController.getThemedIconUrl("telegram") + "?v=" + sidebar.iconVersion : ""
             onTriggered: launcherController.on_actionTELEGRAM_triggered()
         }
         StyledMenuItem {
+            text: qsTranslate("MainWindow", "Check for Updates")
+            icon.source: launcherController ? launcherController.getThemedIconUrl("checkupdate") + "?v=" + sidebar.iconVersion : ""
+            visible: launcherController && launcherController.isUpdaterEnabled()
+            onTriggered: launcherController.checkForUpdates()
+        }
+        StyledMenuItem {
             text: launcherController ? launcherController.getAboutMenuLabel() : ""
+            icon.source: launcherController ? launcherController.getThemedIconUrl("about") + "?v=" + sidebar.iconVersion : ""
             onTriggered: launcherController.on_actionAbout_triggered()
         }
     }
@@ -285,11 +294,13 @@ Rectangle {
     component StyledMenuItem: MenuItem {
         id: styledMenuItem
         implicitHeight: 38
+        leftPadding: 12
+        rightPadding: 12
         contentItem: RowLayout {
-            spacing: 8
+            spacing: 10
             Image {
-                Layout.preferredWidth: styledMenuItem.icon.source.toString() === "" ? 0 : 20
-                Layout.preferredHeight: 20
+                Layout.preferredWidth: styledMenuItem.icon.source.toString() === "" ? 0 : 18
+                Layout.preferredHeight: 18
                 source: styledMenuItem.icon.source
                 fillMode: Image.PreserveAspectFit
                 visible: source.toString() !== ""
@@ -305,6 +316,7 @@ Rectangle {
                 font.pixelSize: Theme.fontSizeBody
                 font.family: Theme.fontFamily
                 elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
             }
         }
         background: Rectangle {

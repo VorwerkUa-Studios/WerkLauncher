@@ -22,7 +22,7 @@ OfflineNameDialog::OfflineNameDialog(QString current_name, QWidget *parent)
     titleBar->setTitle(tr("Player name"));
     mainLayout->addWidget(titleBar);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("offlineNameDialogQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

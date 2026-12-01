@@ -158,8 +158,15 @@ AccountsDialog::AccountsDialog(QWidget *parent, const QString &internalId)
           &AccountsDialog::onGetFreshCodeButtonClicked);
 
   // New Account Selection + Login forms
-  ui->btnSelectMicrosoft->setIcon(APPLICATION->getThemedIcon("microsoft"));
-  ui->btnSelectLittleSkin->setIcon(APPLICATION->getThemedIcon("minecraft"));
+  QFont titleFont("Unbounded");
+  titleFont.setPointSize(13);
+  titleFont.setBold(true);
+  ui->label_selection_title->setFont(titleFont);
+
+  ui->btnSelectMicrosoft->setIcon(APPLICATION->getThemedIcon("account_microsoft"));
+  ui->btnSelectLittleSkin->setIcon(APPLICATION->getThemedIcon("account_offline"));
+  ui->btnSelectMicrosoft->setIconSize(QSize(32, 32));
+  ui->btnSelectLittleSkin->setIconSize(QSize(32, 32));
 
   connect(ui->btnSelectMicrosoft, &QCommandLinkButton::clicked, this,
           &AccountsDialog::onSelectMicrosoftClicked);

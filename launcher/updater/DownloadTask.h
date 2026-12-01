@@ -41,11 +41,17 @@ public:
     /// Get the directory that will contain the update files.
     QString updateFilesDir();
 
+    /// Get the downloaded asset path (used for GitHub Release installers/packages)
+    QString downloadedAssetPath() const { return m_downloadedAssetPath; }
+
     /// Get the list of operations that should be done
     OperationList operations();
 
     /// set updater download behavior
     void setUseLocalUpdater(bool useLocal);
+
+    bool canAbort() const override { return true; }
+    bool abort() override;
 
 protected:
     //! Entry point for tasks.
@@ -73,6 +79,8 @@ protected:
     Status m_status;
 
     OperationList m_operations;
+
+    QString m_downloadedAssetPath;
 
     /*!
      * Temporary directory to store update files in.

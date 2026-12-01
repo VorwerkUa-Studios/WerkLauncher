@@ -1,24 +1,41 @@
 #include "ServersPage.h"
 
+#include "ui/GuiUtil.h"
 #include <FileSystem.h>
+#include "ui/GuiUtil.h"
 #include <io/stream_reader.h>
+#include "ui/GuiUtil.h"
 #include <minecraft/MinecraftInstance.h>
+#include "ui/GuiUtil.h"
 #include <sstream>
+#include "ui/GuiUtil.h"
 #include <tag_compound.h>
+#include "ui/GuiUtil.h"
 #include <tag_list.h>
+#include "ui/GuiUtil.h"
 #include <tag_primitive.h>
+#include "ui/GuiUtil.h"
 #include <tag_string.h>
 
 
+#include "ui/GuiUtil.h"
 #include <QFileSystemWatcher>
+#include "ui/GuiUtil.h"
 #include <QDebug>
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQmlError>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QSet>
+#include "ui/GuiUtil.h"
 #include <QUrl>
 
+#include "ui/GuiUtil.h"
 static const int COLUMN_COUNT = 2; // 3 , TBD: latency and other nice things.
 
 struct Server {
@@ -495,7 +512,7 @@ ServersPage::ServersPage(InstancePtr inst, QWidget *parent)
   auto *stack = new QStackedLayout(this);
   stack->setContentsMargins(0, 0, 0, 0);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("serversPageQml"));
   qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(
@@ -711,3 +728,4 @@ void ServersPage::joinServer() {
 }
 
 #include "ServersPage.moc"
+#include "ui/GuiUtil.h"

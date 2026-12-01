@@ -15,16 +15,25 @@
 
 #include "InstanceSettingsPage.h"
 
+#include "ui/GuiUtil.h"
 #include <QLabel>
+#include "ui/GuiUtil.h"
 #include <QQuickWidget>
+#include "ui/GuiUtil.h"
 #include <QStackedLayout>
+#include "ui/GuiUtil.h"
 #include <QVBoxLayout>
+#include "ui/GuiUtil.h"
 #include <QQmlError>
+#include "ui/GuiUtil.h"
 #include <QVariant>
 
+#include "ui/GuiUtil.h"
 #include "Application.h"
+#include "ui/GuiUtil.h"
 #include "BaseInstance.h"
 
+#include "ui/GuiUtil.h"
 InstanceSettingsPage::InstanceSettingsPage(BaseInstance *inst, QWidget *parent)
     : QWidget(parent), m_instance(inst), m_settings(inst->settings()) {
     m_windowOverride = m_settings->get("OverrideWindow").toBool();
@@ -42,7 +51,7 @@ InstanceSettingsPage::InstanceSettingsPage(BaseInstance *inst, QWidget *parent)
     auto *stack = new QStackedLayout;
     layout->addLayout(stack);
 
-    auto *qmlWidget = new QQuickWidget(this);
+    auto *qmlWidget = GuiUtil::createQuickWidget(this);
     qmlWidget->setObjectName(QStringLiteral("instanceSettingsQml"));
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->setInitialProperties(

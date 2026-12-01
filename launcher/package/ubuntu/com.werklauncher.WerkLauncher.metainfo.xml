@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.werklauncher.WerkLauncher</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>WerkLauncher</name>
+  <summary>Fast, lightweight, and modern Minecraft launcher</summary>
+  <summary xml:lang="uk">Швидкий, сучасний та оптимізований лаунчер Minecraft</summary>
+  <description>
+    <p>
+      WerkLauncher is a high-performance, open-source Minecraft launcher designed for gamers who want speed, elegance, and complete control over their game instances.
+    </p>
+    <p xml:lang="uk">
+      WerkLauncher — це високопродуктивний, сучасний лаунчер Minecraft, розроблений для гравців, які цінують швидкість, елегантний темний дизайн та повний контроль над своїми збірками.
+    </p>
+    <ul>
+      <li>Unified QML interface with responsive and sleek dark theme</li>
+      <li>Ultra-low RAM consumption with intelligent hibernation when game is running</li>
+      <li>Multiple separated Minecraft instances with custom Java &amp; memory settings</li>
+      <li>Native Modrinth integration: instant mod, shaderpack, and modpack downloads</li>
+      <li>Support for Forge, NeoForge, Fabric, Quilt, and vanilla Minecraft versions</li>
+    </ul>
+    <ul xml:lang="uk">
+      <li>Єдиний QML-інтерфейс із чуйним та елегантним темним оформленням</li>
+      <li>Наднизьке споживання оперативної пам'яті з інтелектуальною гібернацією під час гри</li>
+      <li>Ізольовані інстанси з індивідуальними налаштуваннями пам'яті та версії Java</li>
+      <li>Пряма інтеграція з Modrinth: зручне завантаження модів, шейдерів та готових збірок</li>
+      <li>Повна підтримка Forge, NeoForge, Fabric, Quilt та ванільних версій</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">werklauncher.desktop</launchable>
+  <url type="homepage">https://werklauncher.com</url>
+  <url type="bugtracker">https://github.com/WerkLauncher/Launcher/issues</url>
+  <url type="help">https://discord.gg/werklauncher</url>
+  <developer_name>Vorwerkua Studio</developer_name>
+  <developer_name xml:lang="uk">Студія Vorwerkua</developer_name>
+  <provides>
+    <binary>WerkLauncher</binary>
+    <binary>werklauncher</binary>
+  </provides>
+  <categories>
+    <category>Game</category>
+    <category>ActionGame</category>
+    <category>AdventureGame</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.1.5" date="2026-11-28">
+      <description>
+        <p>Optimized QML engine unification, reduced RAM footprint by ~200MB, brand-new dark installer and multi-OS packaging support.</p>
+        <p xml:lang="uk">Оптимізація та уніфікація рушія QML, суттєве зниження споживання RAM, новий фірмовий стиль інсталяторів для всіх ОС.</p>
+      </description>
+    </release>
+  </releases>
+</component>

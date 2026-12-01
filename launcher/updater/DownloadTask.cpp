@@ -24,6 +24,7 @@
 #include <QCryptographicHash>
 #include <QFile>
 #include <QTemporaryDir>
+#include "FileSystem.h"
 
 
 namespace GoUpdate {
@@ -36,7 +37,58 @@ DownloadTask::DownloadTask(shared_qobject_ptr<QNetworkAccessManager> network,
   m_updateFilesDir.setAutoRemove(false);
 }
 
-void DownloadTask::executeTask() { loadVersionInfo(); }
+void DownloadTask::executeTask() {
+  if (m_status.isGitHubRelease) {
+    if (m_status.assetDownloadUrl.isEmpty() || m_status.assetName.isEmpty()) {
+      emitFailed(tr("No downloadable update package found for your system."));
+      return;
+    }
+
+    if (!m_updateFilesDir.isValid()) {
+      emitFailed(tr("Couldn't create temporary folder for update download."));
+      return;
+    }
+
+    m_downloadedAssetPath =
+        FS::PathCombine(m_updateFilesDir.path(), m_status.assetName);
+
+    setStatus(tr("Downloading %1...").arg(m_status.assetName));
+    qCDebug(L_UPDATER) << "Downloading GitHub release asset"
+                       << m_status.assetDownloadUrl << "to"
+                       << m_downloadedAssetPath;
+
+    NetJob::Ptr netJob = new NetJob("GitHub Release Asset", m_network);
+    netJob->addNetAction(Net::Download::makeFile(
+        QUrl(m_status.assetDownloadUrl), m_downloadedAssetPath));
+
+    QObject::connect(netJob.get(), &NetJob::succeeded, this,
+                     &DownloadTask::fileDownloadFinished);
+    QObject::connect(netJob.get(), &NetJob::progress, this,
+                     &DownloadTask::fileDownloadProgressChanged);
+    QObject::connect(netJob.get(), &NetJob::failed, this,
+                     &DownloadTask::fileDownloadFailed);
+
+    m_filesNetJob = netJob;
+    m_filesNetJob->start();
+    return;
+  }
+
+  loadVersionInfo();
+}
+
+bool DownloadTask::abort() {
+  bool aborted = true;
+  if (m_vinfoNetJob) {
+    aborted = m_vinfoNetJob->abort() && aborted;
+  }
+  if (m_filesNetJob) {
+    aborted = m_filesNetJob->abort() && aborted;
+  }
+  if (aborted) {
+    emitAborted();
+  }
+  return aborted;
+}
 
 void DownloadTask::loadVersionInfo() {
   setStatus(tr("Loading version information..."));

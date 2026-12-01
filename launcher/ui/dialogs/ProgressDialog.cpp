@@ -25,7 +25,7 @@ ProgressDialog::ProgressDialog(QWidget *parent)
   titleBar->setTitle(tr("Progress"));
   mainLayout->addWidget(titleBar);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("progressDialogQml"));
   qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(

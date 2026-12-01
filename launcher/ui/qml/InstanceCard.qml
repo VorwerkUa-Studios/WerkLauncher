@@ -197,7 +197,7 @@ Item {
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
                 font.pixelSize: 13
-                font.family: Theme.fontFamily
+                font.family: Theme.fontDisplay
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -276,8 +276,8 @@ Item {
                         Behavior on color { ColorAnimation { duration: 100 } }
                     }
                     contentItem: RowLayout {
-                        spacing: 4
-                        Item { Layout.fillWidth: true }
+                        spacing: 6
+                        Item { Layout.preferredWidth: 6 }
                         Image {
                             id: playImage
                             Layout.preferredWidth: 12

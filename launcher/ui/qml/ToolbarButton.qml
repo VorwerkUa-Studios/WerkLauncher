@@ -62,32 +62,22 @@ Item {
         }
     }
 
-    ToolTip {
-        id: buttonTooltip
-        text: control.tooltip
-        visible: buttonMouseArea.containsMouse && control.tooltip !== ""
-        delay: 400
-
-        contentItem: Text {
-            text: buttonTooltip.text
-            color: Theme.textPrimary
-            font.pixelSize: Theme.fontSizeSmall
-            font.family: Theme.fontFamily
-        }
-
-        background: Rectangle {
-            color: Theme.bgCard
-            border.color: Theme.borderSubtle
-            border.width: 1
-            radius: Theme.radiusSm
-        }
-    }
-
     MouseArea {
         id: buttonMouseArea
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: control.clicked()
+        onEntered: {
+            if (control.tooltip !== "" && launcherController) {
+                var p = control.mapToGlobal(control.width + 8, control.height / 2)
+                launcherController.showToolTip(control.tooltip, p.x, p.y)
+            }
+        }
+        onExited: {
+            if (launcherController) {
+                launcherController.hideToolTip()
+            }
+        }
     }
 }

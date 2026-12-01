@@ -15,34 +15,6 @@
 #include "ui/GuiUtil.h"
 #include "ui/widgets/CustomTitleBar.h"
 
-namespace {
-class DialogThemedIconProvider : public QQuickImageProvider {
-public:
-    DialogThemedIconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
-
-    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requestedSize) override {
-        QString cleanId = id;
-        int queryIndex = cleanId.indexOf('?');
-        if (queryIndex != -1) {
-            cleanId = cleanId.left(queryIndex);
-        }
-
-        QIcon icon = APPLICATION->getThemedIcon(cleanId);
-        if (icon.isNull()) {
-            icon = APPLICATION->icons()->getIcon(cleanId);
-        }
-        if (icon.isNull()) {
-            return QPixmap();
-        }
-        QSize actualSize = requestedSize.isValid() ? requestedSize : QSize(48, 48);
-        if (size) {
-            *size = actualSize;
-        }
-        return icon.pixmap(actualSize);
-    }
-};
-}
-
 IconPickerDialog::IconPickerDialog(QWidget *parent)
     : QDialog(parent) {
   setWindowFlags(Qt::FramelessWindowHint | windowFlags());
@@ -58,10 +30,8 @@ IconPickerDialog::IconPickerDialog(QWidget *parent)
   titleBar->setTitle(tr("Select Icon"));
   mainLayout->addWidget(titleBar);
 
-  auto *qmlWidget = new QQuickWidget(this);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
   qmlWidget->setObjectName(QStringLiteral("iconPickerDialogQml"));
-  qmlWidget->engine()->addImageProvider(QLatin1String("themedicon"), new DialogThemedIconProvider());
-  qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
   qmlWidget->setInitialProperties(
       {{QStringLiteral("dialogController"),
         QVariant::fromValue(static_cast<QObject *>(this))}});

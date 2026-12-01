@@ -1,3 +1,9 @@
+if(NOT BUILD_TESTING)
+    function(add_unit_test name)
+    endfunction()
+    return()
+endif()
+
 find_package(Qt6Test REQUIRED)
 
 set(TEST_RESOURCE_PATH ${CMAKE_CURRENT_LIST_DIR})
@@ -46,6 +52,15 @@ function(add_unit_test name)
     endif()
 
     target_link_libraries(${name}_test Qt6::Test ${OPT_LIBS})
+
+    if(WIN32)
+        add_custom_command(
+            TARGET ${name}_test POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_FILE:Qt6::Test>
+                $<TARGET_FILE_DIR:${name}_test>
+        )
+    endif()
 
     if(TARGET DeployCommonDependencies)
         add_dependencies(${name}_test DeployCommonDependencies)

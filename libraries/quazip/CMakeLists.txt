@@ -80,6 +80,16 @@ set(QUAZIP_TEST_SRC
 	qztest/testquazipnewinfo.h
 )
 
+if(BUILD_TESTING)
 add_executable(Launcher_quazip_test ${QUAZIP_TEST_SRC})
 target_link_libraries(Launcher_quazip_test Launcher_quazip Qt6::Network Qt6::Test)
+if(WIN32)
+    add_custom_command(
+        TARGET Launcher_quazip_test POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:Qt6::Test>
+            $<TARGET_FILE_DIR:Launcher_quazip_test>
+    )
+endif()
 add_test(NAME quazip_testsuite COMMAND Launcher_quazip_test)
+endif()
