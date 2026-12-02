@@ -38,9 +38,9 @@ QtObject {
     readonly property color statusInfo: "#3b82f6"
 
     // Typography
-    readonly property string fontFamily: "Inter, Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif"
-    readonly property string fontDisplay: "Unbounded, Inter, Segoe UI, sans-serif"
-    readonly property string fontMono: "Cascadia Code, Consolas, Courier New, monospace"
+    readonly property string fontFamily: "Inter"
+    readonly property string fontDisplay: "Unbounded"
+    readonly property string fontMono: "Cascadia Code"
 
     readonly property int fontSizeCaption: 11
     readonly property int fontSizeSmall: 12
