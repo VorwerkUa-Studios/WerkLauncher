@@ -88,7 +88,7 @@ set(Launcher_VERSION "" CACHE STRING "Override full version X.Y.Z.")
 # Fallback version when no release tag (vX.Y.Z) is present in git
 set(Launcher_VERSION_MAJOR    1)
 set(Launcher_VERSION_MINOR    1)
-set(Launcher_VERSION_HOTFIX   5)
+set(Launcher_VERSION_HOTFIX   6)
 
 # Build number
 set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number.")
@@ -125,6 +125,10 @@ if(_detected_ver MATCHES "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)")
     message(STATUS "Version resolved from GitHub tag/override: ${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
 else()
     message(STATUS "No vX.Y.Z git tag found; using fallback version: ${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
+endif()
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release" OR Launcher_VERSION)
+    set(Launcher_GIT_REFSPEC "refs/tags/v${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_HOTFIX}")
 endif()
 
 message(STATUS "Git commit: ${Launcher_GIT_COMMIT}")

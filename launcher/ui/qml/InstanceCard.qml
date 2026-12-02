@@ -206,11 +206,11 @@ Item {
                 elide: Text.ElideRight
             }
 
-            // Subtitle Pills (Version, Loader, Playtime)
+            // Subtitle Pill (Version / Loader)
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 4
-                visible: root.gameVer !== "" || root.playDuration !== ""
+                visible: root.gameVer !== ""
 
                 // Loader / Version Badge
                 Rectangle {
@@ -231,25 +231,6 @@ Item {
                         font.bold: true
                     }
                 }
-
-                // Playtime Badge
-                Rectangle {
-                    Layout.preferredHeight: 16
-                    implicitWidth: playText.implicitWidth + 8
-                    radius: Theme.radiusPill
-                    color: Theme.bgPill
-                    border.color: Theme.borderSubtle
-                    visible: root.playDuration !== ""
-
-                    Text {
-                        id: playText
-                        anchors.centerIn: parent
-                        text: root.playDuration
-                        color: Theme.textMuted
-                        font.pixelSize: 9
-                        font.family: Theme.fontFamily
-                    }
-                }
             }
 
             // Action Buttons Overlay
@@ -267,6 +248,9 @@ Item {
                     id: playButton
                     Layout.fillWidth: true
                     Layout.preferredHeight: 26
+                    padding: 0
+                    leftPadding: 6
+                    rightPadding: 6
                     background: Rectangle {
                         color: playButton.hovered
                                ? Theme.accent
@@ -276,8 +260,8 @@ Item {
                         Behavior on color { ColorAnimation { duration: 100 } }
                     }
                     contentItem: RowLayout {
-                        spacing: 6
-                        Item { Layout.preferredWidth: 6 }
+                        spacing: 4
+                        Item { Layout.fillWidth: true }
                         Image {
                             id: playImage
                             Layout.preferredWidth: 12
@@ -297,6 +281,7 @@ Item {
                             font.pixelSize: 10
                             font.family: Theme.fontFamily
                             font.bold: true
+                            elide: Text.ElideRight
                         }
                         Item { Layout.fillWidth: true }
                     }

@@ -147,10 +147,32 @@ Rectangle {
                                 anchors.rightMargin: 10
                                 spacing: 8
 
-                                Text {
-                                    text: "\uD83D\uDD0D" // magnifying glass
-                                    font.pixelSize: 12
-                                    opacity: 0.6
+                                Item {
+                                    Layout.preferredWidth: 14
+                                    Layout.preferredHeight: 14
+
+                                    Rectangle {
+                                        width: 10
+                                        height: 10
+                                        radius: 5
+                                        x: 1
+                                        y: 1
+                                        color: "transparent"
+                                        border.width: 1.6
+                                        border.color: searchInput.activeFocus ? Theme.accent : Theme.textMuted
+                                        Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
+                                    }
+
+                                    Rectangle {
+                                        width: 5
+                                        height: 1.8
+                                        radius: 0.9
+                                        x: 8.5
+                                        y: 10.5
+                                        rotation: 45
+                                        color: searchInput.activeFocus ? Theme.accent : Theme.textMuted
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                    }
                                 }
 
                                 TextInput {
@@ -444,6 +466,7 @@ Rectangle {
                                                 onContextMenuRequested: (x, y) => {
                                                     const position = instanceCard.mapToItem(mainWindow, x, y)
                                                     instanceContextMenu.instanceName = instanceData.display
+                                                    instanceContextMenu.instancePlayTime = instanceData.playTime || ""
                                                     mainWindow.openMenuAt(instanceContextMenu, position.x, position.y)
                                                 }
                                             }
@@ -537,10 +560,13 @@ Rectangle {
     StyledMenu {
         id: instanceContextMenu
         property string instanceName: ""
+        property string instancePlayTime: ""
         width: 250
 
         StyledMenuItem {
-            text: instanceContextMenu.instanceName
+            text: instanceContextMenu.instancePlayTime !== ""
+                  ? instanceContextMenu.instanceName + " (" + instanceContextMenu.instancePlayTime + ")"
+                  : instanceContextMenu.instanceName
             enabled: false
         }
         MenuSeparator { }
