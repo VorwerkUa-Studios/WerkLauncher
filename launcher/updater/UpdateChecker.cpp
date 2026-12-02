@@ -157,13 +157,17 @@ bool UpdateChecker::isNewerVersion(const QString &remoteTag,
     return false;
   }
 
-  // Same numeric version: a stable release is newer than a pre-release (-dev, -beta, etc.)
-  const bool remoteHasPre =
-      (remoteSuffixIdx >= 0 && remoteSuffixIdx < remoteNorm.size() &&
-       remoteNorm.at(remoteSuffixIdx) == '-');
-  const bool currHasPre =
-      (currSuffixIdx >= 0 && currSuffixIdx < currNorm.size() &&
-       currNorm.at(currSuffixIdx) == '-');
+  // Same numeric version: a stable release is newer than a pre-release (-dev, -beta, etc.),
+  // but channel tags like -release or -stable are not pre-releases.
+  auto isPreReleaseSuffix = [](const QString &norm, qsizetype idx) {
+    if (idx < 0 || idx >= norm.size() || norm.at(idx) != '-') {
+      return false;
+    }
+    const QString suffix = norm.mid(idx + 1).toLower();
+    return suffix != "release" && suffix != "stable";
+  };
+  const bool remoteHasPre = isPreReleaseSuffix(remoteNorm, remoteSuffixIdx);
+  const bool currHasPre = isPreReleaseSuffix(currNorm, currSuffixIdx);
   return !remoteHasPre && currHasPre;
 }
 

@@ -94,7 +94,7 @@ Source: "{#BuildDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "branding\WerkLauncher.ico"; DestDir: "{app}\branding"; Flags: ignoreversion
 
 ; ---- Усі runtime DLLs збірки (Qt6, zlib/libz, icuuc тощо) ----
-Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist; Excludes: "Qt6Test*.dll,Qt6ShaderTools*.dll,Qt6VirtualKeyboard*.dll,Qt6Lottie*.dll,Qt6Quick3D*.dll,zlibd1.dll,libzd.dll"
+Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist; Excludes: "Qt6Test*.dll,Qt6VirtualKeyboard*.dll,Qt6Lottie*.dll,Qt6Quick3D*.dll,zlibd1.dll,libzd.dll"
 
 ; ---- Qt Плагіни ----
 Source: "{#BuildDir}\platforms\qwindows.dll"; DestDir: "{app}\platforms"; Flags: ignoreversion skipifsourcedoesntexist
