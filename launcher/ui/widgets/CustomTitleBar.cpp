@@ -95,7 +95,7 @@ void CustomTitleBar::updateStyles() {
   QString hoverBg = isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.05)";
 
   m_titleLabel->setStyleSheet(
-      QString("color: %1; font-family: 'Unbounded', 'Inter', 'Segoe UI'; font-size: 11px; font-weight: 600; margin-left: 5px;")
+      QString("color: %1; font-family: 'Unbounded', 'Inter'; font-size: 11px; font-weight: 600; margin-left: 5px;")
           .arg(textColor));
 
   auto btnStyle = QString("QPushButton { border: none; background: transparent; } "

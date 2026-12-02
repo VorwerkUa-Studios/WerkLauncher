@@ -60,6 +60,20 @@ Rectangle {
         spacing: 10
 
         ToolbarButton {
+            visible: launcherController && launcherController.canGoBack
+            Layout.alignment: Qt.AlignHCenter
+            bright: sidebar.bright
+            accentColor: sidebar.accentColor
+            accentForeground: sidebar.accentForeground
+            iconVersion: sidebar.iconVersion
+            iconSource: launcherController
+                        ? launcherController.getThemedIconUrl("back")
+                        : ""
+            tooltip: qsTranslate("MainWindow", "Back")
+            onClicked: launcherController.goBackToInstanceView()
+        }
+
+        ToolbarButton {
             visible: !(launcherController && launcherController.canGoBack)
             Layout.alignment: Qt.AlignHCenter
             bright: sidebar.bright
@@ -133,22 +147,6 @@ Rectangle {
             tooltip: qsTranslate("MainWindow", "Manage Accounts")
             onClicked: sidebar.openAccountsMenu(accountsButton)
         }
-    }
-
-    ToolbarButton {
-        visible: launcherController && launcherController.canGoBack
-        anchors.top: parent.top
-        anchors.topMargin: 6
-        anchors.horizontalCenter: parent.horizontalCenter
-        bright: sidebar.bright
-        accentColor: sidebar.accentColor
-        accentForeground: sidebar.accentForeground
-        iconVersion: sidebar.iconVersion
-        iconSource: launcherController
-                    ? launcherController.getThemedIconUrl("back")
-                    : ""
-        tooltip: qsTranslate("MainWindow", "Back")
-        onClicked: launcherController.goBackToInstanceView()
     }
 
     Menu {

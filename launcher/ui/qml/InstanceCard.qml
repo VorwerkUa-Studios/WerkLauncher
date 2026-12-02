@@ -184,10 +184,9 @@ Item {
                         width: 40
                         height: 40
                         fillMode: Image.PreserveAspectFit
-                        sourceSize.width: 128
-                        sourceSize.height: 128
+                        sourceSize.width: 96
+                        sourceSize.height: 96
                         smooth: true
-                        mipmap: true
                     }
                 }
             }
@@ -268,9 +267,8 @@ Item {
                             id: playImage
                             Layout.preferredWidth: 12
                             Layout.preferredHeight: 12
-                            sourceSize: Qt.size(64, 64)
+                            sourceSize: Qt.size(24, 24)
                             smooth: true
-                            mipmap: true
                             source: root.controller ? root.controller.getThemedIconUrl("status-running") + "?v=" + root.iconVersion : ""
                             visible: false
                         }
@@ -313,9 +311,8 @@ Item {
                             source: root.controller ? root.controller.getThemedIconUrl("settings") + "?v=" + root.iconVersion : ""
                             width: 12
                             height: 12
-                            sourceSize: Qt.size(64, 64)
+                            sourceSize: Qt.size(24, 24)
                             smooth: true
-                            mipmap: true
                             visible: false
                         }
                         ColorOverlay {
@@ -364,9 +361,8 @@ Item {
                             source: root.controller ? root.controller.getThemedIconUrl("viewfolder") + "?v=" + root.iconVersion : ""
                             width: 12
                             height: 12
-                            sourceSize: Qt.size(64, 64)
+                            sourceSize: Qt.size(24, 24)
                             smooth: true
-                            mipmap: true
                             visible: false
                         }
                         ColorOverlay {
