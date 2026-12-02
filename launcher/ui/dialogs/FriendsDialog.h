@@ -34,6 +34,7 @@ private:
 
   QLabel *m_statusLabel = nullptr;
   QSpinBox *m_lanPortSpin = nullptr;
+  QSpinBox *m_maxPlayersSpin = nullptr;
   QLineEdit *m_worldNameEdit = nullptr;
   QPushButton *m_hostToggleBtn = nullptr;
   QLabel *m_hostInfoLabel = nullptr;

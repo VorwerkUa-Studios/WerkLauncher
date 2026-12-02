@@ -114,6 +114,8 @@ async fn main() {
 
     let state = AppState {
         auth_limiter: Arc::new(RateLimiter::new(config.rate_limit_per_min, 60)),
+        register_limiter: Arc::new(RateLimiter::new(3, 600)),
+        social_limiter: Arc::new(RateLimiter::new(25, 60)),
         config: config.clone(),
         pool,
         keys,

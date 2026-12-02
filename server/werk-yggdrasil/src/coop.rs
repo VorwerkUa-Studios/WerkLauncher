@@ -68,7 +68,7 @@ pub async fn create_room(
     };
 
     let room_id = generate_token()[..12].to_string();
-    let max_players = req.max_players.unwrap_or(8).clamp(1, 32);
+    let max_players = req.max_players.unwrap_or(50).clamp(1, 50);
     let instance_name = req
         .instance_name
         .unwrap_or_else(|| "Minecraft World".to_string())
@@ -103,6 +103,13 @@ pub async fn create_room(
         let mut hub = state.coop_hub.write().unwrap_or_else(|e| e.into_inner());
         // Remove any stale room owned by this host
         hub.retain(|_, r| r.host_id != user.id);
+        if hub.len() >= 200 {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({"error":"Relay room capacity reached. Try again later."})),
+            )
+                .into_response();
+        }
         hub.insert(room_id.clone(), room);
     }
 
