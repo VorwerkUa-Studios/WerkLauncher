@@ -395,12 +395,18 @@ void YggdrasilSetSkinStep::onRequestDone(QNetworkReply::NetworkError error,
   auto requestor = qobject_cast<AuthRequest *>(QObject::sender());
   requestor->deleteLater();
 
+  qDebug() << "[SKIN_UPLOAD] onRequestDone error:" << error
+           << "response size:" << data.size()
+           << "response:" << QString::fromUtf8(data.left(500));
+
   if (error != QNetworkReply::NoError) {
     auto parsedError = MojangError::fromJSON(data, error);
+    qWarning() << "[SKIN_UPLOAD] FAILED:" << parsedError.toString();
     emit finished(AccountTaskState::STATE_FAILED_SOFT,
                   tr("Failed to upload skin: %1").arg(parsedError.toString()));
     return;
   }
+  qDebug() << "[SKIN_UPLOAD] SUCCESS! Updating local skin data...";
 
   m_data->minecraftProfile.skin.data = m_skinData;
   m_data->minecraftProfile.skin.variant =

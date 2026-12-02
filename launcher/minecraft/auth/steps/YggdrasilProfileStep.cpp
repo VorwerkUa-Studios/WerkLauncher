@@ -8,6 +8,7 @@
 #include "Application.h"
 #include "minecraft/auth/AuthRequest.h"
 #include "minecraft/auth/Parsers.h"
+#include "minecraft/auth/SyncUrl.h"
 
 YggdrasilProfileStep::YggdrasilProfileStep(AccountData *data)
     : AuthStep(data) {}
@@ -46,6 +47,12 @@ void YggdrasilProfileStep::perform() {
 
   QUrl url(urlStr + "/sessionserver/session/minecraft/profile/" +
            m_data->minecraftProfile.id);
+  if (!isSafeSyncUrl(url)) {
+    qWarning() << "Refusing to send skin synchronization credentials over "
+                  "plain HTTP to a remote host.";
+    emit finished(AccountTaskState::STATE_WORKING, "");
+    return;
+  }
 
   if (!AccountData::isSecureSyncUrl(url)) {
     emit finished(AccountTaskState::STATE_FAILED_SOFT,
