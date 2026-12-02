@@ -46,11 +46,10 @@ QString BrightTheme::appStyleSheet() {
   QString customAccent =
       APPLICATION->settings()->get("CustomAccentColor").toString();
   QString qss =
-      "QWidget { background: transparent; border: none; font-family: 'Segoe "
-      "UI', 'SF Pro Display', 'Helvetica Neue', 'Ubuntu', sans-serif; }"
+      "QWidget { background: transparent; border: none; font-family: 'Inter'; }"
       "QWizard#SetupWizard { background-color: #f5f5f7; border: 1px solid #d1d1d6; }"
-      "QMainWindow { background-color: %1; }"
-      "QDialog, QDockWidget { background-color: #f5f5f7; }"
+      "QMainWindow { background-color: #d1d1d6; }"
+      "QDialog, QDockWidget { background-color: #f5f5f7; border: 1px solid #d1d1d6; }"
       "QDockWidget::title { background-color: #f5f5f7; color: "
       "#1a1a1b; "
       "padding: 4px; }"

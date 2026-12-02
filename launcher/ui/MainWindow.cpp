@@ -998,9 +998,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     verticalLayout->setSpacing(0);
 
-    m_titleBar = new CustomTitleBar(this);
-
-    this->setMenuWidget(m_titleBar);
+  m_titleBar = new CustomTitleBar(this);
+  this->setMenuWidget(m_titleBar);
+  if (!isMaximized()) {
+    this->setContentsMargins(1, 1, 1, 1);
+  }
 
     auto *searchLayout = new QHBoxLayout();
 
@@ -3025,7 +3027,11 @@ void MainWindow::changeEvent(QEvent *event) {
       titleBar->updateMaximizeIcon();
     }
 
-    this->setContentsMargins(0, 0, 0, 0);
+    if (isMaximized()) {
+      this->setContentsMargins(0, 0, 0, 0);
+    } else {
+      this->setContentsMargins(1, 1, 1, 1);
+    }
 
     if (isMinimized()) {
       APPLICATION->trimMemory();
