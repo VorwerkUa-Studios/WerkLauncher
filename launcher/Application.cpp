@@ -216,8 +216,9 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
 
   QFont appFont("Inter");
   appFont.setStyleHint(QFont::SansSerif);
+  appFont.setHintingPreference(QFont::PreferNoHinting);
   setFont(appFont);
-  QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
+  QQuickWindow::setTextRenderType(QQuickWindow::QtTextRendering);
 
   // High-level workarounds for Qt 5.15.2 networking issues on Windows
   qputenv("QT_BEARER_POLL_TIMEOUT",
