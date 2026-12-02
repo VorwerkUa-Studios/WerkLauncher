@@ -184,18 +184,21 @@ Rectangle {
             text: qsTranslate("MainWindow", "Playtime Statistics")
             icon.source: launcherController ? launcherController.getThemedIconUrl("statistics") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasStatisticsAction()
+            height: visible ? implicitHeight : 0
             onTriggered: launcherController.on_actionStatistics_triggered()
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Donatello")
             icon.source: launcherController ? launcherController.getThemedIconUrl("donatello") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasStatisticsAction()
+            height: visible ? implicitHeight : 0
             onTriggered: launcherController.on_actionDonatello_triggered()
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Discord")
             icon.source: launcherController ? launcherController.getThemedIconUrl("discord") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasDiscordAction()
+            height: visible ? implicitHeight : 0
             onTriggered: launcherController.on_actionDISCORD_triggered()
         }
         StyledMenuItem {
@@ -207,6 +210,7 @@ Rectangle {
             text: qsTranslate("MainWindow", "Check for Updates")
             icon.source: launcherController ? launcherController.getThemedIconUrl("checkupdate") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.isUpdaterEnabled()
+            height: visible ? implicitHeight : 0
             onTriggered: launcherController.checkForUpdates()
         }
         StyledMenuItem {

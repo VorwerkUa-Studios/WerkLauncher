@@ -98,6 +98,9 @@ set(Launcher_BUILD_PLATFORM "" CACHE STRING "A short string identifying the plat
 
 # GitHub Releases updater endpoint (defaults to VorwerkUa-Studios/WerkLauncher releases)
 set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases?per_page=5" CACHE STRING "Base URL for the updater.")
+if(NOT Launcher_UPDATER_BASE)
+    set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases?per_page=5" CACHE STRING "Base URL for the updater." FORCE)
+endif()
 
 # Notification URL
 set(Launcher_NOTIFICATION_URL "" CACHE STRING "URL for checking for notifications.")
