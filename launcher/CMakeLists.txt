@@ -773,8 +773,14 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/ModDownloaderDialog.h
     ui/dialogs/NotificationDialog.cpp
     ui/dialogs/NotificationDialog.h
+    ui/dialogs/FriendsDialog.cpp
+    ui/dialogs/FriendsDialog.h
     ui/dialogs/OfflineNameDialog.cpp
     ui/dialogs/OfflineNameDialog.h
+    social/CoopTunnel.cpp
+    social/CoopTunnel.h
+    social/SocialClient.cpp
+    social/SocialClient.h
     ui/pagedialog/PageDialog.cpp
     ui/pagedialog/PageDialog.h
     ui/dialogs/ProgressDialog.cpp
@@ -898,6 +904,7 @@ target_link_libraries(Launcher_logic
     Qt6::Xml
     Qt6::Network
     Qt6::NetworkAuth
+    Qt6::WebSockets
     Qt6::Concurrent
     Qt6::Gui
     Qt6::OpenGL

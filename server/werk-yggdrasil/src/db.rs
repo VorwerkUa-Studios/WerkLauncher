@@ -82,7 +82,29 @@ pub fn init_pool(db_path: &Path) -> Result<DbPool, String> {
             uploaded_at INTEGER NOT NULL,
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
-        CREATE INDEX IF NOT EXISTS idx_skin_history_user ON skin_history(user_id);",
+        CREATE INDEX IF NOT EXISTS idx_skin_history_user ON skin_history(user_id);
+        CREATE TABLE IF NOT EXISTS friendships (
+            user_a TEXT NOT NULL,
+            user_b TEXT NOT NULL,
+            status TEXT NOT NULL,
+            requester_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (user_a, user_b),
+            FOREIGN KEY (user_a) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (user_b) REFERENCES users(id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS direct_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender_id TEXT NOT NULL,
+            recipient_id TEXT NOT NULL,
+            body TEXT NOT NULL,
+            msg_type TEXT NOT NULL DEFAULT 'text',
+            room_id TEXT,
+            created_at INTEGER NOT NULL,
+            FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_dm_pair ON direct_messages(sender_id, recipient_id, created_at);",
     )
     .map_err(|e| format!("Failed to initialize schema: {e}"))?;
 
@@ -391,4 +413,234 @@ pub fn get_admin_stats(pool: &DbPool) -> Result<AdminStats, String> {
         new_users_24h,
         new_users_7d,
     })
+}
+
+fn ordered_pair<'a>(u1: &'a str, u2: &'a str) -> (&'a str, &'a str) {
+    if u1 < u2 {
+        (u1, u2)
+    } else {
+        (u2, u1)
+    }
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct FriendRow {
+    pub user_id: String,
+    pub username: String,
+    pub status: String,
+    pub requester_id: String,
+    pub created_at: i64,
+}
+
+pub fn list_friendships(pool: &DbPool, user_id: &str) -> Result<Vec<FriendRow>, String> {
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT CASE WHEN f.user_a = ?1 THEN f.user_b ELSE f.user_a END AS peer_id,
+                    u.username, f.status, f.requester_id, f.created_at
+             FROM friendships f
+             JOIN users u ON u.id = (CASE WHEN f.user_a = ?1 THEN f.user_b ELSE f.user_a END)
+             WHERE f.user_a = ?1 OR f.user_b = ?1
+             ORDER BY u.username ASC",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map(params![user_id], |r| {
+            Ok(FriendRow {
+                user_id: r.get(0)?,
+                username: r.get(1)?,
+                status: r.get(2)?,
+                requester_id: r.get(3)?,
+                created_at: r.get(4)?,
+            })
+        })
+        .map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r.map_err(|e| e.to_string())?);
+    }
+    Ok(out)
+}
+
+pub fn are_friends(pool: &DbPool, u1: &str, u2: &str) -> Result<bool, String> {
+    if u1 == u2 {
+        return Ok(true);
+    }
+    let (a, b) = ordered_pair(u1, u2);
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let status: Option<String> = conn
+        .query_row(
+            "SELECT status FROM friendships WHERE user_a = ?1 AND user_b = ?2",
+            params![a, b],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?;
+    Ok(status.as_deref() == Some("accepted"))
+}
+
+pub fn send_friend_request(pool: &DbPool, from_id: &str, to_id: &str) -> Result<&'static str, String> {
+    if from_id == to_id {
+        return Err("Cannot add yourself as a friend.".to_string());
+    }
+    let (a, b) = ordered_pair(from_id, to_id);
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let existing: Option<(String, String)> = conn
+        .query_row(
+            "SELECT status, requester_id FROM friendships WHERE user_a = ?1 AND user_b = ?2",
+            params![a, b],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?;
+
+    if let Some((status, req_id)) = existing {
+        if status == "blocked" {
+            return Err("Cannot send friend request.".to_string());
+        }
+        if status == "accepted" {
+            return Ok("already_friends");
+        }
+        if status == "pending" && req_id != from_id {
+            // Mutual request -> auto-accept!
+            conn.execute(
+                "UPDATE friendships SET status = 'accepted' WHERE user_a = ?1 AND user_b = ?2",
+                params![a, b],
+            )
+            .map_err(|e| e.to_string())?;
+            return Ok("accepted");
+        }
+        return Ok("already_pending");
+    }
+
+    let now = now_unix();
+    conn.execute(
+        "INSERT INTO friendships (user_a, user_b, status, requester_id, created_at) VALUES (?1, ?2, 'pending', ?3, ?4)",
+        params![a, b, from_id, now],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok("pending")
+}
+
+pub fn respond_friend_request(
+    pool: &DbPool,
+    actor_id: &str,
+    peer_id: &str,
+    action: &str,
+) -> Result<bool, String> {
+    let (a, b) = ordered_pair(actor_id, peer_id);
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let affected = match action {
+        "accept" => conn
+            .execute(
+                "UPDATE friendships SET status = 'accepted'
+                 WHERE user_a = ?1 AND user_b = ?2 AND status = 'pending' AND requester_id != ?3",
+                params![a, b, actor_id],
+            )
+            .map_err(|e| e.to_string())?,
+        "decline" => conn
+            .execute(
+                "DELETE FROM friendships WHERE user_a = ?1 AND user_b = ?2 AND status = 'pending'",
+                params![a, b],
+            )
+            .map_err(|e| e.to_string())?,
+        "block" => conn
+            .execute(
+                "INSERT INTO friendships (user_a, user_b, status, requester_id, created_at)
+                 VALUES (?1, ?2, 'blocked', ?3, ?4)
+                 ON CONFLICT(user_a, user_b) DO UPDATE SET status = 'blocked', requester_id = ?3",
+                params![a, b, actor_id, now_unix()],
+            )
+            .map_err(|e| e.to_string())?,
+        _ => return Err("Invalid action.".to_string()),
+    };
+    Ok(affected > 0)
+}
+
+pub fn remove_friendship(pool: &DbPool, u1: &str, u2: &str) -> Result<bool, String> {
+    let (a, b) = ordered_pair(u1, u2);
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let affected = conn
+        .execute(
+            "DELETE FROM friendships WHERE user_a = ?1 AND user_b = ?2",
+            params![a, b],
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(affected > 0)
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct DirectMessageRow {
+    pub id: i64,
+    pub sender_id: String,
+    pub recipient_id: String,
+    pub body: String,
+    pub msg_type: String,
+    pub room_id: Option<String>,
+    pub created_at: i64,
+}
+
+pub fn save_direct_message(
+    pool: &DbPool,
+    sender_id: &str,
+    recipient_id: &str,
+    body: &str,
+    msg_type: &str,
+    room_id: Option<&str>,
+) -> Result<DirectMessageRow, String> {
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let now = now_unix();
+    conn.execute(
+        "INSERT INTO direct_messages (sender_id, recipient_id, body, msg_type, room_id, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![sender_id, recipient_id, body, msg_type, room_id, now],
+    )
+    .map_err(|e| e.to_string())?;
+    let id = conn.last_insert_rowid();
+    Ok(DirectMessageRow {
+        id,
+        sender_id: sender_id.to_string(),
+        recipient_id: recipient_id.to_string(),
+        body: body.to_string(),
+        msg_type: msg_type.to_string(),
+        room_id: room_id.map(|s| s.to_string()),
+        created_at: now,
+    })
+}
+
+pub fn get_direct_messages(
+    pool: &DbPool,
+    u1: &str,
+    u2: &str,
+    limit: i64,
+) -> Result<Vec<DirectMessageRow>, String> {
+    let conn = pool.get().map_err(|e| e.to_string())?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, sender_id, recipient_id, body, msg_type, room_id, created_at
+             FROM direct_messages
+             WHERE (sender_id = ?1 AND recipient_id = ?2)
+                OR (sender_id = ?2 AND recipient_id = ?1)
+             ORDER BY id DESC LIMIT ?3",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map(params![u1, u2, limit], |r| {
+            Ok(DirectMessageRow {
+                id: r.get(0)?,
+                sender_id: r.get(1)?,
+                recipient_id: r.get(2)?,
+                body: r.get(3)?,
+                msg_type: r.get(4)?,
+                room_id: r.get(5)?,
+                created_at: r.get(6)?,
+            })
+        })
+        .map_err(|e| e.to_string())?;
+    let mut list = Vec::new();
+    for r in rows {
+        list.push(r.map_err(|e| e.to_string())?);
+    }
+    list.reverse();
+    Ok(list)
 }

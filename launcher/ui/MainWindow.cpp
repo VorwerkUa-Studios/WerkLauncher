@@ -126,6 +126,7 @@
 #include <updater/UpdateChecker.h>
 
 #include "ui/dialogs/AboutDialog.h"
+#include "ui/dialogs/FriendsDialog.h"
 
 #include "ui/dialogs/CopyInstanceDialog.h"
 

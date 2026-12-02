@@ -46,6 +46,8 @@ pub struct AppState {
     pub auth_limiter: Arc<RateLimiter>,
     pub join_sessions: Arc<RwLock<HashMap<String, JoinRecord>>>,
     pub started_at: Instant,
+    pub presence: crate::social::PresenceMap,
+    pub coop_hub: crate::coop::CoopHub,
 }
 
 fn api_error(status: StatusCode, error: &str, message: &str) -> Response {

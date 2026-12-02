@@ -156,7 +156,7 @@ else()
     list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.10.2/msvc2022_64")
 endif()
 list(APPEND CMAKE_PREFIX_PATH "$ENV{USERPROFILE}/vcpkg/installed/x64-windows")
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets Concurrent Network NetworkAuth Xml Svg OpenGL Quick Qml QuickControls2 QuickWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Concurrent Network NetworkAuth WebSockets Xml Svg OpenGL Quick Qml QuickControls2 QuickWidgets)
 if(BUILD_TESTING)
     find_package(Qt6 OPTIONAL_COMPONENTS Test)
 endif()
@@ -188,6 +188,7 @@ if(WIN32)
         "${QT_BIN_DIR}/Qt6Concurrent.dll"
         "${QT_BIN_DIR}/Qt6Svg.dll"
         "${QT_BIN_DIR}/Qt6NetworkAuth.dll"
+        "${QT_BIN_DIR}/Qt6WebSockets.dll"
         "${QT_BIN_DIR}/Qt6Core5Compat.dll"
     )
 
@@ -201,6 +202,7 @@ if(WIN32)
         "${QT_BIN_DIR}/Qt6Concurrentd.dll"
         "${QT_BIN_DIR}/Qt6Svgd.dll"
         "${QT_BIN_DIR}/Qt6NetworkAuthd.dll"
+        "${QT_BIN_DIR}/Qt6WebSocketsd.dll"
         "${QT_BIN_DIR}/Qt6Core5Compatd.dll"
         "${QT_BIN_DIR}/d3dcompiler_47.dll"
     )
