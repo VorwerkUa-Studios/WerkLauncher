@@ -54,6 +54,7 @@ QString BrightTheme::appStyleSheet() {
       "QDockWidget::title { background-color: #f5f5f7; color: "
       "#1a1a1b; "
       "padding: 4px; }"
+      "QWidget { font-family: 'Inter'; }"
       "QStatusBar { background-color: #f5f5f7; color: "
       "#1a1a1b; }"
       "QMenuBar { background-color: #ffffff; color: "

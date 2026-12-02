@@ -57,6 +57,7 @@ QString DarkTheme::appStyleSheet() {
       "color: "
       "#ffffff; "
       "padding: 4px; }"
+      "QWidget { font-family: 'Inter'; }"
       "QStatusBar { background-color: #1a1a1b; color: "
       "#ffffff; }"
       "QMenuBar { background-color: #252526; color: #ffffff; "

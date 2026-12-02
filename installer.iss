@@ -4,7 +4,7 @@
 
 #define MyAppName "WerkLauncher"
 #ifndef MyAppVersion
-#define MyAppVersion "1.1.13"
+#define MyAppVersion "1.1.14"
 #endif
 #define MyAppPublisher "Vorwerkua Studio"
 #define MyAppURL "https://werklauncher.com"

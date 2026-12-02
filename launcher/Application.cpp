@@ -210,6 +210,9 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
   QFontDatabase::addApplicationFont(":/fonts/Inter.ttf");
   QFontDatabase::addApplicationFont(":/fonts/Unbounded.ttf");
 
+  QFont::insertSubstitution(QStringLiteral("Segoe UI"), QStringLiteral("Inter"));
+  QFont::insertSubstitution(QStringLiteral("MS Shell Dlg 2"), QStringLiteral("Inter"));
+
   QFont appFont("Inter");
   appFont.setStyleHint(QFont::SansSerif);
   setFont(appFont);
