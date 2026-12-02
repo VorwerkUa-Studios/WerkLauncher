@@ -118,6 +118,11 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall; Check: ShouldAutoLaunchAfterInstall
 
+[UninstallDelete]
+; Повне очищення теки встановлення (логи, кеші, залишкові файли) та локального кешу Qt/QML
+Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{localappdata}\{#MyAppName}"
+
 [Code]
 function ShouldAutoLaunchAfterInstall: Boolean;
 begin
@@ -255,4 +260,27 @@ begin
   WizardForm.TasksList.Color := COLOR_INPUT;
   WizardForm.TasksList.Font.Name := 'Segoe UI';
   WizardForm.TasksList.Font.Color := COLOR_TEXT;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  AppDataDir: String;
+  PromptMsg: String;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    AppDataDir := ExpandConstant('{userappdata}\{#MyAppName}');
+    if DirExists(AppDataDir) then
+    begin
+      if ActiveLanguage = 'ukrainian' then
+        PromptMsg := 'Видалити також усі дані програми (інстанси, світи, моди, акаунти та налаштування) з:' + #13#10 + AppDataDir + '?'
+      else
+        PromptMsg := 'Do you also want to delete all application data (instances, worlds, mods, accounts, and settings) from:' + #13#10 + AppDataDir + '?';
+
+      if UninstallSilent or (MsgBox(PromptMsg, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+      begin
+        DelTree(AppDataDir, True, True, True);
+      end;
+    end;
+  end;
 end;
