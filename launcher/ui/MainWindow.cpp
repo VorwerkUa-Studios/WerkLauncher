@@ -13,6 +13,7 @@
 #include <QtCore/QDir>
 
 #include <QtCore/QFileInfo>
+#include <QtCore/QStandardPaths>
 
 #include <QtCore/QUrl>
 
@@ -2095,7 +2096,10 @@ void MainWindow::downloadUpdates(GoUpdate::Status status) {
 
   status.rootPath = APPLICATION->root();
 
-  auto dlPath = FS::PathCombine(APPLICATION->root(), "update", "XXXXXX");
+  QString baseUpdateDir = status.isGitHubRelease
+      ? FS::PathCombine(QStandardPaths::writableLocation(QStandardPaths::TempLocation), "WerkLauncher-update")
+      : FS::PathCombine(APPLICATION->root(), "update");
+  auto dlPath = FS::PathCombine(baseUpdateDir, "XXXXXX");
 
   if (!FS::ensureFilePathExists(dlPath)) {
 
