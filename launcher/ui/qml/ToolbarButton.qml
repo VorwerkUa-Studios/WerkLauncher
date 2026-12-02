@@ -56,8 +56,9 @@ Item {
             }
             width: control.iconSize
             height: control.iconSize
-            sourceSize: Qt.size(control.iconSize * 2, control.iconSize * 2)
+            sourceSize: Qt.size(control.iconSize * 3, control.iconSize * 3)
             smooth: true
+            mipmap: true
             fillMode: Image.PreserveAspectFit
             opacity: control.enabled ? (buttonMouseArea.containsMouse ? 1.0 : 0.85) : 0.4
             Behavior on opacity { NumberAnimation { duration: Theme.animFast } }

@@ -24,7 +24,9 @@ public:
         if (icon.isNull()) {
             return QPixmap();
         }
-        QSize actualSize = requestedSize.isValid() ? requestedSize : QSize(48, 48);
+        QSize actualSize = requestedSize.isValid() ? requestedSize * 2 : QSize(128, 128);
+        actualSize.setWidth(qBound(128, actualSize.width(), 512));
+        actualSize.setHeight(qBound(128, actualSize.height(), 512));
         if (size) {
             *size = actualSize;
         }

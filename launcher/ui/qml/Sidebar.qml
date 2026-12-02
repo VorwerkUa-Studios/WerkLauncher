@@ -252,6 +252,9 @@ Rectangle {
                     Image {
                         Layout.preferredWidth: 24
                         Layout.preferredHeight: 24
+                        sourceSize: Qt.size(64, 64)
+                        smooth: true
+                        mipmap: true
                         source: accountMenuItem.icon.source
                         fillMode: Image.PreserveAspectFit
                         visible: source.toString() !== ""
@@ -305,6 +308,9 @@ Rectangle {
             Image {
                 Layout.preferredWidth: styledMenuItem.icon.source.toString() === "" ? 0 : 18
                 Layout.preferredHeight: 18
+                sourceSize: Qt.size(64, 64)
+                smooth: true
+                mipmap: true
                 source: styledMenuItem.icon.source
                 fillMode: Image.PreserveAspectFit
                 visible: source.toString() !== ""

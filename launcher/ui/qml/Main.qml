@@ -632,6 +632,9 @@ Rectangle {
             Image {
                 Layout.preferredWidth: styledMenuItem.icon.source.toString() === "" ? 0 : 20
                 Layout.preferredHeight: 20
+                sourceSize: Qt.size(64, 64)
+                smooth: true
+                mipmap: true
                 source: styledMenuItem.icon.source
                 fillMode: Image.PreserveAspectFit
                 visible: source.toString() !== ""
