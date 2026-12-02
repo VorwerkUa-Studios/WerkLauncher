@@ -60,6 +60,7 @@ Rectangle {
         spacing: 10
 
         ToolbarButton {
+            visible: !(launcherController && launcherController.canGoBack)
             Layout.alignment: Qt.AlignHCenter
             bright: sidebar.bright
             accentColor: sidebar.accentColor
@@ -286,9 +287,7 @@ Rectangle {
             text: qsTranslate("MainWindow", "No Default Account")
             checkable: true
             checked: launcherController ? !launcherController.hasDefaultAccount() : true
-            icon.source: launcherController
-                         ? launcherController.getThemedIconUrl("noaccount")
-                         : ""
+            icon.source: ""
             onTriggered: launcherController.setDefaultAccount(-1)
         }
         MenuSeparator { }

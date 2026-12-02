@@ -239,6 +239,8 @@ void NewInstanceDialog::on_iconButton_clicked() {
   importIconNow(); // so the user can switch back
   IconPickerDialog dlg(this);
   dlg.execWithSelection(InstIconKey);
+  raise();
+  activateWindow();
 
   if (dlg.result() == QDialog::Accepted) {
     InstIconKey = dlg.selectedIconKey;

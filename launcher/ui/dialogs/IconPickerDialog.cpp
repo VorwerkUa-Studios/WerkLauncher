@@ -20,7 +20,6 @@ IconPickerDialog::IconPickerDialog(QWidget *parent)
   setWindowFlags(Qt::FramelessWindowHint | windowFlags());
   setWindowTitle(tr("Select Icon"));
   resize(520, 480);
-  setWindowModality(Qt::WindowModal);
 
   auto *mainLayout = new QVBoxLayout(this);
   mainLayout->setContentsMargins(0, 0, 0, 0);

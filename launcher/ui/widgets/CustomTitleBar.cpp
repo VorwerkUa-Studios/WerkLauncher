@@ -2,6 +2,7 @@
 #include "Application.h"
 #include "BuildConfig.h"
 #include <QApplication>
+#include <QDialog>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QPainter>
@@ -79,7 +80,11 @@ void CustomTitleBar::setupUi() {
   });
   connect(m_closeButton, &QPushButton::clicked, [this]() {
     if (auto win = window()) {
-      QTimer::singleShot(0, win, &QWidget::close);
+      if (auto *dlg = qobject_cast<QDialog *>(win)) {
+        QTimer::singleShot(0, dlg, &QDialog::reject);
+      } else {
+        QTimer::singleShot(0, win, &QWidget::close);
+      }
     }
   });
 }

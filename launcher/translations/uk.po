@@ -5419,6 +5419,10 @@ msgid "Memory"
 msgstr "Пам'ять"
 
 msgctxt "JavaPage|"
+msgid "Allocated RAM"
+msgstr "Виділена оперативна пам'ять"
+
+msgctxt "JavaPage|"
 msgid "Minimum memory allocation"
 msgstr "Мінімальний обсяг пам'яті"
 

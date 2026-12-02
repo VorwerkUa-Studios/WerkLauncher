@@ -56,26 +56,42 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: qsTranslate("InstanceJavaPage", "Minimum memory allocation"); color: palette.windowText }
-                            SpinBox {
-                                from: 128
-                                to: root.pageController.memoryMaximum
-                                stepSize: 128
-                                editable: true
-                                value: root.pageController.minMemory
-                                onValueModified: root.pageController.minMemory = value
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTranslate("JavaPage", "Allocated RAM")
+                                color: palette.windowText
+                            }
+                            Text {
+                                text: root.pageController.maxMemory + " MiB (" + (root.pageController.maxMemory / 1024).toFixed(1) + " GiB)"
+                                color: palette.highlight
+                                font.bold: true
+                            }
+                        }
+                        Slider {
+                            Layout.fillWidth: true
+                            from: 512
+                            to: Math.max(1024, root.pageController.memoryMaximum)
+                            stepSize: 256
+                            snapMode: Slider.SnapAlways
+                            value: root.pageController.maxMemory
+                            onMoved: {
+                                const val = Math.round(value / 256) * 256
+                                root.pageController.maxMemory = val
+                                root.pageController.minMemory = Math.min(val, Math.max(512, Math.round(val / 4 / 128) * 128))
                             }
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: qsTranslate("InstanceJavaPage", "Maximum memory allocation"); color: palette.windowText }
-                            SpinBox {
-                                from: 128
-                                to: root.pageController.memoryMaximum
-                                stepSize: 128
-                                editable: true
-                                value: root.pageController.maxMemory
-                                onValueModified: root.pageController.maxMemory = value
+                            Text {
+                                text: "512 MiB"
+                                color: palette.placeholderText
+                                font.pixelSize: 11
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                text: Math.max(1024, root.pageController.memoryMaximum) + " MiB (" + (Math.max(1024, root.pageController.memoryMaximum) / 1024).toFixed(1) + " GiB)"
+                                color: palette.placeholderText
+                                font.pixelSize: 11
                             }
                         }
                     }

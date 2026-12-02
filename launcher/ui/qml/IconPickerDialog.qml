@@ -66,6 +66,9 @@ Item {
                             anchors.centerIn: parent
                             width: 36
                             height: 36
+                            sourceSize: Qt.size(96, 96)
+                            smooth: true
+                            mipmap: true
                             source: "image://themedicon/" + modelData
                             fillMode: Image.PreserveAspectFit
                         }
