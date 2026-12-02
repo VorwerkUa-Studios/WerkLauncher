@@ -22,20 +22,27 @@ YggdrasilSetSkin::YggdrasilSetSkin(AccountData *data,
                                    const QByteArray &skinData,
                                    Skins::Model model, QObject *parent)
     : AuthFlow(data, parent) {
-  m_steps.append(new YggdrasilLoginStep(m_data));
-  {
-    auto apiCall = new YggdrasilSetSkinStep(m_data, model, skinData);
-    m_steps.append(apiCall);
-    // connect(apiCall, &YggdrasilSetSkinStep::apiError, this,
-    // &AccountTask::apiError);
+  if (!data->syncPassword.isEmpty()) {
+    m_steps.append(new YggdrasilLoginStep(m_data));
+  } else {
+    m_steps.append(new YggdrasilRefreshStep(m_data));
   }
+  m_steps.append(new YggdrasilSetSkinStep(m_data, model, skinData));
   m_steps.append(new YggdrasilProfileStep(m_data));
   m_steps.append(new GetSkinStep(m_data));
 }
 
-YggdrasilLogin::YggdrasilLogin(AccountData *data, QObject *parent)
+YggdrasilLogin::YggdrasilLogin(AccountData *data, bool registerAccount,
+                               QObject *parent)
     : AuthFlow(data, parent) {
-  m_steps.append(new YggdrasilLoginStep(m_data));
+  m_steps.append(new YggdrasilLoginStep(m_data, registerAccount));
+  m_steps.append(new YggdrasilProfileStep(m_data));
+  m_steps.append(new GetSkinStep(m_data));
+}
+
+YggdrasilRefresh::YggdrasilRefresh(AccountData *data, QObject *parent)
+    : AuthFlow(data, parent) {
+  m_steps.append(new YggdrasilRefreshStep(m_data));
   m_steps.append(new YggdrasilProfileStep(m_data));
   m_steps.append(new GetSkinStep(m_data));
 }

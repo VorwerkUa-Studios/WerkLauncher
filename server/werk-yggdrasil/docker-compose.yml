@@ -1,0 +1,44 @@
+services:
+  yggdrasil:
+    build: .
+    container_name: werk-yggdrasil
+    restart: unless-stopped
+    environment:
+      BIND_ADDR: "0.0.0.0:8080"
+      DATA_DIR: "/data"
+      # Replace with your Oracle Cloud domain (MUST be HTTPS)
+      PUBLIC_URL: "https://auth.yourdomain.com"
+      SKIN_DOMAINS: "auth.yourdomain.com"
+      # Set to "true" if first-time login should auto-create accounts, or "false" for explicit /register
+      ALLOW_AUTO_REGISTER: "true"
+      ACCESS_TOKEN_TTL_SECS: "2592000"
+      RATE_LIMIT_PER_MIN: "20"
+      TRUST_PROXY: "true"
+      SERVER_NAME: "WerkLauncher Yggdrasil"
+      # Generate with: openssl rand -hex 32
+      ADMIN_API_TOKEN: "${ADMIN_API_TOKEN}"
+    volumes:
+      - ./data:/data
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: werk-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy_data:/data
+      - ./caddy_config:/config
+    networks:
+      - internal
+    depends_on:
+      - yggdrasil
+
+networks:
+  internal:
+    driver: bridge

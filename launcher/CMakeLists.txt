@@ -225,6 +225,8 @@ set(MINECRAFT_SOURCES
     minecraft/auth/AccountList.h
     minecraft/auth/AccountTask.cpp
     minecraft/auth/AccountTask.h
+    minecraft/auth/AccountVault.cpp
+    minecraft/auth/AccountVault.h
     minecraft/auth/AuthRequest.cpp
     minecraft/auth/AuthRequest.h
     minecraft/auth/AuthSession.cpp
@@ -910,6 +912,12 @@ target_link_libraries(Launcher_logic
     Launcher_rainbow
     LocalPeer
 )
+if(WIN32)
+    target_link_libraries(Launcher_logic crypt32 bcrypt)
+else()
+    find_package(OpenSSL REQUIRED)
+    target_link_libraries(Launcher_logic OpenSSL::Crypto)
+endif()
 
 add_executable(${Launcher_Name} MACOSX_BUNDLE WIN32 main.cpp ${LAUNCHER_RCS})
 target_link_libraries(${Launcher_Name} Launcher_logic)

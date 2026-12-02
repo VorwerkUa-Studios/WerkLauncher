@@ -1,11 +1,11 @@
 #include "YggdrasilProfileStep.h"
 
-#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkRequest>
 
+#include "Application.h"
 #include "minecraft/auth/AuthRequest.h"
 #include "minecraft/auth/Parsers.h"
 #include "minecraft/auth/SyncUrl.h"
@@ -21,9 +21,11 @@ QString YggdrasilProfileStep::describe() {
 
 void YggdrasilProfileStep::perform() {
   QString syncUrl = m_data->syncUrl;
+  if (syncUrl.isEmpty() && APPLICATION) {
+    syncUrl = APPLICATION->settings()->get("GlobalSkinSyncUrl").toString();
+  }
   if (syncUrl.isEmpty()) {
-    syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
-    qDebug() << "[MSSS_DIAG] syncUrl is empty, using fallback:" << syncUrl;
+    syncUrl = AccountData::defaultSyncUrl();
   }
 
   if (m_data->minecraftProfile.id.isEmpty()) {
@@ -49,6 +51,12 @@ void YggdrasilProfileStep::perform() {
     qWarning() << "Refusing to send skin synchronization credentials over "
                   "plain HTTP to a remote host.";
     emit finished(AccountTaskState::STATE_WORKING, "");
+    return;
+  }
+
+  if (!AccountData::isSecureSyncUrl(url)) {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Refusing insecure non-HTTPS profile URL."));
     return;
   }
 
@@ -113,23 +121,6 @@ void YggdrasilProfileStep::onRequestDone(QNetworkReply::NetworkError error,
             m_data->minecraftProfile.skin.variant = "SLIM";
           } else {
             m_data->minecraftProfile.skin.variant = "CLASSIC";
-          }
-
-          // Proactive load from backup if available
-          QFile backup("local_skin_backup.png");
-          if (backup.exists() && backup.size() > 0) {
-            qDebug() << "[MSSS_DIAG] Found local_skin_backup.png ("
-                     << backup.size() << " bytes), loading...";
-            if (backup.open(QFile::ReadOnly)) {
-              m_data->minecraftProfile.skin.data = backup.readAll();
-              backup.close();
-              qDebug() << "[MSSS_DIAG] Loaded"
-                       << m_data->minecraftProfile.skin.data.size()
-                       << "bytes from local backup.";
-            }
-          } else if (backup.exists()) {
-            qWarning() << "[MSSS_DIAG] Found local_skin_backup.png but it is "
-                          "EMPTY. Ignoring.";
           }
         }
       } else {
