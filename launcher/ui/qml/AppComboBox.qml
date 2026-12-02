@@ -8,11 +8,12 @@ ComboBox {
     implicitHeight: 34
 
     delegate: ItemDelegate {
+        required property int index
         width: control.width
         height: 32
         highlighted: control.highlightedIndex === index
         contentItem: Text {
-            text: control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : (model[control.textRole] !== undefined ? model[control.textRole] : modelData)) : modelData
+            text: control.textAt(parent.index)
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -21,7 +22,7 @@ ComboBox {
         }
         background: Rectangle {
             radius: 5
-            color: highlighted ? (Theme.isBright ? "#e5e7eb" : "#2f3542") : (hovered ? (Theme.isBright ? "#f3f4f6" : "#262a34") : "transparent")
+            color: highlighted ? (Theme.isBright ? "#e5e7eb" : "#35353b") : (hovered ? (Theme.isBright ? "#f3f4f6" : "#2c2c31") : "transparent")
         }
     }
 
@@ -37,8 +38,8 @@ ComboBox {
 
     background: Rectangle {
         radius: 6
-        color: control.hovered ? (Theme.isBright ? "#f3f4f6" : "#2c3240") : (Theme.isBright ? "#ffffff" : "#242935")
-        border.color: control.activeFocus || control.popup.visible ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#353b4a")
+        color: control.hovered ? (Theme.isBright ? "#f3f4f6" : "#303034") : (Theme.isBright ? "#ffffff" : "#262629")
+        border.color: control.activeFocus || control.popup.visible ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#3d3d44")
         border.width: 1
     }
 
@@ -55,8 +56,8 @@ ComboBox {
         }
         background: Rectangle {
             radius: 6
-            color: Theme.isBright ? "#ffffff" : "#1c2029"
-            border.color: Theme.isBright ? "#d1d5db" : "#353b4a"
+            color: Theme.isBright ? "#ffffff" : "#1e1e22"
+            border.color: Theme.isBright ? "#d1d5db" : "#3d3d44"
             border.width: 1
         }
     }

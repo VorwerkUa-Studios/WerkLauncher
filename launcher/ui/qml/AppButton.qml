@@ -21,13 +21,13 @@ Button {
     background: Rectangle {
         radius: 6
         color: {
-            if (!control.enabled) return Theme.isBright ? "#e5e7eb" : "#1a1d24"
+            if (!control.enabled) return Theme.isBright ? "#e5e7eb" : "#1c1c1f"
             if (control.highlighted) return control.down ? Qt.darker(Theme.accent, 1.15) : (control.hovered ? Qt.lighter(Theme.accent, 1.08) : Theme.accent)
-            if (control.down) return Theme.isBright ? "#d1d5db" : "#323846"
-            if (control.hovered) return Theme.isBright ? "#e5e7eb" : "#2c3240"
-            return Theme.isBright ? "#f3f4f6" : "#242935"
+            if (control.down) return Theme.isBright ? "#d1d5db" : "#3a3a40"
+            if (control.hovered) return Theme.isBright ? "#e5e7eb" : "#303034"
+            return Theme.isBright ? "#f3f4f6" : "#262629"
         }
-        border.color: control.hovered || control.activeFocus ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#353b4a")
+        border.color: control.hovered || control.activeFocus ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#3d3d44")
         border.width: 1
         Behavior on color { ColorAnimation { duration: 100 } }
     }

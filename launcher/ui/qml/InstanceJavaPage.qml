@@ -41,7 +41,7 @@ Item {
                     anchors.margins: 16
                     spacing: 10
 
-                    CheckBox {
+                    AppCheckBox {
                         text: qsTranslate("InstanceJavaPage", "Override memory settings")
                         checked: root.pageController.overrideMemory
                         onToggled: root.pageController.overrideMemory = checked
@@ -134,7 +134,7 @@ Item {
                     anchors.margins: 16
                     spacing: 10
 
-                    CheckBox {
+                    AppCheckBox {
                         text: qsTranslate("InstanceJavaPage", "Override Java installation")
                         checked: root.pageController.overrideJavaLocation
                         onToggled: root.pageController.overrideJavaLocation = checked
@@ -157,7 +157,7 @@ Item {
                         }
                     }
 
-                    CheckBox {
+                    AppCheckBox {
                         text: qsTranslate("InstanceJavaPage", "Override JVM arguments")
                         checked: root.pageController.overrideJvmArgs
                         onToggled: root.pageController.overrideJvmArgs = checked

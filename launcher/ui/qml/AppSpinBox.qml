@@ -26,8 +26,8 @@ SpinBox {
         height: parent.height
         width: 30
         radius: 5
-        color: control.up.pressed ? (Theme.isBright ? "#d1d5db" : "#323846") : (control.up.hovered ? (Theme.isBright ? "#e5e7eb" : "#2c3240") : (Theme.isBright ? "#f3f4f6" : "#242935"))
-        border.color: Theme.isBright ? "#d1d5db" : "#333846"
+        color: control.up.pressed ? (Theme.isBright ? "#d1d5db" : "#3a3a40") : (control.up.hovered ? (Theme.isBright ? "#e5e7eb" : "#303034") : (Theme.isBright ? "#f3f4f6" : "#262629"))
+        border.color: Theme.isBright ? "#d1d5db" : "#3a3a40"
         border.width: 1
         Text {
             anchors.centerIn: parent
@@ -44,8 +44,8 @@ SpinBox {
         height: parent.height
         width: 30
         radius: 5
-        color: control.down.pressed ? (Theme.isBright ? "#d1d5db" : "#323846") : (control.down.hovered ? (Theme.isBright ? "#e5e7eb" : "#2c3240") : (Theme.isBright ? "#f3f4f6" : "#242935"))
-        border.color: Theme.isBright ? "#d1d5db" : "#333846"
+        color: control.down.pressed ? (Theme.isBright ? "#d1d5db" : "#3a3a40") : (control.down.hovered ? (Theme.isBright ? "#e5e7eb" : "#303034") : (Theme.isBright ? "#f3f4f6" : "#262629"))
+        border.color: Theme.isBright ? "#d1d5db" : "#3a3a40"
         border.width: 1
         Text {
             anchors.centerIn: parent
@@ -59,8 +59,8 @@ SpinBox {
 
     background: Rectangle {
         radius: 6
-        color: Theme.isBright ? "#ffffff" : "#1d212b"
-        border.color: control.activeFocus ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#333846")
+        color: Theme.isBright ? "#ffffff" : "#1e1e22"
+        border.color: control.activeFocus ? Theme.accent : (Theme.isBright ? "#d1d5db" : "#3a3a40")
         border.width: 1
     }
 }

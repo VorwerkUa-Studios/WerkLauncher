@@ -59,6 +59,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QFontDatabase>
+#include <QQuickWindow>
 
 #include "InstanceList.h"
 
@@ -216,6 +217,7 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
   QFont appFont("Inter");
   appFont.setStyleHint(QFont::SansSerif);
   setFont(appFont);
+  QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
 
   // High-level workarounds for Qt 5.15.2 networking issues on Windows
   qputenv("QT_BEARER_POLL_TIMEOUT",

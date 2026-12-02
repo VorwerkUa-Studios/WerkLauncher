@@ -215,7 +215,7 @@ Item {
                     }
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     enabled: !!root.pageController.customBackgroundImage
                     opacity: enabled ? 1 : 0.55
@@ -260,7 +260,7 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("LauncherPage", "General")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     visible: root.pageController.updaterEnabled
                     text: qsTranslate("LauncherPage", "Check for updates on start?")
@@ -268,7 +268,7 @@ Item {
                     onToggled: root.pageController.autoUpdate = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("LauncherPage", "Minimize to tray on start?")
                     checked: root.pageController.minimizeToTray
@@ -310,21 +310,21 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("LauncherPage", "Console")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("LauncherPage", "Show console when game starts")
                     checked: root.pageController.showConsole
                     onToggled: root.pageController.showConsole = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("LauncherPage", "Automatically close console when game quits")
                     checked: root.pageController.autoCloseConsole
                     onToggled: root.pageController.autoCloseConsole = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("LauncherPage", "Show console when game crashes")
                     checked: root.pageController.showConsoleOnError
@@ -369,7 +369,7 @@ Item {
                     }
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("LauncherPage", "Stop logging when limit is reached")
                     checked: root.pageController.consoleOverflowStop

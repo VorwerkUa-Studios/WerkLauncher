@@ -51,7 +51,7 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("MinecraftPage", "Window Size")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Start Minecraft maximized?")
                     checked: root.pageController.launchMaximized
@@ -102,14 +102,14 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("MinecraftPage", "Native library workarounds")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Use system installation of GLFW")
                     checked: root.pageController.useNativeGLFW
                     onToggled: root.pageController.useNativeGLFW = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Use system installation of OpenAL")
                     checked: root.pageController.useNativeOpenAL
@@ -121,28 +121,28 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("MinecraftPage", "Game time")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Show time spent playing instances")
                     checked: root.pageController.showGameTime
                     onToggled: root.pageController.showGameTime = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Show time spent playing across all instances")
                     checked: root.pageController.showGlobalGameTime
                     onToggled: root.pageController.showGlobalGameTime = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Record time spent playing instances")
                     checked: root.pageController.recordGameTime
                     onToggled: root.pageController.recordGameTime = checked
                 }
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("MinecraftPage", "Show time spent playing in hours only")
                     checked: root.pageController.showGameTimeHours
