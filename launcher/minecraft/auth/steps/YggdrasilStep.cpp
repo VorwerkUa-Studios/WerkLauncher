@@ -14,34 +14,158 @@
  */
 
 #include "YggdrasilStep.h"
+#include "Application.h"
+#include "minecraft/auth/AccountVault.h"
 #include "minecraft/auth/AuthRequest.h"
 #include "minecraft/auth/Parsers.h"
-#include <QFile>
+#include <QDateTime>
 #include <QHttpMultiPart>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkRequest>
+#include <QTimeZone>
+#include <QUuid>
+
+namespace {
+
+QString resolveSyncUrl(const AccountData *data) {
+  QString syncUrl = data->syncUrl;
+  if (syncUrl.isEmpty() && APPLICATION) {
+    syncUrl = APPLICATION->settings()->get("GlobalSkinSyncUrl").toString();
+  }
+  if (syncUrl.isEmpty()) {
+    syncUrl = AccountData::defaultSyncUrl();
+  }
+  while (syncUrl.endsWith('/')) {
+    syncUrl.chop(1);
+  }
+  return syncUrl;
+}
+
+QUrl buildEndpointUrl(const QString &base, const QString &suffix) {
+  QUrl url(base);
+  if (url.scheme().isEmpty()) {
+    url.setScheme("https");
+  }
+  QString path = url.path();
+  while (path.endsWith('/')) {
+    path.chop(1);
+  }
+  url.setPath(path + suffix);
+  return url;
+}
+
+bool isTransientNetworkError(QNetworkReply::NetworkError err) {
+  switch (err) {
+  case QNetworkReply::ConnectionRefusedError:
+  case QNetworkReply::RemoteHostClosedError:
+  case QNetworkReply::HostNotFoundError:
+  case QNetworkReply::TimeoutError:
+  case QNetworkReply::TemporaryNetworkFailureError:
+  case QNetworkReply::NetworkSessionFailedError:
+  case QNetworkReply::ProxyConnectionRefusedError:
+  case QNetworkReply::ProxyNotFoundError:
+  case QNetworkReply::ProxyTimeoutError:
+  case QNetworkReply::UnknownNetworkError:
+    return true;
+  default:
+    return false;
+  }
+}
+
+QString ensureClientToken(AccountData *data) {
+  QString ct = data->yggdrasilToken.extra.value("clientToken").toString();
+  if (ct.isEmpty()) {
+    ct = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    data->yggdrasilToken.extra["clientToken"] = ct;
+  }
+  return ct;
+}
+
+void applyYggdrasilAuthResponse(AccountData *data, const QJsonObject &root) {
+  QString token = root.value("accessToken").toString();
+  data->yggdrasilToken.token = token;
+  data->yggdrasilToken.persistent = true;
+  data->yggdrasilToken.validity = Katabasis::Validity::Certain;
+  data->yggdrasilToken.issueInstant = QDateTime::currentDateTimeUtc();
+
+  qint64 expiresAt = root.value("expiresAt").toInteger(0);
+  if (expiresAt > 0) {
+    data->yggdrasilToken.notAfter =
+        QDateTime::fromSecsSinceEpoch(expiresAt, QTimeZone::utc());
+  } else {
+    data->yggdrasilToken.notAfter =
+        data->yggdrasilToken.issueInstant.addDays(30);
+  }
+
+  QString ct = root.value("clientToken").toString();
+  if (!ct.isEmpty()) {
+    data->yggdrasilToken.extra["clientToken"] = ct;
+  }
+
+  QJsonObject selectedProfile = root.value("selectedProfile").toObject();
+  if (!selectedProfile.isEmpty()) {
+    QString profileId = selectedProfile.value("id").toString();
+    QString profileName = selectedProfile.value("name").toString();
+    if (!profileId.isEmpty()) {
+      data->minecraftProfile.id = profileId;
+    }
+    if (!profileName.isEmpty()) {
+      data->minecraftProfile.name = profileName;
+    }
+    data->minecraftProfile.validity = Katabasis::Validity::Certain;
+
+    QJsonArray properties = selectedProfile.value("properties").toArray();
+    for (const auto &propVal : properties) {
+      QJsonObject prop = propVal.toObject();
+      if (prop.value("name").toString() == "textures") {
+        QString b64 = prop.value("value").toString();
+        QByteArray decoded = QByteArray::fromBase64(b64.toUtf8());
+        QJsonDocument texDoc = QJsonDocument::fromJson(decoded);
+        QJsonObject texRoot = texDoc.object();
+        QJsonObject textures = texRoot.value("textures").toObject();
+        QJsonObject skin = textures.value("SKIN").toObject();
+        if (!skin.isEmpty()) {
+          QString skinUrl = skin.value("url").toString();
+          if (!skinUrl.isEmpty()) {
+            data->minecraftProfile.skin.url = skinUrl;
+            QJsonObject metadata = skin.value("metadata").toObject();
+            QString model = metadata.value("model").toString();
+            data->minecraftProfile.skin.variant =
+                (model == "slim" ? "SLIM" : "CLASSIC");
+          }
+        }
+        break;
+      }
+    }
+  }
+}
+
+} // namespace
 
 // YggdrasilLoginStep
-YggdrasilLoginStep::YggdrasilLoginStep(AccountData *data) : AuthStep(data) {}
+YggdrasilLoginStep::YggdrasilLoginStep(AccountData *data, bool registerAccount)
+    : AuthStep(data), m_registerAccount(registerAccount) {}
 YggdrasilLoginStep::~YggdrasilLoginStep() noexcept = default;
 
 QString YggdrasilLoginStep::describe() {
-  return tr("Logging in to skin synchronization service...");
+  return m_registerAccount
+             ? tr("Creating account on skin synchronization service...")
+             : tr("Logging in to skin synchronization service...");
 }
 
 void YggdrasilLoginStep::perform() {
-  QString syncUrl = m_data->syncUrl;
-  if (syncUrl.isEmpty()) {
-    syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
-    qDebug() << "[MSSS_DIAG] Login syncUrl is empty, using fallback:"
-             << syncUrl;
-  }
+  QString syncUrl = resolveSyncUrl(m_data);
+  QUrl url = buildEndpointUrl(
+      syncUrl, m_registerAccount ? "/register" : "/authenticate");
 
-  QUrl url(syncUrl);
-  if (url.scheme().isEmpty())
-    url.setScheme("https");
-  url.setPath(url.path() + "/authenticate");
+  if (!AccountData::isSecureSyncUrl(url)) {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Refusing insecure non-HTTPS authentication URL: %1")
+                      .arg(url.toString()));
+    return;
+  }
 
   QJsonObject agent;
   agent["name"] = "Minecraft";
@@ -53,9 +177,10 @@ void YggdrasilLoginStep::perform() {
   if (username.isEmpty()) {
     username = m_data->minecraftProfile.name;
   }
-  username = username.toLower(); // Server normalizes to lowercase
+  username = username.toLower();
   body["username"] = username;
   body["password"] = m_data->syncPassword;
+  body["clientToken"] = ensureClientToken(m_data);
   body["requestUser"] = true;
 
   QNetworkRequest request(url);
@@ -64,7 +189,8 @@ void YggdrasilLoginStep::perform() {
   AuthRequest *requestor = new AuthRequest(this);
   connect(requestor, &AuthRequest::finished, this,
           &YggdrasilLoginStep::onRequestDone);
-  requestor->post(request, QJsonDocument(body).toJson(), 10000);
+  requestor->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact),
+                  10000);
 }
 
 void YggdrasilLoginStep::onRequestDone(QNetworkReply::NetworkError error,
@@ -74,17 +200,21 @@ void YggdrasilLoginStep::onRequestDone(QNetworkReply::NetworkError error,
   requestor->deleteLater();
 
   if (error != QNetworkReply::NoError) {
-    if (!m_data->minecraftProfile.id.isEmpty()) {
-      // Fallback: If we have no internet but we have a profile ID, use a dummy
-      // token and proceed. The game will use its internal cache for textures.
+    if (isTransientNetworkError(error) && !m_data->minecraftProfile.id.isEmpty() &&
+        !m_registerAccount) {
       m_data->yggdrasilToken.token = "offline_fallback_token";
       m_data->yggdrasilToken.validity = Katabasis::Validity::Certain;
       emit finished(AccountTaskState::STATE_WORKING, "");
       return;
     }
 
+    QJsonObject errObj = QJsonDocument::fromJson(data).object();
+    QString serverMsg = errObj.value("errorMessage").toString();
     QString errorMsg;
-    if (error == QNetworkReply::ContentAccessDenied) {
+    if (!serverMsg.isEmpty()) {
+      errorMsg = serverMsg;
+    } else if (error == QNetworkReply::ContentAccessDenied ||
+               error == QNetworkReply::AuthenticationRequiredError) {
       errorMsg = tr("Invalid nickname or password.");
     } else {
       errorMsg = tr("Failed to authenticate with skin service: %1")
@@ -104,64 +234,94 @@ void YggdrasilLoginStep::onRequestDone(QNetworkReply::NetworkError error,
     return;
   }
 
-  m_data->yggdrasilToken.token = token;
-  m_data->yggdrasilToken.validity = Katabasis::Validity::Certain;
+  applyYggdrasilAuthResponse(m_data, root);
+  // Immediately wipe plaintext password from memory once authenticated
+  AccountVault::secureWipe(m_data->syncPassword);
 
-  // Store profile info if returned (standard for /authenticate)
-  QJsonObject selectedProfile = root.value("selectedProfile").toObject();
-  if (!selectedProfile.isEmpty()) {
-    QString profileId = selectedProfile.value("id").toString();
-    QString profileName = selectedProfile.value("name").toString();
-    if (!profileId.isEmpty()) {
-      m_data->minecraftProfile.id = profileId;
-    }
-    if (!profileName.isEmpty()) {
-      m_data->minecraftProfile.name = profileName;
-    }
+  emit finished(AccountTaskState::STATE_WORKING, "");
+}
 
-    // Immediate skin sync from properties
-    QJsonArray properties = selectedProfile.value("properties").toArray();
-    for (auto propVal : properties) {
-      QJsonObject prop = propVal.toObject();
-      if (prop.value("name").toString() == "textures") {
-        QString b64 = prop.value("value").toString();
-        QByteArray decoded = QByteArray::fromBase64(b64.toUtf8());
-        QJsonDocument texDoc = QJsonDocument::fromJson(decoded);
-        QJsonObject texRoot = texDoc.object();
-        QJsonObject textures = texRoot.value("textures").toObject();
-        QJsonObject skin = textures.value("SKIN").toObject();
-        if (!skin.isEmpty()) {
-          QString skinUrl = skin.value("url").toString();
-          if (!skinUrl.isEmpty()) {
-            m_data->minecraftProfile.skin.url = skinUrl;
-            QJsonObject metadata = skin.value("metadata").toObject();
-            QString model = metadata.value("model").toString();
-            m_data->minecraftProfile.skin.variant =
-                (model == "slim" ? "SLIM" : "CLASSIC");
+// YggdrasilRefreshStep
+YggdrasilRefreshStep::YggdrasilRefreshStep(AccountData *data) : AuthStep(data) {}
+YggdrasilRefreshStep::~YggdrasilRefreshStep() noexcept = default;
 
-            // Proactive load from backup if available
-            QFile backup("local_skin_backup.png");
-            if (backup.exists() && backup.size() > 0) {
-              qDebug() << "[MSSS_DIAG] Found local_skin_backup.png ("
-                       << backup.size() << " bytes), loading...";
-              if (backup.open(QFile::ReadOnly)) {
-                m_data->minecraftProfile.skin.data = backup.readAll();
-                backup.close();
-                qDebug() << "[MSSS_DIAG] Loaded"
-                         << m_data->minecraftProfile.skin.data.size()
-                         << "bytes from local backup.";
-              }
-            } else if (backup.exists()) {
-              qWarning() << "[MSSS_DIAG] Found local_skin_backup.png but it is "
-                            "EMPTY. Ignoring.";
-            }
-          }
-        }
-        break;
-      }
-    }
+QString YggdrasilRefreshStep::describe() {
+  return tr("Refreshing session with skin synchronization service...");
+}
+
+void YggdrasilRefreshStep::perform() {
+  if (m_data->yggdrasilToken.token.isEmpty() ||
+      m_data->yggdrasilToken.token == "0" ||
+      m_data->yggdrasilToken.token == "offline_fallback_token") {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Session expired. Please log in again."));
+    return;
   }
 
+  QString syncUrl = resolveSyncUrl(m_data);
+  QUrl url = buildEndpointUrl(syncUrl, "/refresh");
+
+  if (!AccountData::isSecureSyncUrl(url)) {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Refusing insecure non-HTTPS refresh URL: %1")
+                      .arg(url.toString()));
+    return;
+  }
+
+  QJsonObject body;
+  body["accessToken"] = m_data->yggdrasilToken.token;
+  body["clientToken"] = ensureClientToken(m_data);
+  body["requestUser"] = true;
+
+  QNetworkRequest request(url);
+  request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+
+  AuthRequest *requestor = new AuthRequest(this);
+  connect(requestor, &AuthRequest::finished, this,
+          &YggdrasilRefreshStep::onRequestDone);
+  requestor->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact),
+                  10000);
+}
+
+void YggdrasilRefreshStep::onRequestDone(QNetworkReply::NetworkError error,
+                                         QByteArray data,
+                                         QList<QNetworkReply::RawHeaderPair>) {
+  auto requestor = qobject_cast<AuthRequest *>(QObject::sender());
+  requestor->deleteLater();
+
+  if (error != QNetworkReply::NoError) {
+    if (isTransientNetworkError(error) && !m_data->minecraftProfile.id.isEmpty()) {
+      m_data->yggdrasilToken.token = "offline_fallback_token";
+      m_data->yggdrasilToken.validity = Katabasis::Validity::Certain;
+      emit finished(AccountTaskState::STATE_WORKING, "");
+      return;
+    }
+
+    // Token revoked or expired on server -> clear token and require re-login
+    if (error == QNetworkReply::ContentAccessDenied ||
+        error == QNetworkReply::AuthenticationRequiredError) {
+      m_data->yggdrasilToken.token.clear();
+      m_data->yggdrasilToken.validity = Katabasis::Validity::None;
+      m_data->accountState = AccountState::Expired;
+      emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                    tr("Session expired or revoked. Please log in again."));
+      return;
+    }
+
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Failed to refresh session: %1")
+                      .arg(requestor->errorString_));
+    return;
+  }
+
+  QJsonObject root = QJsonDocument::fromJson(data).object();
+  if (root.value("accessToken").toString().isEmpty()) {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Invalid refresh response from server."));
+    return;
+  }
+
+  applyYggdrasilAuthResponse(m_data, root);
   emit finished(AccountTaskState::STATE_WORKING, "");
 }
 
@@ -177,23 +337,22 @@ QString YggdrasilSetSkinStep::describe() {
 }
 
 void YggdrasilSetSkinStep::perform() {
-  QString syncUrl = m_data->syncUrl;
-  if (syncUrl.isEmpty()) {
-    syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
-    qDebug() << "[MSSS_DIAG] SetSkin syncUrl is empty, using fallback:"
-             << syncUrl;
-  }
+  QString syncUrl = resolveSyncUrl(m_data);
 
-  if (m_data->yggdrasilToken.token.isEmpty()) {
-    qWarning() << "[MSSS_DIAG] No token, skipping skin upload.";
-    emit finished(AccountTaskState::STATE_WORKING, "");
+  if (m_data->yggdrasilToken.token.isEmpty() ||
+      m_data->yggdrasilToken.token == "offline_fallback_token") {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Cannot upload skin while offline."));
     return;
   }
 
-  QUrl url(syncUrl);
-  if (url.scheme().isEmpty())
-    url.setScheme("https");
-  url.setPath(url.path() + "/minecraft/profile/skins");
+  QUrl url = buildEndpointUrl(syncUrl, "/minecraft/profile/skins");
+  if (!AccountData::isSecureSyncUrl(url)) {
+    emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                  tr("Refusing insecure non-HTTPS skin upload URL: %1")
+                      .arg(url.toString()));
+    return;
+  }
 
   QNetworkRequest request(url);
   request.setRawHeader(
@@ -243,19 +402,9 @@ void YggdrasilSetSkinStep::onRequestDone(QNetworkReply::NetworkError error,
     return;
   }
 
-  // Proactively update local data so the UI reflects the change immediately
   m_data->minecraftProfile.skin.data = m_skinData;
   m_data->minecraftProfile.skin.variant =
       (m_model == Skins::Model::Slim ? "SLIM" : "CLASSIC");
-
-  // Save a local backup for offline use
-  if (!m_skinData.isEmpty()) {
-    QFile backup("local_skin_backup.png");
-    if (backup.open(QFile::WriteOnly)) {
-      backup.write(m_skinData);
-      backup.close();
-    }
-  }
 
   emit finished(AccountTaskState::STATE_WORKING, "");
 }

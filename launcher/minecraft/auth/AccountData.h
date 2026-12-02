@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QMap>
 #include <QString>
+#include <QUrl>
 #include <katabasis/Bits.h>
 
 struct Skin {
@@ -88,4 +89,7 @@ struct AccountData {
   QString syncUsername;
   QString syncPassword;
   QString syncUrl;
+
+  static QString defaultSyncUrl();
+  static bool isSecureSyncUrl(const QUrl &url);
 };

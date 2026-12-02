@@ -30,5 +30,12 @@ public:
 class YggdrasilLogin : public AuthFlow {
   Q_OBJECT
 public:
-  explicit YggdrasilLogin(AccountData *data, QObject *parent = 0);
+  explicit YggdrasilLogin(AccountData *data, bool registerAccount = false,
+                          QObject *parent = 0);
+};
+
+class YggdrasilRefresh : public AuthFlow {
+  Q_OBJECT
+public:
+  explicit YggdrasilRefresh(AccountData *data, QObject *parent = 0);
 };

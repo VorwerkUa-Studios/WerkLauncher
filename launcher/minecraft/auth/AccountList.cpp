@@ -16,6 +16,7 @@
 #include "AccountList.h"
 #include "AccountData.h"
 #include "AccountTask.h"
+#include "AccountVault.h"
 #include "Logger.h"
 
 #include <QDir>
@@ -38,7 +39,11 @@
 #include <Application.h>
 #include <chrono>
 
-enum AccountListVersion { MojangOnly = 2, MojangMSA = 3 };
+enum AccountListVersion {
+  MojangOnly = 2,
+  MojangMSA = 3,
+  EncryptedVault = 4
+};
 
 AccountList::AccountList(QObject *parent) : QAbstractListModel(parent) {
   m_refreshTimer = new QTimer(this);
@@ -464,8 +469,32 @@ bool AccountList::loadList() {
   // Make sure the format version matches.
   auto listVersion = root.value("formatVersion").toVariant().toInt();
   switch (listVersion) {
+  case AccountListVersion::EncryptedVault: {
+    QJsonObject vaultObj = root.value("vault").toObject();
+    QByteArray decryptedBytes;
+    QString err;
+    if (!AccountVault::decrypt(vaultObj, decryptedBytes, &err)) {
+      qCritical() << "Failed to decrypt account vault:" << err;
+      return false;
+    }
+    QJsonParseError innerErr;
+    QJsonDocument innerDoc = QJsonDocument::fromJson(decryptedBytes, &innerErr);
+    AccountVault::secureWipe(decryptedBytes);
+    if (innerErr.error != QJsonParseError::NoError || !innerDoc.isObject()) {
+      qCritical() << "Failed to parse decrypted account vault JSON:"
+                  << innerErr.errorString();
+      return false;
+    }
+    QJsonObject innerRoot = innerDoc.object();
+    return loadV3(innerRoot);
+  } break;
   case AccountListVersion::MojangMSA: {
-    return loadV3(root);
+    bool ok = loadV3(root);
+    if (ok && m_autosave) {
+      qInfo() << "Migrating legacy plaintext accounts.json to encrypted v4 vault.";
+      saveList();
+    }
+    return ok;
   } break;
   default: {
     QString newName = "accounts-old.json";
@@ -532,14 +561,11 @@ bool AccountList::saveList() {
 
   qDebug() << "Writing account list to" << m_listFilePath;
 
-  qDebug() << "Building JSON data structure.";
-  // Build the JSON document to write to the list file.
-  QJsonObject root;
-
-  root.insert("formatVersion", AccountListVersion::MojangMSA);
+  // Build the inner JSON document to encrypt.
+  QJsonObject innerRoot;
+  innerRoot.insert("formatVersion", AccountListVersion::MojangMSA);
 
   // Build a list of accounts.
-  qDebug() << "Building account array.";
   QJsonArray accounts;
   for (auto &entry : m_accounts) {
     if (!entry.isAccount) {
@@ -551,12 +577,24 @@ bool AccountList::saveList() {
     }
     accounts.append(accountObj);
   }
+  innerRoot.insert("accounts", accounts);
 
-  // Insert the account list into the root object.
-  root.insert("accounts", accounts);
+  QByteArray plaintextJson = QJsonDocument(innerRoot).toJson(QJsonDocument::Compact);
+  QJsonObject vaultObj;
+  QString encryptErr;
+  bool encryptedOk = AccountVault::encrypt(plaintextJson, vaultObj, &encryptErr);
+  AccountVault::secureWipe(plaintextJson);
 
-  // Create a JSON document object to convert our JSON to bytes.
-  QJsonDocument doc(root);
+  if (!encryptedOk) {
+    qCritical() << "Refusing to save unencrypted accounts; vault encryption failed:"
+                << encryptErr;
+    return false;
+  }
+
+  QJsonObject outerRoot;
+  outerRoot.insert("formatVersion", AccountListVersion::EncryptedVault);
+  outerRoot.insert("vault", vaultObj);
+  QJsonDocument doc(outerRoot);
 
   // Now that we're done building the JSON object, we can write it to the file.
   qDebug() << "Writing account list to file.";

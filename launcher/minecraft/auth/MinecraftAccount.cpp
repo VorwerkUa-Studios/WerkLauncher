@@ -235,6 +235,10 @@ shared_qobject_ptr<AccountTask> MinecraftAccount::refresh() {
   } else if (data.type == AccountType::LittleSkin) {
     if (!data.syncPassword.isEmpty()) {
       m_currentTask.reset(new YggdrasilLogin(&data));
+    } else if (!data.yggdrasilToken.token.isEmpty() &&
+               data.yggdrasilToken.token != "0" &&
+               data.yggdrasilToken.token != "offline_fallback_token") {
+      m_currentTask.reset(new YggdrasilRefresh(&data));
     } else {
       // Offline/Local-only LittleSkin account
       m_currentTask.reset(new LocalRefresh(&data));
@@ -277,7 +281,7 @@ MinecraftAccount::setSkin(Skins::Model model, QByteArray texture,
       data.syncUrl =
           APPLICATION->settings()->get("GlobalSkinSyncUrl").toString();
       if (data.syncUrl.isEmpty()) {
-        data.syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
+        data.syncUrl = AccountData::defaultSyncUrl();
       }
     }
     if (!data.syncUrl.isEmpty()) {
@@ -405,7 +409,7 @@ void MinecraftAccount::fillSession(AuthSessionPtr session) {
         data.type == AccountType::Local) {
       syncUrl = APPLICATION->settings()->get("GlobalSkinSyncUrl").toString();
       if (syncUrl.isEmpty()) {
-        syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
+        syncUrl = AccountData::defaultSyncUrl();
       }
     }
   }

@@ -18,12 +18,28 @@
 #include "skins/SkinTypes.h"
 #include <QObject>
 
-
 class YggdrasilLoginStep : public AuthStep {
   Q_OBJECT
 public:
-  explicit YggdrasilLoginStep(AccountData *data);
+  explicit YggdrasilLoginStep(AccountData *data, bool registerAccount = false);
   virtual ~YggdrasilLoginStep() noexcept;
+
+  void perform() override;
+  QString describe() override;
+
+private slots:
+  void onRequestDone(QNetworkReply::NetworkError, QByteArray,
+                     QList<QNetworkReply::RawHeaderPair>);
+
+private:
+  bool m_registerAccount = false;
+};
+
+class YggdrasilRefreshStep : public AuthStep {
+  Q_OBJECT
+public:
+  explicit YggdrasilRefreshStep(AccountData *data);
+  virtual ~YggdrasilRefreshStep() noexcept;
 
   void perform() override;
   QString describe() override;

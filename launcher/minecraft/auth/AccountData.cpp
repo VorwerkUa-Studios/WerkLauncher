@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QUrl>
 #include <QUuid>
 
 namespace {
@@ -270,7 +271,8 @@ bool AccountData::resumeStateFromV3(QJsonObject data) {
 
   syncUrl = data.value("sync_url").toString();
   syncUsername = data.value("sync_user").toString();
-  syncPassword = data.value("sync_pass").toString();
+  // Never restore plaintext passwords from disk; tokens are used for refresh.
+  syncPassword.clear();
 
   msaToken = tokenFromJSONV3(data, "msa");
   userToken = tokenFromJSONV3(data, "utoken");
@@ -314,10 +316,9 @@ QJsonObject AccountData::saveState() const {
     output["type"] = "Local";
     break;
   }
-  if (!syncUrl.isEmpty()) {
+  if (!syncUrl.isEmpty() || !syncUsername.isEmpty()) {
     output["sync_url"] = syncUrl;
     output["sync_user"] = syncUsername;
-    output["sync_pass"] = syncPassword;
   }
   tokenToJSONV3(output, msaToken, "msa");
   tokenToJSONV3(output, userToken, "utoken");
@@ -355,3 +356,22 @@ QString AccountData::gamerTag() const {
 }
 
 QString AccountData::lastError() const { return errorString; }
+
+QString AccountData::defaultSyncUrl() {
+  return QStringLiteral("https://130-61-78-225.sslip.io/api/yggdrasil");
+}
+
+bool AccountData::isSecureSyncUrl(const QUrl &url) {
+  if (!url.isValid()) {
+    return false;
+  }
+  const QString scheme = url.scheme().toLower();
+  if (scheme == "https") {
+    return !url.host().isEmpty();
+  }
+  if (scheme == "http") {
+    const QString host = url.host().toLower();
+    return host == "127.0.0.1" || host == "localhost" || host == "::1";
+  }
+  return false;
+}

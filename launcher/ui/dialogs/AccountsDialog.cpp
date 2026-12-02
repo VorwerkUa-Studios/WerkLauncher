@@ -1,4 +1,5 @@
 #include "AccountsDialog.h"
+#include "minecraft/auth/AccountVault.h"
 #include "ui_AccountsDialog.h"
 
 #include <QBoxLayout>
@@ -640,6 +641,7 @@ void AccountsDialog::onLittleSkinLoginClicked(bool) {
 
   // Pre-authenticate before adding the account
   m_loginAccount = MinecraftAccount::createLittleSkin(email, password);
+  AccountVault::secureWipe(password);
   m_loginTask = m_loginAccount->refresh();
 
   if (!m_loginTask) {

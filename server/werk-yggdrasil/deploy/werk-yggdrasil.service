@@ -1,0 +1,35 @@
+[Unit]
+Description=WerkLauncher Yggdrasil Auth & Skin Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=werk
+Group=werk
+WorkingDirectory=/opt/werk-yggdrasil
+ExecStart=/opt/werk-yggdrasil/werk-yggdrasil
+Restart=always
+RestartSec=3
+
+Environment=BIND_ADDR=127.0.0.1:8080
+Environment=DATA_DIR=/var/lib/werk-yggdrasil
+Environment=PUBLIC_URL=https://auth.yourdomain.com
+Environment=SKIN_DOMAINS=auth.yourdomain.com
+Environment=ALLOW_AUTO_REGISTER=true
+Environment=ACCESS_TOKEN_TTL_SECS=2592000
+Environment=RATE_LIMIT_PER_MIN=20
+Environment=TRUST_PROXY=true
+Environment=RUST_LOG=info
+# Put ADMIN_API_TOKEN in /etc/werk-yggdrasil/secrets.env (chmod 600)
+EnvironmentFile=-/etc/werk-yggdrasil/secrets.env
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/werk-yggdrasil
+
+[Install]
+WantedBy=multi-user.target
