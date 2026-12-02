@@ -289,13 +289,20 @@ void UpdateChecker::gitHubCheckFinished(bool notifyNoUpdate) {
   QJsonObject latestRelease;
   if (doc.isArray()) {
     const QJsonArray releases = doc.array();
+    QString bestTag;
     for (const QJsonValue &val : releases) {
       QJsonObject obj = val.toObject();
       if (obj.value("draft").toBool() || obj.value("prerelease").toBool()) {
         continue;
       }
-      latestRelease = obj;
-      break;
+      const QString candidateTag = obj.value("tag_name").toString();
+      if (candidateTag.isEmpty()) {
+        continue;
+      }
+      if (latestRelease.isEmpty() || isNewerVersion(candidateTag, bestTag)) {
+        latestRelease = obj;
+        bestTag = candidateTag;
+      }
     }
   } else if (doc.isObject()) {
     QJsonObject obj = doc.object();

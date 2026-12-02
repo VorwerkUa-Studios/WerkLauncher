@@ -96,10 +96,10 @@ set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number
 # Build platform.
 set(Launcher_BUILD_PLATFORM "" CACHE STRING "A short string identifying the platform that this build was built for. Only used by the notification system and to display in the about dialog.")
 
-# GitHub Releases updater endpoint (defaults to VorwerkUa-Studios/WerkLauncher releases)
-set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases?per_page=5" CACHE STRING "Base URL for the updater.")
-if(NOT Launcher_UPDATER_BASE)
-    set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases?per_page=5" CACHE STRING "Base URL for the updater." FORCE)
+# GitHub Releases updater endpoint (defaults to VorwerkUa-Studios/WerkLauncher latest release)
+set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases/latest" CACHE STRING "Base URL for the updater.")
+if(NOT Launcher_UPDATER_BASE OR Launcher_UPDATER_BASE MATCHES "releases\\?per_page=")
+    set(Launcher_UPDATER_BASE "https://api.github.com/repos/VorwerkUa-Studios/WerkLauncher/releases/latest" CACHE STRING "Base URL for the updater." FORCE)
 endif()
 
 # Notification URL
