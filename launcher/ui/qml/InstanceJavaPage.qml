@@ -1,4 +1,4 @@
-import QtQuick
+﻿import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -67,7 +67,7 @@ Item {
                                 font.bold: true
                             }
                         }
-                        Slider {
+                        AppSlider {
                             Layout.fillWidth: true
                             from: 512
                             to: Math.max(1024, root.pageController.memoryMaximum)
@@ -92,6 +92,29 @@ Item {
                                 text: Math.max(1024, root.pageController.memoryMaximum) + " MiB (" + (Math.max(1024, root.pageController.memoryMaximum) / 1024).toFixed(1) + " GiB)"
                                 color: palette.placeholderText
                                 font.pixelSize: 11
+                            }
+                        }
+                        Rectangle {
+                            readonly property double ramRatio: root.pageController.memoryMaximum > 0 ? root.pageController.maxMemory / root.pageController.memoryMaximum : 0
+                            Layout.fillWidth: true
+                            visible: ramRatio >= 0.75
+                            implicitHeight: instRamWarnText.implicitHeight + 12
+                            radius: 6
+                            color: ramRatio >= 0.90 ? "rgba(239, 68, 68, 0.12)" : "rgba(245, 158, 11, 0.12)"
+                            border.color: ramRatio >= 0.90 ? "rgba(239, 68, 68, 0.45)" : "rgba(245, 158, 11, 0.45)"
+                            border.width: 1
+
+                            Text {
+                                id: instRamWarnText
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                wrapMode: Text.WordWrap
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                color: parent.ramRatio >= 0.90 ? "#ef4444" : "#f59e0b"
+                                text: parent.ramRatio >= 0.90
+                                      ? qsTranslate("JavaPage", "Warning: Over 90% of system RAM allocated. The system or game may freeze or crash.")
+                                      : qsTranslate("JavaPage", "Notice: Over 75% of system RAM allocated. Leave enough memory for the OS and background apps.")
                             }
                         }
                     }
@@ -123,12 +146,12 @@ Item {
                         enabled: root.pageController.overrideJavaLocation
                         opacity: enabled ? 1 : 0.55
                         Text { text: qsTranslate("InstanceJavaPage", "Java path"); color: palette.windowText }
-                        TextField {
+                        AppTextField {
                             Layout.fillWidth: true
                             text: root.pageController.javaPath
                             onTextEdited: root.pageController.javaPath = text
                         }
-                        Button {
+                        AppButton {
                             text: qsTranslate("InstanceJavaPage", "...")
                             onClicked: root.pageController.browseJava()
                         }
@@ -140,7 +163,7 @@ Item {
                         onToggled: root.pageController.overrideJvmArgs = checked
                     }
 
-                    TextField {
+                    AppTextField {
                         Layout.fillWidth: true
                         Layout.leftMargin: 28
                         enabled: root.pageController.overrideJvmArgs
@@ -152,11 +175,11 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Item { Layout.fillWidth: true }
-                        Button {
+                        AppButton {
                             text: qsTranslate("InstanceJavaPage", "Auto-detect...")
                             onClicked: root.pageController.detectJava()
                         }
-                        Button {
+                        AppButton {
                             text: qsTranslate("InstanceJavaPage", "Test")
                             onClicked: root.pageController.testJava()
                         }

@@ -88,6 +88,7 @@ private: /* data */
     QSlider *m_ramSlider = nullptr;
     QLabel *m_ramMinBoundLabel = nullptr;
     QLabel *m_ramMaxBoundLabel = nullptr;
+    QLabel *m_ramWarningLabel = nullptr;
     QSpinBox *m_maxMemSpinBox = nullptr;
     QLabel *m_labelMinMem = nullptr;
     QLabel *m_labelMaxMem = nullptr;

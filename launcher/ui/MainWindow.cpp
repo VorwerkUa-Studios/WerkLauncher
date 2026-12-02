@@ -1000,9 +1000,13 @@ MainWindow::MainWindow(QWidget *parent)
 
   m_titleBar = new CustomTitleBar(this);
   this->setMenuWidget(m_titleBar);
-  if (!isMaximized()) {
-    this->setContentsMargins(1, 1, 1, 1);
+  this->setContentsMargins(0, 0, 0, 0);
+#ifdef Q_OS_WIN
+  if (HWND hwnd = reinterpret_cast<HWND>(winId())) {
+    COLORREF borderColor = 0x00463b33; // #333b46 subtle gray window edge
+    DwmSetWindowAttribute(hwnd, 34, &borderColor, sizeof(borderColor));
   }
+#endif
 
     auto *searchLayout = new QHBoxLayout();
 
@@ -3027,11 +3031,7 @@ void MainWindow::changeEvent(QEvent *event) {
       titleBar->updateMaximizeIcon();
     }
 
-    if (isMaximized()) {
-      this->setContentsMargins(0, 0, 0, 0);
-    } else {
-      this->setContentsMargins(1, 1, 1, 1);
-    }
+    this->setContentsMargins(0, 0, 0, 0);
 
     if (isMinimized()) {
       APPLICATION->trimMemory();

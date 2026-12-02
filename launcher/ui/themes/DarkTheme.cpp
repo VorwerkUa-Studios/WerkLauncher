@@ -48,7 +48,7 @@ QString DarkTheme::appStyleSheet() {
   QString qss =
       "QWidget { background: transparent; border: none; font-family: 'Inter'; }"
       "QWizard#SetupWizard { background-color: #1a1a1b; border: 1px solid #333844; }"
-      "QMainWindow { background-color: #333844; }"
+      "QMainWindow { background-color: %1; }"
       "QDialog, QDockWidget { background-color: #1a1a1b; border: 1px solid #333844; }"
       "QDockWidget::title { background-color: #1a1a1b; "
       "color: "

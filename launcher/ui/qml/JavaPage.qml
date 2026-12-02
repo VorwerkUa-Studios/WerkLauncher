@@ -62,7 +62,7 @@ Item {
                         }
                     }
 
-                    Slider {
+                    AppSlider {
                         id: ramSlider
                         Layout.fillWidth: true
                         from: 512
@@ -92,10 +92,34 @@ Item {
                         }
                     }
 
+                    Rectangle {
+                        readonly property double ramRatio: root.pageController.memoryMaximum > 0 ? root.pageController.maxMemory / root.pageController.memoryMaximum : 0
+                        Layout.fillWidth: true
+                        visible: ramRatio >= 0.75
+                        implicitHeight: ramWarnText.implicitHeight + 12
+                        radius: 6
+                        color: ramRatio >= 0.90 ? "rgba(239, 68, 68, 0.12)" : "rgba(245, 158, 11, 0.12)"
+                        border.color: ramRatio >= 0.90 ? "rgba(239, 68, 68, 0.45)" : "rgba(245, 158, 11, 0.45)"
+                        border.width: 1
+
+                        Text {
+                            id: ramWarnText
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            wrapMode: Text.WordWrap
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            color: parent.ramRatio >= 0.90 ? "#ef4444" : "#f59e0b"
+                            text: parent.ramRatio >= 0.90
+                                  ? qsTranslate("JavaPage", "Warning: Over 90% of system RAM allocated. The system or game may freeze or crash.")
+                                  : qsTranslate("JavaPage", "Notice: Over 75% of system RAM allocated. Leave enough memory for the OS and background apps.")
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
                         Text { Layout.fillWidth: true; text: qsTranslate("JavaPage", "PermGen"); color: palette.windowText }
-                        SpinBox {
+                        AppSpinBox {
                             from: 64
                             to: root.pageController.memoryMaximum
                             stepSize: 8
@@ -130,12 +154,12 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: qsTranslate("JavaPage", "Java path"); color: palette.windowText }
-                        TextField {
+                        AppTextField {
                             Layout.fillWidth: true
                             text: root.pageController.javaPath
                             onTextEdited: root.pageController.javaPath = text
                         }
-                        Button {
+                        AppButton {
                             text: qsTranslate("JavaPage", "...")
                             onClicked: root.pageController.browseJava()
                         }
@@ -144,7 +168,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: qsTranslate("JavaPage", "JVM arguments"); color: palette.windowText }
-                        TextField {
+                        AppTextField {
                             Layout.fillWidth: true
                             text: root.pageController.jvmArgs
                             onTextEdited: root.pageController.jvmArgs = text
@@ -154,11 +178,11 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Item { Layout.fillWidth: true }
-                        Button {
+                        AppButton {
                             text: qsTranslate("JavaPage", "Auto-detect...")
                             onClicked: root.pageController.detectJava()
                         }
-                        Button {
+                        AppButton {
                             text: qsTranslate("JavaPage", "Test")
                             onClicked: root.pageController.testJava()
                         }

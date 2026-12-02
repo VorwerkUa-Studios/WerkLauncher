@@ -2,6 +2,11 @@
     <qresource prefix="/qml">
         <file alias="qmldir">../ui/qml/qmldir</file>
         <file alias="Theme.qml">../ui/qml/Theme.qml</file>
+        <file alias="AppButton.qml">../ui/qml/AppButton.qml</file>
+        <file alias="AppComboBox.qml">../ui/qml/AppComboBox.qml</file>
+        <file alias="AppSlider.qml">../ui/qml/AppSlider.qml</file>
+        <file alias="AppSpinBox.qml">../ui/qml/AppSpinBox.qml</file>
+        <file alias="AppTextField.qml">../ui/qml/AppTextField.qml</file>
         <file alias="Main.qml">../ui/qml/Main.qml</file>
         <file alias="InstanceCard.qml">../ui/qml/InstanceCard.qml</file>
         <file alias="InstanceJavaPage.qml">../ui/qml/InstanceJavaPage.qml</file>

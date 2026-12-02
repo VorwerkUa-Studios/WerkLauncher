@@ -1,4 +1,4 @@
-import QtQuick
+﻿import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -70,7 +70,7 @@ Item {
                             text: qsTranslate("MinecraftPage", "Window width:")
                             color: palette.windowText
                         }
-                        SpinBox {
+                        AppSpinBox {
                             from: 1
                             to: 65536
                             stepSize: 10
@@ -86,7 +86,7 @@ Item {
                             text: qsTranslate("MinecraftPage", "Window height:")
                             color: palette.windowText
                         }
-                        SpinBox {
+                        AppSpinBox {
                             from: 1
                             to: 65536
                             stepSize: 10

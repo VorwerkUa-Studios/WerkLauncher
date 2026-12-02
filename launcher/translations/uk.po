@@ -5423,6 +5423,14 @@ msgid "Allocated RAM"
 msgstr "Виділена оперативна пам'ять"
 
 msgctxt "JavaPage|"
+msgid "Notice: Over 75% of system RAM allocated. Leave enough memory for the OS and background apps."
+msgstr "Увага: виділено понад 75% системної оперативної пам'яті. Залиште достатньо пам'яті для Windows та фонових програм."
+
+msgctxt "JavaPage|"
+msgid "Warning: Over 90% of system RAM allocated. The system or game may freeze or crash."
+msgstr "Попередження: виділено понад 90% всієї оперативної пам'яті! Система або гра може зависати чи аварійно завершитися."
+
+msgctxt "JavaPage|"
 msgid "Minimum memory allocation"
 msgstr "Мінімальний обсяг пам'яті"
 

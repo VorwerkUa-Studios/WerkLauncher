@@ -1,4 +1,4 @@
-import QtQuick
+﻿import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -62,7 +62,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    ComboBox {
+                    AppComboBox {
                         id: themeCombo
                         Layout.preferredWidth: 200
                         model: root.pageController.availableThemes
@@ -89,7 +89,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    Button {
+                    AppButton {
                         Layout.preferredWidth: 160
                         Layout.preferredHeight: 34
                         onClicked: root.pageController.pickAccentColor()
@@ -132,7 +132,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    ComboBox {
+                    AppComboBox {
                         Layout.preferredWidth: 200
                         model: [
                             { text: qsTranslate("LauncherPage", "Flat"), value: "flat" },
@@ -176,12 +176,12 @@ Item {
                         elide: Text.ElideMiddle
                     }
 
-                    Button {
+                    AppButton {
                         text: qsTranslate("LauncherPage", "Choose...")
                         onClicked: root.pageController.chooseBackgroundImage()
                     }
 
-                    Button {
+                    AppButton {
                         text: qsTranslate("LauncherPage", "Clear")
                         enabled: !!root.pageController.customBackgroundImage
                         onClicked: root.pageController.clearBackgroundImage()
@@ -199,7 +199,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    Slider {
+                    AppSlider {
                         Layout.fillWidth: true
                         from: 0
                         to: 100
@@ -285,7 +285,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    ComboBox {
+                    AppComboBox {
                         Layout.preferredWidth: 200
                         model: [
                             { text: qsTranslate("LauncherPage", "Name"), value: "Name" },
@@ -299,7 +299,7 @@ Item {
                     }
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("LauncherPage", "Reset hidden notifications")
                     onClicked: root.pageController.resetNotifications()
                 }
@@ -341,7 +341,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    SpinBox {
+                    AppSpinBox {
                         from: 6
                         to: 36
                         value: root.pageController.consoleFontSize
@@ -359,7 +359,7 @@ Item {
                         color: palette.windowText
                     }
 
-                    SpinBox {
+                    AppSpinBox {
                         from: 100
                         to: 1000000
                         stepSize: 1000
@@ -449,12 +449,12 @@ Item {
                 }
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LauncherPage", "Browse...")
                 onClicked: folder.browse()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LauncherPage", "Open")
                 onClicked: folder.open()
             }

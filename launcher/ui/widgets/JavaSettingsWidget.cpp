@@ -100,6 +100,11 @@ void JavaSettingsWidget::setupUi()
     m_ramMaxBoundLabel->setStyleSheet(QStringLiteral("color: #9ca3af; font-size: 11px;"));
     m_gridLayout_2->addWidget(m_ramMaxBoundLabel, 2, 1, 1, 1);
 
+    m_ramWarningLabel = new QLabel(m_memoryGroupBox);
+    m_ramWarningLabel->setWordWrap(true);
+    m_ramWarningLabel->setVisible(false);
+    m_gridLayout_2->addWidget(m_ramWarningLabel, 3, 0, 1, 2);
+
     m_labelMinMem = new QLabel(m_memoryGroupBox);
     m_labelMinMem->setObjectName(QStringLiteral("labelMinMem"));
     m_labelMinMem->setVisible(false);
@@ -124,7 +129,22 @@ void JavaSettingsWidget::setupUi()
     m_maxMemSpinBox->setSingleStep(128);
     m_maxMemSpinBox->setVisible(false);
 
-    connect(m_ramSlider, &QSlider::valueChanged, this, [this, maxRamMiB](int rawVal) {
+    auto updateRamWarning = [this, maxRamMiB](int val) {
+        const double ratio = maxRamMiB > 0 ? static_cast<double>(val) / maxRamMiB : 0.0;
+        if (ratio >= 0.90) {
+            m_ramWarningLabel->setText(tr("Warning: Over 90% of system RAM allocated. The system or game may freeze or crash."));
+            m_ramWarningLabel->setStyleSheet(QStringLiteral("color: #ef4444; background-color: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 12px;"));
+            m_ramWarningLabel->setVisible(true);
+        } else if (ratio >= 0.75) {
+            m_ramWarningLabel->setText(tr("Notice: Over 75% of system RAM allocated. Leave enough memory for the OS and background apps."));
+            m_ramWarningLabel->setStyleSheet(QStringLiteral("color: #f59e0b; background-color: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 12px;"));
+            m_ramWarningLabel->setVisible(true);
+        } else {
+            m_ramWarningLabel->setVisible(false);
+        }
+    };
+
+    connect(m_ramSlider, &QSlider::valueChanged, this, [this, maxRamMiB, updateRamWarning](int rawVal) {
         int val = qBound(512, ((rawVal + 128) / 256) * 256, maxRamMiB);
         if (m_ramSlider->value() != val) {
             m_ramSlider->blockSignals(true);
@@ -135,12 +155,13 @@ void JavaSettingsWidget::setupUi()
         int minVal = qMin(val, qMax(512, ((val / 4 + 64) / 128) * 128));
         m_maxMemSpinBox->setValue(val);
         m_minMemSpinBox->setValue(minVal);
+        updateRamWarning(val);
     });
 
     m_labelPermGen = new QLabel(m_memoryGroupBox);
     m_labelPermGen->setObjectName(QStringLiteral("labelPermGen"));
     m_labelPermGen->setText(QStringLiteral("PermGen:"));
-    m_gridLayout_2->addWidget(m_labelPermGen, 3, 0, 1, 1);
+    m_gridLayout_2->addWidget(m_labelPermGen, 4, 0, 1, 1);
     m_labelPermGen->setVisible(false);
 
     m_permGenSpinBox = new QSpinBox(m_memoryGroupBox);
@@ -149,7 +170,7 @@ void JavaSettingsWidget::setupUi()
     m_permGenSpinBox->setMinimum(64);
     m_permGenSpinBox->setMaximum(m_availableMemory);
     m_permGenSpinBox->setSingleStep(8);
-    m_gridLayout_2->addWidget(m_permGenSpinBox, 3, 1, 1, 1);
+    m_gridLayout_2->addWidget(m_permGenSpinBox, 4, 1, 1, 1);
     m_permGenSpinBox->setVisible(false);
 
     m_verticalLayout->addWidget(m_memoryGroupBox);
@@ -173,6 +194,21 @@ void JavaSettingsWidget::initialize()
     m_ramSlider->setValue(qBound(512, observedMaxMemory, qMax(1024, static_cast<int>(m_availableMemory))));
     m_ramSlider->blockSignals(false);
     m_ramValueLabel->setText(QString("%1 MiB (%2 GiB)").arg(observedMaxMemory).arg(observedMaxMemory / 1024.0, 0, 'f', 1));
+    {
+        const int maxRamMiB = qMax(1024, static_cast<int>(m_availableMemory));
+        const double ratio = maxRamMiB > 0 ? static_cast<double>(observedMaxMemory) / maxRamMiB : 0.0;
+        if (ratio >= 0.90) {
+            m_ramWarningLabel->setText(tr("Warning: Over 90% of system RAM allocated. The system or game may freeze or crash."));
+            m_ramWarningLabel->setStyleSheet(QStringLiteral("color: #ef4444; background-color: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 12px;"));
+            m_ramWarningLabel->setVisible(true);
+        } else if (ratio >= 0.75) {
+            m_ramWarningLabel->setText(tr("Notice: Over 75% of system RAM allocated. Leave enough memory for the OS and background apps."));
+            m_ramWarningLabel->setStyleSheet(QStringLiteral("color: #f59e0b; background-color: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 12px;"));
+            m_ramWarningLabel->setVisible(true);
+        } else {
+            m_ramWarningLabel->setVisible(false);
+        }
+    }
 }
 
 void JavaSettingsWidget::refresh()
