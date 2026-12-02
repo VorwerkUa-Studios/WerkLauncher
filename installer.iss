@@ -93,13 +93,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#BuildDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "branding\WerkLauncher.ico"; DestDir: "{app}\branding"; Flags: ignoreversion
 
-; ---- Qt6 runtime DLLs (без тестових та зайвих модулів) ----
-Source: "{#BuildDir}\Qt6*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist; Excludes: "Qt6Test*.dll,Qt6ShaderTools*.dll,Qt6VirtualKeyboard*.dll,Qt6Lottie*.dll,Qt6Quick3D*.dll"
-
-; ---- Інші DLLs ----
-Source: "{#BuildDir}\zlib1.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "{#BuildDir}\z.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "{#BuildDir}\icuuc.dll"; DestDir: "{app}"; Flags: skipifsourcedoesntexist
+; ---- Усі runtime DLLs збірки (Qt6, zlib/libz, icuuc тощо) ----
+Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist; Excludes: "Qt6Test*.dll,Qt6ShaderTools*.dll,Qt6VirtualKeyboard*.dll,Qt6Lottie*.dll,Qt6Quick3D*.dll,zlibd1.dll,libzd.dll"
 
 ; ---- Qt Плагіни ----
 Source: "{#BuildDir}\platforms\qwindows.dll"; DestDir: "{app}\platforms"; Flags: ignoreversion skipifsourcedoesntexist
