@@ -308,7 +308,7 @@ void ModDownloaderDialog::onModDetailsFetched(const Unified::UnifiedModDetails &
     if (!details.fullDescriptionHtml.isEmpty()) {
         QString styledHtml = QString(
         "<html><head><style>"
-        "body { font-family: 'Segoe UI', 'Inter', sans-serif; font-size: 14px; line-height: 1.5; margin: 10px; }"
+        "body { font-family: 'Inter', 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; margin: 10px; }"
         "a { color: #4DA6FF; text-decoration: none; }"
         "h1, h2, h3 { margin-top: 15px; margin-bottom: 10px; }"
         "</style></head><body>%1</body></html>"

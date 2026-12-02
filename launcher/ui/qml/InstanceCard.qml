@@ -328,8 +328,23 @@ Item {
                         root.selectRequested(root.instanceData.modelIndex, root.instanceData.instanceId)
                         if (root.controller) root.controller.on_actionEditInstance_triggered()
                     }
-                    ToolTip.visible: hovered
-                    ToolTip.text: qsTranslate("MainWindow", "Edit Instance")
+                    ToolTip {
+                        visible: settingsButton.hovered
+                        text: qsTranslate("MainWindow", "Edit Instance")
+                        contentItem: Text {
+                            text: parent.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#111827"
+                        }
+                        background: Rectangle {
+                            color: Theme.accent
+                            border.color: "#000000"
+                            border.width: 1
+                            radius: 8
+                        }
+                    }
                 }
 
                 // Folder Button
@@ -364,8 +379,23 @@ Item {
                         root.selectRequested(root.instanceData.modelIndex, root.instanceData.instanceId)
                         if (root.controller) root.controller.on_actionViewSelectedMCFolder_triggered()
                     }
-                    ToolTip.visible: hovered
-                    ToolTip.text: qsTranslate("MainWindow", "Folder")
+                    ToolTip {
+                        visible: folderButton.hovered
+                        text: qsTranslate("MainWindow", "Folder")
+                        contentItem: Text {
+                            text: parent.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#111827"
+                        }
+                        background: Rectangle {
+                            color: Theme.accent
+                            border.color: "#000000"
+                            border.width: 1
+                            radius: 8
+                        }
+                    }
                 }
             }
         }

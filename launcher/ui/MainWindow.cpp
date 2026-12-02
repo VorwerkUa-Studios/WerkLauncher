@@ -20,6 +20,8 @@
 #include <QtCore/QVariant>
 
 #include <QtGui/QKeyEvent>
+#include <QtGui/QPainter>
+#include <QtGui/QPainterPath>
 
 #include <QtGui/QAction>
 
@@ -1617,16 +1619,67 @@ bool MainWindow::isUpdaterEnabled() const {
   return BuildConfig.UPDATER_ENABLED;
 }
 
+namespace {
+class RoundedToolTipWidget : public QWidget {
+public:
+  RoundedToolTipWidget()
+      : QWidget(nullptr, Qt::ToolTip | Qt::FramelessWindowHint |
+                             Qt::WindowTransparentForInput |
+                             Qt::WindowDoesNotAcceptFocus) {
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_ShowWithoutActivating);
+  }
+
+  void showTip(const QPoint &globalPos, const QString &text) {
+    m_text = text;
+    QFont f(QStringLiteral("Inter"));
+    f.setPixelSize(12);
+    f.setWeight(QFont::DemiBold);
+    setFont(f);
+    QFontMetrics fm(f);
+    const QSize textSize = fm.size(Qt::TextSingleLine, m_text);
+    const int w = textSize.width() + 20;
+    const int h = textSize.height() + 12;
+    resize(w + 2, h + 2);
+    move(globalPos.x(), globalPos.y() - (h + 2) / 2);
+    update();
+    show();
+    raise();
+  }
+
+protected:
+  void paintEvent(QPaintEvent *) override {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF r = QRectF(rect()).adjusted(1.0, 1.0, -1.0, -1.0);
+    p.setBrush(QColor(QStringLiteral("#ffae00")));
+    p.setPen(QPen(QColor(QStringLiteral("#000000")), 1.0));
+    p.drawRoundedRect(r, 8.0, 8.0);
+    p.setFont(font());
+    p.setPen(QColor(QStringLiteral("#111827")));
+    p.drawText(r, Qt::AlignCenter, m_text);
+  }
+
+private:
+  QString m_text;
+};
+
+RoundedToolTipWidget *roundedToolTip() {
+  static auto *tip = new RoundedToolTipWidget();
+  return tip;
+}
+} // namespace
+
 void MainWindow::showToolTip(const QString &text, int globalX, int globalY) {
   if (text.isEmpty()) {
-    QToolTip::hideText();
+    roundedToolTip()->hide();
   } else {
-    QToolTip::showText(QPoint(globalX, globalY), text, this);
+    roundedToolTip()->showTip(QPoint(globalX, globalY), text);
   }
 }
 
 void MainWindow::hideToolTip() {
-  QToolTip::hideText();
+  roundedToolTip()->hide();
 }
 
 QString MainWindow::getThemeName() const {
