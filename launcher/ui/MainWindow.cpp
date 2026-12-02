@@ -993,9 +993,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *searchLayout = new QHBoxLayout();
 
-    searchLayout->setContentsMargins(8, 6, 8, 6);
+    searchLayout->setContentsMargins(0, 0, 0, 0);
 
-    searchLayout->setSpacing(8);
+    searchLayout->setSpacing(0);
 
     m_searchBar = new QLineEdit(ui->centralWidget);
 

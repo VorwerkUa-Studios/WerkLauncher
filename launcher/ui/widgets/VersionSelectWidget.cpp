@@ -63,6 +63,7 @@ VersionSelectWidget::~VersionSelectWidget()
 
 void VersionSelectWidget::setResizeOn(int column)
 {
+    listView->header()->setMinimumSectionSize(115);
     listView->header()->setSectionResizeMode(resizeOnColumn, QHeaderView::ResizeToContents);
     resizeOnColumn = column;
     listView->header()->setSectionResizeMode(resizeOnColumn, QHeaderView::Stretch);

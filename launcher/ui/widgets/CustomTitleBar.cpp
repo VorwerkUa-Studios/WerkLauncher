@@ -113,29 +113,31 @@ void CustomTitleBar::updateStyles() {
 
   // Draw static icons for minimize and close (they never change shape)
   auto color = palette().color(QPalette::WindowText);
-  color.setAlpha(120);
+  color.setAlpha(180);
+  const qreal dpr = devicePixelRatioF();
   auto drawIcon = [&](QPushButton *btn, auto drawFunc) {
-    QPixmap pix(48, 38);
+    QPixmap pix(qRound(48 * dpr), qRound(38 * dpr));
+    pix.setDevicePixelRatio(dpr);
     pix.fill(Qt::transparent);
     QPainter p(&pix);
     p.setRenderHint(QPainter::Antialiasing);
-    p.setPen(QPen(color, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(color, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     drawFunc(p);
     p.end();
     btn->setIcon(QIcon(pix));
     btn->setIconSize(QSize(48, 38));
   };
 
-  drawIcon(m_minButton, [](QPainter &p) { p.drawLine(19, 19, 29, 19); });
+  drawIcon(m_minButton, [](QPainter &p) { p.drawLine(QPointF(19, 19), QPointF(29, 19)); });
   drawIcon(m_closeButton, [](QPainter &p) {
-    p.drawLine(19, 14, 29, 24);
-    p.drawLine(29, 14, 19, 24);
+    p.drawLine(QPointF(19, 14), QPointF(29, 24));
+    p.drawLine(QPointF(29, 14), QPointF(19, 24));
   });
 
   updateMaximizeIcon();
   
   // Refresh the logo in case the accent color changed
-  m_iconLabel->setPixmap(APPLICATION->getThemedIcon("logo").pixmap(16, 16));
+  m_iconLabel->setPixmap(APPLICATION->getThemedIcon("logo").pixmap(QSize(16, 16), dpr));
 }
 
 void CustomTitleBar::updateMaximizeIcon() {
@@ -154,21 +156,23 @@ void CustomTitleBar::applyMaximizeIcon() {
   // Final check of the state after debounce
   // m_isMaximized is set by MainWindow during native WM_SIZE events
   auto color = palette().color(QPalette::WindowText);
-  color.setAlpha(120);
+  color.setAlpha(180);
+  const qreal dpr = devicePixelRatioF();
 
-  QPixmap pix(48, 38);
+  QPixmap pix(qRound(48 * dpr), qRound(38 * dpr));
+  pix.setDevicePixelRatio(dpr);
   pix.fill(Qt::transparent);
   QPainter p(&pix);
   p.setRenderHint(QPainter::Antialiasing);
-  p.setPen(QPen(color, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  p.setPen(QPen(color, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
 
   if (m_isMaximized) {
     // Restore icon (double square)
-    p.drawRect(21, 14, 8, 8);
-    p.drawRect(19, 16, 8, 8);
+    p.drawRect(QRectF(21, 14, 8, 8));
+    p.drawRect(QRectF(19, 16, 8, 8));
   } else {
     // Maximize icon (single square)
-    p.drawRect(19, 13, 11, 11);
+    p.drawRect(QRectF(19, 13.5, 10, 10));
   }
   p.end();
   m_maxButton->setIcon(QIcon(pix));

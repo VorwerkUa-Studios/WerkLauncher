@@ -3,6 +3,7 @@
 #include <QVBoxLayout>
 #include <QGroupBox>
 #include <QSpinBox>
+#include <QSlider>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -71,9 +72,37 @@ void JavaSettingsWidget::setupUi()
     m_gridLayout_2 = new QGridLayout(m_memoryGroupBox);
     m_gridLayout_2->setObjectName(QStringLiteral("gridLayout_2"));
 
+    m_ramTitleLabel = new QLabel(m_memoryGroupBox);
+    m_gridLayout_2->addWidget(m_ramTitleLabel, 0, 0, 1, 1);
+
+    m_ramValueLabel = new QLabel(m_memoryGroupBox);
+    m_ramValueLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_ramValueLabel->setStyleSheet(QStringLiteral("color: #ffae00; font-weight: bold;"));
+    m_gridLayout_2->addWidget(m_ramValueLabel, 0, 1, 1, 1);
+
+    const int maxRamMiB = qMax(1024, static_cast<int>(m_availableMemory));
+
+    m_ramSlider = new QSlider(Qt::Horizontal, m_memoryGroupBox);
+    m_ramSlider->setMinimum(512);
+    m_ramSlider->setMaximum(maxRamMiB);
+    m_ramSlider->setSingleStep(256);
+    m_ramSlider->setPageStep(512);
+    m_gridLayout_2->addWidget(m_ramSlider, 1, 0, 1, 2);
+
+    m_ramMinBoundLabel = new QLabel(QStringLiteral("512 MiB"), m_memoryGroupBox);
+    m_ramMinBoundLabel->setStyleSheet(QStringLiteral("color: #9ca3af; font-size: 11px;"));
+    m_gridLayout_2->addWidget(m_ramMinBoundLabel, 2, 0, 1, 1);
+
+    m_ramMaxBoundLabel = new QLabel(
+        QString("%1 MiB (%2 GiB)").arg(maxRamMiB).arg(maxRamMiB / 1024.0, 0, 'f', 1),
+        m_memoryGroupBox);
+    m_ramMaxBoundLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_ramMaxBoundLabel->setStyleSheet(QStringLiteral("color: #9ca3af; font-size: 11px;"));
+    m_gridLayout_2->addWidget(m_ramMaxBoundLabel, 2, 1, 1, 1);
+
     m_labelMinMem = new QLabel(m_memoryGroupBox);
     m_labelMinMem->setObjectName(QStringLiteral("labelMinMem"));
-    m_gridLayout_2->addWidget(m_labelMinMem, 0, 0, 1, 1);
+    m_labelMinMem->setVisible(false);
 
     m_minMemSpinBox = new QSpinBox(m_memoryGroupBox);
     m_minMemSpinBox->setObjectName(QStringLiteral("minMemSpinBox"));
@@ -81,12 +110,11 @@ void JavaSettingsWidget::setupUi()
     m_minMemSpinBox->setMinimum(128);
     m_minMemSpinBox->setMaximum(m_availableMemory);
     m_minMemSpinBox->setSingleStep(128);
-    m_labelMinMem->setBuddy(m_minMemSpinBox);
-    m_gridLayout_2->addWidget(m_minMemSpinBox, 0, 1, 1, 1);
+    m_minMemSpinBox->setVisible(false);
 
     m_labelMaxMem = new QLabel(m_memoryGroupBox);
     m_labelMaxMem->setObjectName(QStringLiteral("labelMaxMem"));
-    m_gridLayout_2->addWidget(m_labelMaxMem, 1, 0, 1, 1);
+    m_labelMaxMem->setVisible(false);
 
     m_maxMemSpinBox = new QSpinBox(m_memoryGroupBox);
     m_maxMemSpinBox->setObjectName(QStringLiteral("maxMemSpinBox"));
@@ -94,13 +122,25 @@ void JavaSettingsWidget::setupUi()
     m_maxMemSpinBox->setMinimum(128);
     m_maxMemSpinBox->setMaximum(m_availableMemory);
     m_maxMemSpinBox->setSingleStep(128);
-    m_labelMaxMem->setBuddy(m_maxMemSpinBox);
-    m_gridLayout_2->addWidget(m_maxMemSpinBox, 1, 1, 1, 1);
+    m_maxMemSpinBox->setVisible(false);
+
+    connect(m_ramSlider, &QSlider::valueChanged, this, [this, maxRamMiB](int rawVal) {
+        int val = qBound(512, ((rawVal + 128) / 256) * 256, maxRamMiB);
+        if (m_ramSlider->value() != val) {
+            m_ramSlider->blockSignals(true);
+            m_ramSlider->setValue(val);
+            m_ramSlider->blockSignals(false);
+        }
+        m_ramValueLabel->setText(QString("%1 MiB (%2 GiB)").arg(val).arg(val / 1024.0, 0, 'f', 1));
+        int minVal = qMin(val, qMax(512, ((val / 4 + 64) / 128) * 128));
+        m_maxMemSpinBox->setValue(val);
+        m_minMemSpinBox->setValue(minVal);
+    });
 
     m_labelPermGen = new QLabel(m_memoryGroupBox);
     m_labelPermGen->setObjectName(QStringLiteral("labelPermGen"));
     m_labelPermGen->setText(QStringLiteral("PermGen:"));
-    m_gridLayout_2->addWidget(m_labelPermGen, 2, 0, 1, 1);
+    m_gridLayout_2->addWidget(m_labelPermGen, 3, 0, 1, 1);
     m_labelPermGen->setVisible(false);
 
     m_permGenSpinBox = new QSpinBox(m_memoryGroupBox);
@@ -109,7 +149,7 @@ void JavaSettingsWidget::setupUi()
     m_permGenSpinBox->setMinimum(64);
     m_permGenSpinBox->setMaximum(m_availableMemory);
     m_permGenSpinBox->setSingleStep(8);
-    m_gridLayout_2->addWidget(m_permGenSpinBox, 2, 1, 1, 1);
+    m_gridLayout_2->addWidget(m_permGenSpinBox, 3, 1, 1, 1);
     m_permGenSpinBox->setVisible(false);
 
     m_verticalLayout->addWidget(m_memoryGroupBox);
@@ -129,6 +169,10 @@ void JavaSettingsWidget::initialize()
     m_minMemSpinBox->setValue(observedMinMemory);
     m_maxMemSpinBox->setValue(observedMaxMemory);
     m_permGenSpinBox->setValue(observedPermGenMemory);
+    m_ramSlider->blockSignals(true);
+    m_ramSlider->setValue(qBound(512, observedMaxMemory, qMax(1024, static_cast<int>(m_availableMemory))));
+    m_ramSlider->blockSignals(false);
+    m_ramValueLabel->setText(QString("%1 MiB (%2 GiB)").arg(observedMaxMemory).arg(observedMaxMemory / 1024.0, 0, 'f', 1));
 }
 
 void JavaSettingsWidget::refresh()
@@ -423,6 +467,7 @@ void JavaSettingsWidget::checkFinished(JavaCheckResult result)
 void JavaSettingsWidget::retranslate()
 {
     m_memoryGroupBox->setTitle(tr("Memory"));
+    m_ramTitleLabel->setText(QCoreApplication::translate("JavaPage", "Allocated RAM"));
     m_maxMemSpinBox->setToolTip(tr("The maximum amount of memory Minecraft is allowed to use."));
     m_labelMinMem->setText(tr("Minimum memory allocation:"));
     m_labelMaxMem->setText(tr("Maximum memory allocation:"));

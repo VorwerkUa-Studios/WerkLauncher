@@ -9,6 +9,7 @@
 class QLineEdit;
 class VersionSelectWidget;
 class QSpinBox;
+class QSlider;
 class QPushButton;
 class QVBoxLayout;
 class QHBoxLayout;
@@ -82,6 +83,11 @@ private: /* data */
 
     QGroupBox *m_memoryGroupBox = nullptr;
     QGridLayout *m_gridLayout_2 = nullptr;
+    QLabel *m_ramTitleLabel = nullptr;
+    QLabel *m_ramValueLabel = nullptr;
+    QSlider *m_ramSlider = nullptr;
+    QLabel *m_ramMinBoundLabel = nullptr;
+    QLabel *m_ramMaxBoundLabel = nullptr;
     QSpinBox *m_maxMemSpinBox = nullptr;
     QLabel *m_labelMinMem = nullptr;
     QLabel *m_labelMaxMem = nullptr;
