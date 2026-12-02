@@ -122,6 +122,16 @@ pub fn validate_password(password: &str) -> Result<(), &'static str> {
     if password.len() < 8 || password.len() > 128 {
         return Err("Password must be 8 to 128 characters long.");
     }
+    let lower = password.to_lowercase();
+    if matches!(
+        lower.as_str(),
+        "12345678" | "123456789" | "1234567890" | "password" | "qwerty123" | "qwertyui"
+    ) {
+        return Err("Password is too common. Please choose a stronger password.");
+    }
+    if password.chars().all(|c| c == password.chars().next().unwrap_or('\0')) {
+        return Err("Password cannot consist of a single repeated character.");
+    }
     Ok(())
 }
 

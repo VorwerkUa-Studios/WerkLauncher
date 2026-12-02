@@ -33,6 +33,12 @@ FriendsDialog::FriendsDialog(QWidget *parent) : QDialog(parent) {
   m_lanPortSpin->setValue(25565);
   hostRow->addWidget(m_lanPortSpin);
 
+  hostRow->addWidget(new QLabel(tr("Max:"), this));
+  m_maxPlayersSpin = new QSpinBox(this);
+  m_maxPlayersSpin->setRange(1, 50);
+  m_maxPlayersSpin->setValue(10);
+  hostRow->addWidget(m_maxPlayersSpin);
+
   m_worldNameEdit = new QLineEdit(this);
   m_worldNameEdit->setPlaceholderText(tr("World / Modpack name (optional)"));
   m_worldNameEdit->setText(tr("My Minecraft World"));
@@ -212,6 +218,7 @@ void FriendsDialog::refreshUI() {
   if (host && host->isActive()) {
     m_hostToggleBtn->setText(tr("Stop Hosting"));
     m_lanPortSpin->setEnabled(false);
+    m_maxPlayersSpin->setEnabled(false);
     m_worldNameEdit->setEnabled(false);
     m_hostInfoLabel->setText(
         tr("Hosting LAN port <b>%1</b> | Room: <code>%2</code> | Connected guests: <b>%3</b>")
@@ -222,6 +229,7 @@ void FriendsDialog::refreshUI() {
   } else {
     m_hostToggleBtn->setText(tr("Open World to Friends"));
     m_lanPortSpin->setEnabled(true);
+    m_maxPlayersSpin->setEnabled(true);
     m_worldNameEdit->setEnabled(true);
     m_hostInfoLabel->setVisible(false);
   }
@@ -340,7 +348,8 @@ void FriendsDialog::onHostToggle() {
     host->stop();
   } else {
     host->start(static_cast<quint16>(m_lanPortSpin->value()),
-                m_worldNameEdit->text().trimmed(), "1.21");
+                m_worldNameEdit->text().trimmed(), "1.21",
+                m_maxPlayersSpin->value());
   }
 }
 

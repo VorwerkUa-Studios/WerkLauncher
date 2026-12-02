@@ -112,6 +112,9 @@ pub async fn get_friends(State(state): State<AppState>, headers: HeaderMap) -> R
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let pool = state.pool.clone();
     let uid = user.id.clone();
@@ -177,6 +180,9 @@ pub async fn request_friend(
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let target_name = req.username.trim().to_lowercase();
     if target_name.is_empty() {
@@ -186,6 +192,10 @@ pub async fn request_friend(
     let pool = state.pool.clone();
     let uid = user.id.clone();
     let res = tokio::task::spawn_blocking(move || -> Result<(String, String, &'static str), (StatusCode, String)> {
+        let current = list_friendships(&pool, &uid).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        if current.len() >= 200 {
+            return Err((StatusCode::BAD_REQUEST, "Friend list limit (200) reached.".to_string()));
+        }
         let Some(target) = get_user_by_username(&pool, &target_name).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))? else {
             return Err((StatusCode::NOT_FOUND, "User not found.".to_string()));
         };
@@ -225,6 +235,9 @@ pub async fn respond_friend(
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let pool = state.pool.clone();
     let uid = user.id.clone();
@@ -263,6 +276,9 @@ pub async fn delete_friend(
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let pool = state.pool.clone();
     let uid = user.id.clone();
@@ -285,6 +301,9 @@ pub async fn list_messages(
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let pool = state.pool.clone();
     let uid = user.id.clone();
@@ -325,6 +344,9 @@ pub async fn post_message(
     let Some(user) = authenticate_user(&state.pool, &headers, None).await else {
         return (StatusCode::UNAUTHORIZED, Json(json!({"error":"Unauthorized"}))).into_response();
     };
+    if !state.social_limiter.check(&format!("social:{}", user.id)) {
+        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error":"Too many requests. Please slow down."}))).into_response();
+    }
 
     let body = req.body.trim().to_string();
     if body.is_empty() || body.len() > 1000 {

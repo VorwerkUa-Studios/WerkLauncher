@@ -44,6 +44,8 @@ pub struct AppState {
     pub keys: Arc<SigningKeys>,
     pub skins_dir: PathBuf,
     pub auth_limiter: Arc<RateLimiter>,
+    pub register_limiter: Arc<RateLimiter>,
+    pub social_limiter: Arc<RateLimiter>,
     pub join_sessions: Arc<RwLock<HashMap<String, JoinRecord>>>,
     pub started_at: Instant,
     pub presence: crate::social::PresenceMap,
@@ -170,11 +172,11 @@ pub async fn register(
     Json(req): Json<AuthRequest>,
 ) -> Response {
     let ip = extract_client_ip(&headers, Some(addr), state.config.trust_proxy);
-    if !state.auth_limiter.check(&format!("reg:{ip}")) {
+    if !state.register_limiter.check(&format!("reg:{ip}")) {
         return api_error(
             StatusCode::TOO_MANY_REQUESTS,
             "TooManyRequestsException",
-            "Too many registration attempts. Please try again later.",
+            "Too many registration attempts from this IP. Please wait 10 minutes.",
         );
     }
 
@@ -311,6 +313,8 @@ pub async fn authenticate(
     let pool = state.pool.clone();
     let ttl = state.config.access_token_ttl_secs;
     let allow_auto = state.config.allow_auto_register;
+    let reg_limiter = state.register_limiter.clone();
+    let ip_for_reg = ip.clone();
     let ct_clone = client_token.clone();
 
     let res = tokio::task::spawn_blocking(
@@ -340,6 +344,13 @@ pub async fn authenticate(
                             StatusCode::FORBIDDEN,
                             "ForbiddenOperationException",
                             "Account not found. Please register first.",
+                        ));
+                    }
+                    if !reg_limiter.check(&format!("reg:{ip_for_reg}")) {
+                        return Err((
+                            StatusCode::TOO_MANY_REQUESTS,
+                            "TooManyRequestsException",
+                            "Too many new accounts created from this IP. Please wait.",
                         ));
                     }
                     if let Err(msg) = validate_password(&password) {
