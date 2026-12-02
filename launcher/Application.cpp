@@ -72,6 +72,8 @@
 #include "tools/MCEditTool.h"
 
 #include "discord/DiscordRPC.h"
+#include "social/CoopTunnel.h"
+#include "social/SocialClient.h"
 
 #include "settings/INISettingsObject.h"
 #include "settings/Setting.h"
@@ -951,6 +953,27 @@ Application::Application(int &argc, char **argv) : QApplication(argc, argv) {
     m_accounts->loadList();
     m_accounts->fillQueue();
     qDebug() << "<> Accounts loaded.";
+
+    m_socialClient = new SocialClient(this);
+    m_coopHost = new CoopTunnelHost(m_socialClient, this);
+    m_coopClient = new CoopTunnelClient(m_socialClient, this);
+
+    auto syncSocial = [this]() {
+      auto acc = m_accounts->defaultAccount();
+      if (acc && acc->typeString() == "littleskin" &&
+          !acc->accessToken().isEmpty() && acc->accessToken() != "0" &&
+          acc->accessToken() != "offline_fallback_token") {
+        m_socialClient->setCredentials(acc->accessToken(), acc->profileId(),
+                                       acc->profileName());
+      } else {
+        m_socialClient->clearCredentials();
+      }
+    };
+    connect(m_accounts.get(), &AccountList::defaultAccountChanged, this,
+            syncSocial);
+    connect(m_accounts.get(), &AccountList::accountChanged, this,
+            [syncSocial](MinecraftAccount *) { syncSocial(); });
+    syncSocial();
   }
 
   // init the http meta cache

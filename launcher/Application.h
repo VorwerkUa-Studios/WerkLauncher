@@ -36,6 +36,9 @@ class MCEditTool;
 class CapeCache;
 class SkinsModel;
 class DiscordRPC;
+class SocialClient;
+class CoopTunnelHost;
+class CoopTunnelClient;
 class QQmlApplicationEngine;
 
 namespace Meta {
@@ -90,6 +93,10 @@ public:
   QFile *getLogFile() const { return logFile.get(); }
 
   DiscordRPC *discordRPC() const { return m_discordRPC; }
+
+  SocialClient *socialClient() const { return m_socialClient; }
+  CoopTunnelHost *coopHost() const { return m_coopHost; }
+  CoopTunnelClient *coopClient() const { return m_coopClient; }
 
   shared_qobject_ptr<AccountList> accounts() const { return m_accounts; }
 
@@ -225,6 +232,9 @@ private:
 
   SetupWizard *m_setupWizard = nullptr;
   DiscordRPC *m_discordRPC = nullptr;
+  SocialClient *m_socialClient = nullptr;
+  CoopTunnelHost *m_coopHost = nullptr;
+  CoopTunnelClient *m_coopClient = nullptr;
   QQmlApplicationEngine *m_qmlEngine = nullptr;
 
   // Launch parameters (set during command-line parsing, consumed at startup)

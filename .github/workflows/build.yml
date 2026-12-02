@@ -18,7 +18,7 @@ jobs:
       uses: jurplel/install-qt-action@v4
       with:
         version: '6.6.1'
-        modules: 'qtnetworkauth qt5compat qtdeclarative qtquickcontrols2'
+        modules: 'qtnetworkauth qtwebsockets qt5compat qtdeclarative qtquickcontrols2'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
     - name: Configure CMake

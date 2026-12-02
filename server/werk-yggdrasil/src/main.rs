@@ -1,9 +1,11 @@
 mod config;
+mod coop;
 mod crypto;
 mod db;
 mod handlers;
 mod ratelimit;
 mod skin;
+mod social;
 
 use crate::config::Config;
 use crate::crypto::SigningKeys;
@@ -65,6 +67,17 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/yggdrasil/minecraft/profile/skins/history/:filename", delete(handlers::delete_skin_history))
         .route("/skins/:filename", get(handlers::serve_skin))
         .route("/api/admin/stats", get(handlers::admin_stats))
+        // Social, Friends & Chat
+        .route("/api/social/ws", get(social::social_ws))
+        .route("/api/social/friends", get(social::get_friends))
+        .route("/api/social/friends/request", post(social::request_friend))
+        .route("/api/social/friends/respond", post(social::respond_friend))
+        .route("/api/social/friends/:user_id", delete(social::delete_friend))
+        .route("/api/social/messages/:user_id", get(social::list_messages).post(social::post_message))
+        // Co-op Tunnel Relay
+        .route("/api/coop/rooms", post(coop::create_room))
+        .route("/api/coop/rooms/:room_id", get(coop::get_room).delete(coop::close_room))
+        .route("/api/coop/tunnel/:room_id", get(coop::tunnel_ws))
         .merge(upload_routes)
         .layer(DefaultBodyLimit::max(64 * 1024)) // 64 KiB max for JSON endpoints
         .layer(SetResponseHeaderLayer::overriding(
@@ -107,6 +120,8 @@ async fn main() {
         skins_dir,
         join_sessions: Arc::new(RwLock::new(HashMap::new())),
         started_at: Instant::now(),
+        presence: Arc::new(RwLock::new(HashMap::new())),
+        coop_hub: Arc::new(RwLock::new(HashMap::new())),
     };
 
     let app = build_router(state);

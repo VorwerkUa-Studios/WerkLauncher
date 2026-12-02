@@ -140,6 +140,7 @@ public:
 #include <updater/UpdateChecker.h>
 
 #include "ui/dialogs/AboutDialog.h"
+#include "ui/dialogs/FriendsDialog.h"
 
 #include "ui/dialogs/CopyInstanceDialog.h"
 
@@ -1158,6 +1159,19 @@ MainWindow::MainWindow(QWidget *parent)
   spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
   ui->mainToolBar->addWidget(spacer);
+
+  auto *friendsButton = new QToolButton(this);
+  friendsButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  friendsButton->setIconSize(QSize(28, 28));
+  friendsButton->setIcon(APPLICATION->getThemedIcon("worlds"));
+  friendsButton->setToolTip(tr("Friends & Co-op Tunnel"));
+  connect(friendsButton, &QToolButton::clicked, this, [this]() {
+    FriendsDialog dlg(this);
+    dlg.exec();
+  });
+  auto *friendsAction = new QWidgetAction(this);
+  friendsAction->setDefaultWidget(friendsButton);
+  ui->mainToolBar->addAction(friendsAction);
 
   accountMenu = new QMenu(this);
 
