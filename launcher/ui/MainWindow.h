@@ -153,6 +153,7 @@ public slots:
   void on_actionManageAccounts_triggered();
 
   void on_actionDonatello_triggered();
+  void on_actionMonobank_triggered();
   void on_actionStatistics_triggered();
 
   void on_actionPatreon_triggered();

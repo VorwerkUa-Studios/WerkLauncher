@@ -534,11 +534,17 @@ Rectangle {
 
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Create instance")
-            onTriggered: launcherController.on_actionAddInstance_triggered()
+            onTriggered: {
+                emptySpaceMenu.close()
+                Qt.callLater(() => launcherController.on_actionAddInstance_triggered())
+            }
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Create group")
-            onTriggered: launcherController.createGroupFromQml()
+            onTriggered: {
+                emptySpaceMenu.close()
+                Qt.callLater(() => launcherController.createGroupFromQml())
+            }
         }
     }
 
@@ -549,11 +555,17 @@ Rectangle {
 
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Create instance")
-            onTriggered: launcherController.addInstanceToGroup(groupContextMenu.groupName)
+            onTriggered: {
+                groupContextMenu.close()
+                Qt.callLater(() => launcherController.addInstanceToGroup(groupContextMenu.groupName))
+            }
         }
         StyledMenuItem {
             text: qsTranslate("MainWindow", "Delete group '%1'").arg(groupContextMenu.groupName)
-            onTriggered: launcherController.deleteGroupFromQml(groupContextMenu.groupName)
+            onTriggered: {
+                groupContextMenu.close()
+                Qt.callLater(() => launcherController.deleteGroupFromQml(groupContextMenu.groupName))
+            }
         }
     }
 

@@ -194,6 +194,11 @@ Rectangle {
             onTriggered: launcherController.on_actionDonatello_triggered()
         }
         StyledMenuItem {
+            text: "Monobank"
+            icon.source: launcherController ? launcherController.getThemedIconUrl("monobank") + "?v=" + sidebar.iconVersion : ""
+            onTriggered: launcherController.on_actionMonobank_triggered()
+        }
+        StyledMenuItem {
             text: qsTranslate("MainWindow", "Discord")
             icon.source: launcherController ? launcherController.getThemedIconUrl("discord") + "?v=" + sidebar.iconVersion : ""
             visible: launcherController && launcherController.hasDiscordAction()
@@ -246,6 +251,23 @@ Rectangle {
                 checked: modelData.checked
                 icon.source: modelData.icon
                 implicitHeight: 40
+                leftPadding: 34
+                rightPadding: 12
+                indicator: Item {
+                    implicitWidth: 18
+                    implicitHeight: 18
+                    x: 10
+                    y: parent.height / 2 - height / 2
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: accountMenuItem.checked ? Theme.accent : "transparent"
+                        border.color: accountMenuItem.checked ? Theme.accent : Theme.textMuted
+                        border.width: 1.5
+                    }
+                }
                 contentItem: RowLayout {
                     spacing: 8
                     Image {
@@ -298,8 +320,24 @@ Rectangle {
     component StyledMenuItem: MenuItem {
         id: styledMenuItem
         implicitHeight: 38
-        leftPadding: 12
+        leftPadding: styledMenuItem.checkable ? 34 : 12
         rightPadding: 12
+        indicator: Item {
+            implicitWidth: 18
+            implicitHeight: 18
+            x: 10
+            y: parent.height / 2 - height / 2
+            visible: styledMenuItem.checkable
+            Rectangle {
+                anchors.centerIn: parent
+                width: 8
+                height: 8
+                radius: 4
+                color: styledMenuItem.checked ? Theme.accent : "transparent"
+                border.color: styledMenuItem.checked ? Theme.accent : Theme.textMuted
+                border.width: 1.5
+            }
+        }
         contentItem: RowLayout {
             spacing: 10
             Image {

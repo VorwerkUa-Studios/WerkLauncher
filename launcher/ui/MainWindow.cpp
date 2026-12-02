@@ -301,6 +301,7 @@ class MainWindow::Ui {
 public:
   TranslatedAction actionStatistics;
   TranslatedAction actionDonatello;
+  TranslatedAction actionMonobank;
 
   TranslatedAction actionBack;
   TranslatedAction actionAddInstance;
@@ -518,6 +519,14 @@ public:
       actionDonatello.setTooltipId("Підтримати проєкт на Donatello.");
       all_actions.append(&actionDonatello);
       helpMenu->addAction(actionDonatello);
+
+      actionMonobank = TranslatedAction(MainWindow);
+      actionMonobank->setObjectName(QStringLiteral("actionMonobank"));
+      actionMonobank->setIcon(APPLICATION->getThemedIcon("monobank"));
+      actionMonobank.setTextId("Monobank");
+      actionMonobank.setTooltipId("Підтримати проєкт на Monobank.");
+      all_actions.append(&actionMonobank);
+      helpMenu->addAction(actionMonobank);
     }
 
     if (!BuildConfig.DISCORD_URL.isEmpty()) {
@@ -2827,6 +2836,10 @@ void MainWindow::on_actionStatistics_triggered() {
 
 void MainWindow::on_actionDonatello_triggered() {
   DesktopServices::openUrl(QUrl("https://donatello.to/Airlii"));
+}
+
+void MainWindow::on_actionMonobank_triggered() {
+  DesktopServices::openUrl(QUrl("https://send.monobank.ua/jar/6f9Up3ZVZ6"));
 }
 
 void MainWindow::on_actionAbout_triggered() {

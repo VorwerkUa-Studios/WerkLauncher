@@ -23,14 +23,18 @@
 #include <tasks/Task.h>
 
 #include "IconPickerDialog.h"
+#include "DesktopServices.h"
+#include "icons/IconUtils.h"
 #include "ProgressDialog.h"
 #include "VersionSelectDialog.h"
 
 #include <QCompleter>
 #include <QDialogButtonBox>
 #include <QFileDialog>
+#include <QFrame>
 #include <QLayout>
 #include <QHBoxLayout>
+#include <QListWidget>
 #include <QSizeGrip>
 #include <QPushButton>
 #include <QValidator>
@@ -54,7 +58,8 @@ NewInstanceDialog::NewInstanceDialog(const QString &initialGroup,
   ui->verticalLayout->insertWidget(0, titleBar);
   ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
   ui->verticalLayout->setSpacing(0);
-  // Increase spacing between icon and labels (column 0 and 1)
+  // Increase spacing between icon, labels, and tabs
+  ui->gridLayout_2->setContentsMargins(12, 10, 12, 10);
   ui->gridLayout_2->setColumnMinimumWidth(1, 20);
   ui->gridLayout_2->setHorizontalSpacing(15);
   // Add some margin to the original top layout content if needed,
@@ -98,7 +103,7 @@ NewInstanceDialog::NewInstanceDialog(const QString &initialGroup,
   m_container = new PageContainer(this);
   m_container->setSizePolicy(QSizePolicy::Policy::Preferred,
                              QSizePolicy::Policy::Expanding);
-  m_container->layout()->setContentsMargins(0, 0, 0, 0);
+  m_container->layout()->setContentsMargins(0, 6, 0, 0);
   ui->verticalLayout->insertWidget(2, m_container);
 
   auto buttonsLayout = new QHBoxLayout();
@@ -237,16 +242,95 @@ QString NewInstanceDialog::iconKey() const { return InstIconKey; }
 
 void NewInstanceDialog::on_iconButton_clicked() {
   importIconNow(); // so the user can switch back
-  IconPickerDialog dlg(this);
-  dlg.execWithSelection(InstIconKey);
-  raise();
-  activateWindow();
 
-  if (dlg.result() == QDialog::Accepted) {
-    InstIconKey = dlg.selectedIconKey;
-    ui->iconButton->setIcon(APPLICATION->icons()->getIcon(InstIconKey));
-    importIcon = false;
-  }
+  auto *popup = new QFrame(this, Qt::Popup | Qt::FramelessWindowHint);
+  popup->setAttribute(Qt::WA_DeleteOnClose);
+  popup->setStyleSheet(QStringLiteral(
+      "QFrame { background-color: #1c2029; border: 1px solid #323744; border-radius: 10px; }"
+      "QListWidget { background-color: #13151b; border: 1px solid #2a2e39; border-radius: 8px; padding: 6px; outline: none; }"
+      "QListWidget::item { border-radius: 6px; padding: 4px; }"
+      "QListWidget::item:selected { background-color: rgba(255, 174, 0, 0.25); border: 1px solid #ffae00; }"
+      "QListWidget::item:hover { background-color: rgba(255, 255, 255, 0.08); }"));
+
+  auto *layout = new QVBoxLayout(popup);
+  layout->setContentsMargins(10, 10, 10, 10);
+  layout->setSpacing(8);
+
+  auto *listWidget = new QListWidget(popup);
+  listWidget->setViewMode(QListView::IconMode);
+  listWidget->setResizeMode(QListView::Adjust);
+  listWidget->setMovement(QListView::Static);
+  listWidget->setWrapping(true);
+  listWidget->setIconSize(QSize(36, 36));
+  listWidget->setGridSize(QSize(52, 52));
+  listWidget->setSpacing(4);
+  listWidget->setMinimumSize(320, 220);
+
+  auto populateIcons = [this, listWidget]() {
+    listWidget->clear();
+    auto icons = APPLICATION->icons();
+    if (!icons) {
+      return;
+    }
+    for (int i = 0; i < icons->rowCount(); ++i) {
+      const QString key = icons->data(icons->index(i, 0), Qt::UserRole).toString();
+      if (key.isEmpty()) {
+        continue;
+      }
+      auto *item = new QListWidgetItem(icons->getIcon(key), QString(), listWidget);
+      item->setData(Qt::UserRole, key);
+      item->setToolTip(key);
+      if (key == InstIconKey) {
+        listWidget->setCurrentItem(item);
+      }
+    }
+  };
+  populateIcons();
+
+  connect(listWidget, &QListWidget::itemClicked, this,
+          [this, popup](QListWidgetItem *item) {
+            if (!item) {
+              return;
+            }
+            const QString key = item->data(Qt::UserRole).toString();
+            if (!key.isEmpty()) {
+              InstIconKey = key;
+              ui->iconButton->setIcon(APPLICATION->icons()->getIcon(InstIconKey));
+              importIcon = false;
+            }
+            popup->close();
+          });
+
+  layout->addWidget(listWidget);
+
+  auto *btnLayout = new QHBoxLayout();
+  btnLayout->setSpacing(6);
+  auto *addBtn = new QPushButton(tr("Add Icon"), popup);
+  auto *folderBtn = new QPushButton(tr("Open Folder"), popup);
+  btnLayout->addWidget(addBtn);
+  btnLayout->addWidget(folderBtn);
+  btnLayout->addStretch();
+  layout->addLayout(btnLayout);
+
+  connect(addBtn, &QPushButton::clicked, this, [this, popup, populateIcons]() {
+    auto filter = IconUtils::getIconFilter();
+    QStringList fileNames = QFileDialog::getOpenFileNames(
+        this, tr("Select Icons"), QString(), tr("Icons %1").arg(filter));
+    if (!fileNames.isEmpty()) {
+      APPLICATION->icons()->installIcons(fileNames);
+      populateIcons();
+    }
+    popup->raise();
+  });
+
+  connect(folderBtn, &QPushButton::clicked, this, []() {
+    DesktopServices::openDirectory(APPLICATION->icons()->getDirectory());
+  });
+
+  popup->adjustSize();
+  const QPoint anchor = ui->iconButton->mapToGlobal(QPoint(0, ui->iconButton->height() + 4));
+  popup->move(anchor);
+  popup->show();
 }
 
 void NewInstanceDialog::on_resetNameButton_clicked() {
