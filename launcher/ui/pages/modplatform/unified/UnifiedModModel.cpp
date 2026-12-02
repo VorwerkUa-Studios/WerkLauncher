@@ -603,6 +603,19 @@ void UnifiedModModel::modrinthVersionsFinished() {
                         v.fileSize = Json::ensureInteger(fileObj, "size", 0);
                     }
                 }
+                if (itemObj.contains("dependencies") && itemObj["dependencies"].isArray()) {
+                    for (const auto &depVal : itemObj["dependencies"].toArray()) {
+                        auto depObj = depVal.toObject();
+                        if (Json::ensureString(depObj, "dependency_type", "") == QStringLiteral("required")) {
+                            UnifiedDependency dep;
+                            dep.modrinthProjectId = Json::ensureString(depObj, "project_id", "");
+                            dep.modrinthVersionId = Json::ensureString(depObj, "version_id", "");
+                            if (!dep.modrinthProjectId.isEmpty() || !dep.modrinthVersionId.isEmpty()) {
+                                v.requiredDependencies.append(dep);
+                            }
+                        }
+                    }
+                }
                 if (!v.downloadUrl.isEmpty()) {
                     m_pendingVersions.append(v);
                 }
@@ -643,6 +656,19 @@ void UnifiedModModel::curseForgeVersionsFinished() {
                 if (itemObj.contains("gameVersions") && itemObj["gameVersions"].isArray()) {
                     for (auto gv : itemObj["gameVersions"].toArray()) {
                         v.gameVersions.append(gv.toString());
+                    }
+                }
+                if (itemObj.contains("dependencies") && itemObj["dependencies"].isArray()) {
+                    for (const auto &depVal : itemObj["dependencies"].toArray()) {
+                        auto depObj = depVal.toObject();
+                        if (Json::ensureInteger(depObj, "relationType", 0) == 3) {
+                            const int cfId = Json::ensureInteger(depObj, "modId", 0);
+                            if (cfId > 0) {
+                                UnifiedDependency dep;
+                                dep.curseforgeModId = QString::number(cfId);
+                                v.requiredDependencies.append(dep);
+                            }
+                        }
                     }
                 }
 

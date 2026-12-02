@@ -189,7 +189,7 @@ Item {
                     { label: qsTranslate("ScreenshotsPage", "Open folder"), action: "folder" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     enabled: root.pageController.actionStates[modelData.action]

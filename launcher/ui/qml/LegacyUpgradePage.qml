@@ -47,7 +47,7 @@ Item {
             }
         }
 
-        Button {
+        AppButton {
             Layout.alignment: Qt.AlignRight
             text: qsTranslate("LegacyUpgradePage", "Upgrade the instance")
             enabled: root.pageController.upgradeEnabled

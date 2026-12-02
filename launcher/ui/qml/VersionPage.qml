@@ -34,6 +34,7 @@ Item {
                 Text {
                     text: qsTranslate("VersionPage", "Version components")
                     color: palette.windowText
+                    font.family: Theme.fontDisplay
                     font.pixelSize: 22
                     font.bold: true
                 }
@@ -48,20 +49,20 @@ Item {
                 }
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("VersionPage", "Download all")
                 enabled: root.versionController.actionStates.downloadAll
                 onClicked: root.versionController.triggerAction("actionDownload_All")
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("VersionPage", "Reload")
                 enabled: root.versionController.actionStates.reload
                 onClicked: root.versionController.triggerAction("actionReload")
             }
         }
 
-        TextField {
+        AppTextField {
             id: filterField
             Layout.fillWidth: true
             placeholderText: qsTranslate("VersionPage", "Filter components...")
@@ -88,7 +89,7 @@ Item {
                 background: Rectangle {
                     radius: 8
                     color: componentDelegate.highlighted
-                           ? Qt.darker(palette.highlight, 1.15)
+                           ? Qt.rgba(palette.highlight.r, palette.highlight.g, palette.highlight.b, 0.14)
                            : (componentDelegate.hovered
                               ? palette.alternateBase : palette.base)
                     border.color: componentDelegate.highlighted
@@ -130,7 +131,7 @@ Item {
                         }
                     }
 
-                    CheckBox {
+                    AppCheckBox {
                         visible: componentDelegate.modelData.canBeDisabled
                         enabled: root.versionController.actionStates.reload
                         checked: componentDelegate.modelData.enabled
@@ -201,7 +202,7 @@ Item {
                     { label: qsTranslate("VersionPage", "Revert"), state: "revert", action: "actionRevert" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]
@@ -224,7 +225,7 @@ Item {
                     { label: qsTranslate("VersionPage", "Install mods"), state: "installMods", action: "actionInstall_mods" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]
@@ -246,7 +247,7 @@ Item {
                     { label: qsTranslate("VersionPage", "Open libraries"), state: "openLibrariesFolder", action: "actionLibrariesFolder" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]

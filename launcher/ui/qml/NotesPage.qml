@@ -17,6 +17,8 @@ Item {
 
     TextArea {
         anchors.fill: parent
+        anchors.margins: 20
+        padding: 14
         text: root.pageController.noteText
         onTextChanged: {
             if (text !== root.pageController.noteText)
@@ -26,8 +28,12 @@ Item {
         wrapMode: TextEdit.Wrap
         selectByMouse: true
         color: palette.text
+        font.family: Theme.fontFamily
+        font.pixelSize: 13
         background: Rectangle {
+            radius: 8
             color: palette.base
+            border.color: palette.mid
         }
     }
 }

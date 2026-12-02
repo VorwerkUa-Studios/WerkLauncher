@@ -43,7 +43,7 @@ Item {
             Layout.fillWidth: true
             spacing: 8
 
-            ComboBox {
+            AppComboBox {
                 id: fileSelector
                 Layout.fillWidth: true
                 model: root.pageController.files
@@ -61,31 +61,31 @@ Item {
                 }
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Reload")
                 enabled: root.pageController.currentFile.length > 0
                 onClicked: root.pageController.reload()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Copy")
                 enabled: root.pageController.currentFile.length > 0
                 onClicked: root.pageController.copyLog()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Upload")
                 enabled: root.pageController.currentFile.length > 0
                 onClicked: root.pageController.uploadLog()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Delete")
                 enabled: root.pageController.currentFile.length > 0
                 onClicked: root.pageController.deleteLog()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Clean")
                 enabled: root.pageController.files.length > 0
                 onClicked: root.pageController.cleanLogs()
@@ -123,9 +123,10 @@ Item {
 
             Label {
                 text: qsTranslate("OtherLogsPage", "Search:")
+                color: palette.windowText
             }
 
-            TextField {
+            AppTextField {
                 id: searchField
                 Layout.fillWidth: true
                 enabled: root.pageController.currentFile.length > 0
@@ -135,7 +136,7 @@ Item {
                 }
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("OtherLogsPage", "Find")
                 enabled: root.pageController.currentFile.length > 0
                 onClicked: root.findInFile(false)

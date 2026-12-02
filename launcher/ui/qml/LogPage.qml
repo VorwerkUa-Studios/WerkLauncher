@@ -34,13 +34,13 @@ Item {
             Layout.fillWidth: true
             spacing: 8
 
-            CheckBox {
+            AppCheckBox {
                 text: qsTranslate("LogPage", "Keep updating")
                 checked: root.pageController.tracking
                 onToggled: root.pageController.tracking = checked
             }
 
-            CheckBox {
+            AppCheckBox {
                 text: qsTranslate("LogPage", "Wrap lines")
                 checked: root.pageController.wrapLines
                 onToggled: root.pageController.wrapLines = checked
@@ -50,19 +50,19 @@ Item {
                 Layout.fillWidth: true
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LogPage", "Copy")
                 enabled: root.pageController.hasLogModel
                 onClicked: root.pageController.copyLog()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LogPage", "Upload")
                 enabled: root.pageController.hasLogModel
                 onClicked: root.pageController.uploadLog()
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LogPage", "Clear")
                 enabled: root.pageController.hasLogModel
                 onClicked: root.pageController.clearLog()
@@ -148,9 +148,10 @@ Item {
 
             Label {
                 text: qsTranslate("LogPage", "Search:")
+                color: palette.windowText
             }
 
-            TextField {
+            AppTextField {
                 id: searchField
                 Layout.fillWidth: true
                 Keys.onReturnPressed: event => {
@@ -159,12 +160,12 @@ Item {
                 }
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LogPage", "Find")
                 onClicked: root.findInLog(false)
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("LogPage", "Bottom")
                 onClicked: logList.positionViewAtEnd()
             }

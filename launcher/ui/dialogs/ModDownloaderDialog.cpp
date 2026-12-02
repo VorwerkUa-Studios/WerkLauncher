@@ -6,9 +6,15 @@
 #include <QBuffer>
 #include "net/NetJob.h"
 #include "Application.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QHeaderView>
 #include <QMessageBox>
 #include <QDir>
+#include <QUrlQuery>
 #include "FileSystem.h"
+#include "Json.h"
 
 #include "ui/pages/modplatform/unified/UnifiedModModel.h"
 #include "ui/pages/modplatform/unified/UnifiedModData.h"
@@ -31,12 +37,25 @@ ModDownloaderDialog::ModDownloaderDialog(BaseInstance *inst, Unified::ProjectTyp
     ui->setupUi(this);
 
     auto titleBar = new CustomTitleBar(this);
-    QString titleType = "Mods";
-    if (m_projectType == Unified::ProjectType::ResourcePack) titleType = "Resource Packs";
-    else if (m_projectType == Unified::ProjectType::ShaderPack) titleType = "Shaders";
+    QString titleType = tr("Моди");
+    if (m_projectType == Unified::ProjectType::ResourcePack) titleType = tr("Ресурспаки");
+    else if (m_projectType == Unified::ProjectType::ShaderPack) titleType = tr("Шейдери");
     
-    titleBar->setTitle(tr("Download %1 - %2").arg(titleType, BuildConfig.LAUNCHER_NAME));
-    this->setWindowTitle(tr("Download %1").arg(titleType));
+    titleBar->setTitle(tr("Завантаження: %1").arg(titleType));
+    this->setWindowTitle(tr("Завантаження: %1").arg(titleType));
+    resize(1040, 680);
+
+    setStyleSheet(QStringLiteral(
+        "ModDownloaderDialog { background-color: #161619; border: 1px solid #35353c; }"
+        "QLineEdit, QComboBox { background-color: #1e1e22; border: 1px solid #35353c; border-radius: 6px; padding: 6px 10px; color: #f4f4f6; min-height: 24px; }"
+        "QLineEdit:focus, QComboBox:focus { border: 1px solid #ffae00; }"
+        "QPushButton { background-color: #262629; border: 1px solid #3d3d44; border-radius: 6px; padding: 6px 14px; color: #f4f4f6; min-height: 24px; }"
+        "QPushButton:hover { background-color: #303034; border: 1px solid #ffae00; }"
+        "QPushButton#installBtn { background-color: #ffae00; color: #111827; font-weight: bold; border: 1px solid #ffae00; }"
+        "QPushButton#installBtn:hover { background-color: #ffc133; }"
+        "QListWidget { background-color: #1a1a1e; border: 1px solid #2d2d34; border-radius: 8px; padding: 4px; }"
+        "QTableWidget { background-color: #1a1a1e; border: 1px solid #2d2d34; border-radius: 8px; gridline-color: #28282e; }"
+        "QHeaderView::section { background-color: #222227; border: none; border-bottom: 1px solid #33333a; padding: 6px 8px; color: #d1d5db; font-weight: bold; }"));
     
     ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
     ui->verticalLayout->setSpacing(0);
@@ -136,6 +155,23 @@ void ModDownloaderDialog::loadHtmlImages(const QString &html) {
 void ModDownloaderDialog::setupUi() {
     ui->resultsList->setModel(m_model);
     ui->resultsList->setItemDelegate(new Unified::ModListDelegate(this));
+    ui->resultsList->setMouseTracking(true);
+    ui->resultsList->setSpacing(2);
+    ui->versionsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->versionsTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->versionsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    ui->versionsTable->verticalHeader()->setVisible(false);
+
+    connect(ui->versionsTable, &QTableWidget::currentCellChanged, this, [this](int row, int, int, int) {
+        if (row >= 0 && row < m_currentVersions.size()) {
+            const int depCount = m_currentVersions[row].requiredDependencies.size();
+            ui->installBtn->setText(depCount > 0
+                ? tr("Встановити (+%1 бібл.)").arg(depCount)
+                : tr("Встановити"));
+        } else {
+            ui->installBtn->setText(tr("Встановити"));
+        }
+    });
     
     ui->descriptionText->setOpenExternalLinks(true);
     
@@ -383,15 +419,35 @@ void ModDownloaderDialog::showList() {
 void ModDownloaderDialog::onModVersionsFetched(const QList<Unified::UnifiedModVersion> &versions) {
     m_currentVersions = versions;
     ui->versionsTable->setColumnCount(4);
+    ui->versionsTable->setHorizontalHeaderLabels({tr("Версія"), tr("Тип"), tr("Розмір"), tr("Дата")});
     ui->versionsTable->setRowCount(versions.size());
+
+    auto formatSize = [](qulonglong bytes) -> QString {
+        if (bytes >= 1024 * 1024) {
+            return QString::number(bytes / (1024.0 * 1024.0), 'f', 2) + QStringLiteral(" MiB");
+        }
+        if (bytes >= 1024) {
+            return QString::number(bytes / 1024.0, 'f', 1) + QStringLiteral(" KiB");
+        }
+        return QString::number(bytes) + QStringLiteral(" B");
+    };
+
     for (int i = 0; i < versions.size(); ++i) {
         const auto &v = versions[i];
-        ui->versionsTable->setItem(i, 0, new QTableWidgetItem(v.name));
+        QString label = v.name;
+        if (!v.requiredDependencies.isEmpty()) {
+            label += tr(" [+%1 бібл.]").arg(v.requiredDependencies.size());
+        }
+        ui->versionsTable->setItem(i, 0, new QTableWidgetItem(label));
         ui->versionsTable->setItem(i, 1, new QTableWidgetItem(v.releaseType));
-        ui->versionsTable->setItem(i, 2, new QTableWidgetItem(QString::number(v.fileSize)));
-        ui->versionsTable->setItem(i, 3, new QTableWidgetItem(v.datePublished.toString(Qt::ISODate)));
+        ui->versionsTable->setItem(i, 2, new QTableWidgetItem(formatSize(v.fileSize)));
+        ui->versionsTable->setItem(i, 3, new QTableWidgetItem(v.datePublished.toLocalTime().toString(QStringLiteral("dd.MM.yyyy"))));
     }
     ui->versionsTable->resizeColumnsToContents();
+    ui->versionsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    if (!versions.isEmpty()) {
+        ui->versionsTable->selectRow(0);
+    }
 }
 
 void ModDownloaderDialog::onModVersionsFailed(const QString &id) {
@@ -400,41 +456,198 @@ void ModDownloaderDialog::onModVersionsFailed(const QString &id) {
     m_currentVersions.clear();
 }
 
-void ModDownloaderDialog::downloadFile(const QString &url, const QString &filename) {
-    QString targetPath;
+QString ModDownloaderDialog::resolveTargetDirectory() const {
     auto mcInst = dynamic_cast<MinecraftInstance*>(m_inst);
     if (mcInst) {
         if (m_projectType == Unified::ProjectType::Mod) {
-            targetPath = mcInst->modsRoot();
+            return mcInst->modsRoot();
         } else if (m_projectType == Unified::ProjectType::ResourcePack) {
-            targetPath = mcInst->resourcePacksDir();
+            return mcInst->resourcePacksDir();
         } else if (m_projectType == Unified::ProjectType::ShaderPack) {
-            targetPath = FS::PathCombine(mcInst->gameRoot(), "shaderpacks");
+            return FS::PathCombine(mcInst->gameRoot(), "shaderpacks");
         }
-    } else {
-        QString subDir;
-        if (m_projectType == Unified::ProjectType::Mod) {
-            subDir = "mods";
-        } else if (m_projectType == Unified::ProjectType::ResourcePack) {
-            subDir = "resourcepacks";
-        } else if (m_projectType == Unified::ProjectType::ShaderPack) {
-            subDir = "shaderpacks";
-        }
-        targetPath = FS::PathCombine(m_inst->instanceRoot(), subDir);
     }
-    
-    QDir().mkpath(targetPath);
-    targetPath = FS::PathCombine(targetPath, filename);
+    QString subDir = QStringLiteral("mods");
+    if (m_projectType == Unified::ProjectType::ResourcePack) {
+        subDir = QStringLiteral("resourcepacks");
+    } else if (m_projectType == Unified::ProjectType::ShaderPack) {
+        subDir = QStringLiteral("shaderpacks");
+    }
+    return FS::PathCombine(m_inst->instanceRoot(), subDir);
+}
+
+void ModDownloaderDialog::downloadDependencies(const QString &targetDir,
+                                               const QString &mainFileName,
+                                               const QList<Unified::UnifiedDependency> &deps) {
+    if (deps.isEmpty() || m_projectType != Unified::ProjectType::Mod) {
+        ui->installBtn->setEnabled(true);
+        QMessageBox::information(this, tr("Успішно"), tr("%1 успішно завантажено.").arg(mainFileName));
+        return;
+    }
+
+    QString mcVer;
+    QString loader;
+    getGameVersionAndLoader(mcVer, loader);
+
+    auto pendingCount = std::make_shared<int>(deps.size());
+    auto installedLibs = std::make_shared<QStringList>();
+
+    auto checkDone = [this, mainFileName, pendingCount, installedLibs]() {
+        if (--(*pendingCount) <= 0) {
+            ui->installBtn->setEnabled(true);
+            QString msg = tr("%1 успішно завантажено.").arg(mainFileName);
+            if (!installedLibs->isEmpty()) {
+                msg += tr("\n\nАвтоматично встановлені бібліотеки:\n• %1").arg(installedLibs->join(QStringLiteral("\n• ")));
+            }
+            QMessageBox::information(this, tr("Успішно"), msg);
+        }
+    };
+
+    for (const auto &dep : deps) {
+        if (!dep.modrinthVersionId.isEmpty() || !dep.modrinthProjectId.isEmpty()) {
+            QUrl metaUrl;
+            const bool byVersionId = !dep.modrinthVersionId.isEmpty();
+            if (byVersionId) {
+                metaUrl = QUrl(QStringLiteral("https://api.modrinth.com/v2/version/%1").arg(dep.modrinthVersionId));
+            } else {
+                metaUrl = QUrl(QStringLiteral("https://api.modrinth.com/v2/project/%1/version").arg(dep.modrinthProjectId));
+                QUrlQuery q;
+                if (!mcVer.isEmpty()) q.addQueryItem(QStringLiteral("game_versions"), QStringLiteral("[\"%1\"]").arg(mcVer));
+                if (!loader.isEmpty()) q.addQueryItem(QStringLiteral("loaders"), QStringLiteral("[\"%1\"]").arg(loader.toLower()));
+                metaUrl.setQuery(q);
+            }
+
+            auto *metaData = new QByteArray();
+            auto *metaJob = new NetJob(tr("Пошук бібліотеки"), APPLICATION->network());
+            metaJob->addNetAction(Net::Download::makeByteArray(metaUrl, metaData));
+            QObject::connect(metaJob, &NetJob::succeeded, this, [this, metaJob, metaData, byVersionId, targetDir, installedLibs, checkDone]() {
+                QJsonDocument doc = QJsonDocument::fromJson(*metaData);
+                delete metaData;
+                metaJob->deleteLater();
+
+                QJsonObject verObj;
+                if (byVersionId && doc.isObject()) {
+                    verObj = doc.object();
+                } else if (doc.isArray() && !doc.array().isEmpty()) {
+                    verObj = doc.array().first().toObject();
+                }
+
+                QString depUrl;
+                QString depFile;
+                for (const auto &fVal : verObj.value(QStringLiteral("files")).toArray()) {
+                    auto fObj = fVal.toObject();
+                    if (fObj.value(QStringLiteral("primary")).toBool() || depUrl.isEmpty()) {
+                        depUrl = fObj.value(QStringLiteral("url")).toString();
+                        depFile = fObj.value(QStringLiteral("filename")).toString();
+                    }
+                }
+
+                const QString fullDepPath = FS::PathCombine(targetDir, depFile);
+                if (depUrl.isEmpty() || depFile.isEmpty() || QFileInfo::exists(fullDepPath)) {
+                    checkDone();
+                    return;
+                }
+
+                auto *dlJob = new NetJob(tr("Завантаження %1").arg(depFile), APPLICATION->network());
+                dlJob->addNetAction(Net::Download::makeFile(QUrl(depUrl), fullDepPath));
+                QObject::connect(dlJob, &NetJob::succeeded, this, [dlJob, depFile, installedLibs, checkDone]() {
+                    installedLibs->append(depFile);
+                    dlJob->deleteLater();
+                    checkDone();
+                });
+                QObject::connect(dlJob, &NetJob::failed, this, [dlJob, checkDone](QString) {
+                    dlJob->deleteLater();
+                    checkDone();
+                });
+                dlJob->start();
+            });
+            QObject::connect(metaJob, &NetJob::failed, this, [metaJob, metaData, checkDone](QString) {
+                delete metaData;
+                metaJob->deleteLater();
+                checkDone();
+            });
+            metaJob->start();
+        } else if (!dep.curseforgeModId.isEmpty()) {
+            QUrl cfUrl(QStringLiteral("https://api.curseforge.com/v1/mods/%1/files").arg(dep.curseforgeModId));
+            if (!mcVer.isEmpty()) {
+                QUrlQuery q;
+                q.addQueryItem(QStringLiteral("gameVersion"), mcVer);
+                cfUrl.setQuery(q);
+            }
+            auto *cfData = new QByteArray();
+            auto *cfJob = new NetJob(tr("Пошук бібліотеки CurseForge"), APPLICATION->network());
+            auto dl = Net::Download::makeByteArray(cfUrl, cfData);
+            if (!BuildConfig.CURSEFORGE_API_KEY.isEmpty()) {
+                dl->setHeader("x-api-key", BuildConfig.CURSEFORGE_API_KEY.toUtf8());
+            }
+            cfJob->addNetAction(dl);
+            QObject::connect(cfJob, &NetJob::succeeded, this, [this, cfJob, cfData, targetDir, installedLibs, checkDone]() {
+                QJsonDocument doc = QJsonDocument::fromJson(*cfData);
+                delete cfData;
+                cfJob->deleteLater();
+
+                const auto arr = doc.object().value(QStringLiteral("data")).toArray();
+                QString depUrl;
+                QString depFile;
+                for (const auto &fVal : arr) {
+                    auto fObj = fVal.toObject();
+                    depUrl = fObj.value(QStringLiteral("downloadUrl")).toString();
+                    depFile = fObj.value(QStringLiteral("fileName")).toString();
+                    if (!depUrl.isEmpty() && !depFile.isEmpty()) {
+                        break;
+                    }
+                }
+
+                const QString fullDepPath = FS::PathCombine(targetDir, depFile);
+                if (depUrl.isEmpty() || depFile.isEmpty() || QFileInfo::exists(fullDepPath)) {
+                    checkDone();
+                    return;
+                }
+
+                auto *dlJob = new NetJob(tr("Завантаження %1").arg(depFile), APPLICATION->network());
+                dlJob->addNetAction(Net::Download::makeFile(QUrl(depUrl), fullDepPath));
+                QObject::connect(dlJob, &NetJob::succeeded, this, [dlJob, depFile, installedLibs, checkDone]() {
+                    installedLibs->append(depFile);
+                    dlJob->deleteLater();
+                    checkDone();
+                });
+                QObject::connect(dlJob, &NetJob::failed, this, [dlJob, checkDone](QString) {
+                    dlJob->deleteLater();
+                    checkDone();
+                });
+                dlJob->start();
+            });
+            QObject::connect(cfJob, &NetJob::failed, this, [cfJob, cfData, checkDone](QString) {
+                delete cfData;
+                cfJob->deleteLater();
+                checkDone();
+            });
+            cfJob->start();
+        } else {
+            checkDone();
+        }
+    }
+}
+
+void ModDownloaderDialog::downloadFile(const QString &url, const QString &filename, const QList<Unified::UnifiedDependency> &deps) {
+    const QString targetDir = resolveTargetDirectory();
+    QDir().mkpath(targetDir);
+    const QString targetPath = FS::PathCombine(targetDir, filename);
+
+    ui->installBtn->setEnabled(false);
+    ui->installBtn->setText(tr("Завантаження..."));
 
     NetJob *job = new NetJob(tr("Download %1").arg(filename), APPLICATION->network());
     job->addNetAction(Net::Download::makeFile(QUrl(url), targetPath));
     
-    QObject::connect(job, &NetJob::succeeded, this, [this, job, filename]() {
-        QMessageBox::information(this, tr("Success"), tr("%1 downloaded successfully.").arg(filename));
+    QObject::connect(job, &NetJob::succeeded, this, [this, job, targetDir, filename, deps]() {
         job->deleteLater();
+        downloadDependencies(targetDir, filename, deps);
     });
     QObject::connect(job, &NetJob::failed, this, [this, job, filename](QString reason) {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to download %1: %2").arg(filename, reason));
+        ui->installBtn->setEnabled(true);
+        ui->installBtn->setText(tr("Встановити"));
+        QMessageBox::critical(this, tr("Помилка"), tr("Не вдалося завантажити %1: %2").arg(filename, reason));
         job->deleteLater();
     });
     
@@ -445,8 +658,8 @@ void ModDownloaderDialog::onInstallClicked() {
     int row = ui->versionsTable->currentRow();
     if (row >= 0 && row < m_currentVersions.size()) {
         const auto &v = m_currentVersions[row];
-        downloadFile(v.downloadUrl, v.fileName);
+        downloadFile(v.downloadUrl, v.fileName, v.requiredDependencies);
     } else {
-        QMessageBox::warning(this, tr("Warning"), tr("Please select a version to install."));
+        QMessageBox::warning(this, tr("Увага"), tr("Виберіть версію для встановлення."));
     }
 }

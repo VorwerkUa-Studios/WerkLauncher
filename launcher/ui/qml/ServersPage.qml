@@ -172,9 +172,10 @@ Item {
 
                     Label {
                         text: qsTranslate("ServersPage", "Name")
+                        color: palette.windowText
                     }
 
-                    TextField {
+                    AppTextField {
                         Layout.fillWidth: true
                         text: root.pageController.selectedServer.name || ""
                         placeholderText: qsTranslate("ServersPage", "Minecraft Server")
@@ -183,9 +184,10 @@ Item {
 
                     Label {
                         text: qsTranslate("ServersPage", "Address")
+                        color: palette.windowText
                     }
 
-                    TextField {
+                    AppTextField {
                         Layout.fillWidth: true
                         text: root.pageController.selectedServer.address || ""
                         placeholderText: qsTranslate("ServersPage", "host:port")
@@ -194,9 +196,10 @@ Item {
 
                     Label {
                         text: qsTranslate("ServersPage", "Server resource packs")
+                        color: palette.windowText
                     }
 
-                    ComboBox {
+                    AppComboBox {
                         Layout.fillWidth: true
                         currentIndex: root.pageController.selectedServer.acceptsTextures || 0
                         model: [
@@ -227,7 +230,7 @@ Item {
                     { label: qsTranslate("ServersPage", "Join"), action: "join" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     enabled: root.pageController.actionStates[modelData.action]

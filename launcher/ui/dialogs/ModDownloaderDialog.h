@@ -44,7 +44,9 @@ private:
     void showList();
     void performSearch();
     void getGameVersionAndLoader(QString &mcVersion, QString &loader);
-    void downloadFile(const QString &url, const QString &filename);
+    QString resolveTargetDirectory() const;
+    void downloadFile(const QString &url, const QString &filename, const QList<Unified::UnifiedDependency> &deps = {});
+    void downloadDependencies(const QString &targetDir, const QString &mainFileName, const QList<Unified::UnifiedDependency> &deps);
     void loadHtmlImages(const QString &html);
 
     Ui::ModDownloaderDialog *ui;

@@ -41,6 +41,12 @@ struct UnifiedModDetails {
     // We will add versions later
 };
 
+struct UnifiedDependency {
+    QString modrinthProjectId;
+    QString modrinthVersionId;
+    QString curseforgeModId;
+};
+
 struct UnifiedModVersion {
     QString modrinthId;
     QString curseforgeId;
@@ -51,6 +57,7 @@ struct UnifiedModVersion {
     qulonglong fileSize = 0;
     QString releaseType;  // release, beta, alpha
     QStringList gameVersions;
+    QList<UnifiedDependency> requiredDependencies;
 };
 
 }

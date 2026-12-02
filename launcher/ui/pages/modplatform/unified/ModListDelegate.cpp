@@ -8,7 +8,7 @@ namespace Unified {
 ModListDelegate::ModListDelegate(QObject *parent) : QStyledItemDelegate(parent) {}
 
 QSize ModListDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const {
-    return QSize(option.rect.width(), 80); // Fixed height for list items
+    return QSize(option.rect.width(), 86);
 }
 
 void ModListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
@@ -18,33 +18,25 @@ void ModListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
 
     QRect rect = option.rect;
 
-    // Draw background
-    QColor bgColor = option.palette.color(QPalette::Base);
-    QColor borderColor = Qt::transparent;
+    QColor bgColor(QStringLiteral("#1e1e22"));
+    QColor borderColor(QStringLiteral("#2d2d34"));
 
     if (option.state & QStyle::State_Selected) {
-        borderColor = option.palette.color(QPalette::Highlight);
-        bgColor = borderColor;
-        bgColor.setAlpha(30);
+        borderColor = QColor(QStringLiteral("#ffae00"));
+        bgColor = QColor(QStringLiteral("#2a2a30"));
     } else if (option.state & QStyle::State_MouseOver) {
-        bgColor = option.palette.color(QPalette::AlternateBase);
-        borderColor = option.palette.color(QPalette::Mid);
-        borderColor.setAlpha(100);
+        bgColor = QColor(QStringLiteral("#25252a"));
+        borderColor = QColor(QStringLiteral("#45454e"));
     }
-    
+
     painter->setBrush(bgColor);
-    if (borderColor == Qt::transparent) {
-        painter->setPen(Qt::NoPen);
-    } else {
-        painter->setPen(QPen(borderColor, 1));
-    }
-    
-    // Draw a small border/margin between items
-    QRect cardRect = rect.adjusted(2, 2, -2, -2);
-    painter->drawRoundedRect(cardRect, 6, 6);
+    painter->setPen(QPen(borderColor, (option.state & QStyle::State_Selected) ? 1.5 : 1.0));
+
+    QRect cardRect = rect.adjusted(3, 3, -3, -3);
+    painter->drawRoundedRect(cardRect, 8, 8);
 
     // Margin inside card
-    int m = 8;
+    int m = 10;
     QRect contentRect = cardRect.adjusted(m, m, -m, -m);
 
     // Get Data
@@ -58,21 +50,37 @@ void ModListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     // Draw Icon (48x48) on the left
     int iconSize = 48;
     QRect iconRect(contentRect.x(), contentRect.y() + (contentRect.height() - iconSize) / 2, iconSize, iconSize);
-    
+    painter->setBrush(QColor(QStringLiteral("#161619")));
+    painter->setPen(QPen(QColor(QStringLiteral("#33333a")), 1));
+    painter->drawRoundedRect(iconRect.adjusted(-2, -2, 2, 2), 8, 8);
+
     QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
     if (!icon.isNull()) {
         icon.paint(painter, iconRect, Qt::AlignCenter);
-    } else {
-        painter->setBrush(option.palette.color(QPalette::AlternateBase));
-        painter->setPen(Qt::NoPen);
-        painter->drawRoundedRect(iconRect, 4, 4);
     }
 
+    // Platform badge on top-right
+    QString badgeText = (mod.platform == Platform::CurseForge) ? QStringLiteral("CurseForge") : QStringLiteral("Modrinth");
+    QColor badgeColor = (mod.platform == Platform::CurseForge) ? QColor(QStringLiteral("#f16436")) : QColor(QStringLiteral("#1bd96a"));
+    QFont badgeFont = option.font;
+    badgeFont.setPointSize(8);
+    badgeFont.setBold(true);
+    painter->setFont(badgeFont);
+    const int badgeW = painter->fontMetrics().horizontalAdvance(badgeText) + 14;
+    QRect badgeRect(contentRect.right() - badgeW, contentRect.top(), badgeW, 18);
+    QColor badgeBg = badgeColor;
+    badgeBg.setAlpha(36);
+    painter->setBrush(badgeBg);
+    painter->setPen(QPen(badgeColor, 1));
+    painter->drawRoundedRect(badgeRect, 5, 5);
+    painter->setPen(badgeColor);
+    painter->drawText(badgeRect, Qt::AlignCenter, badgeText);
+
     // Texts on the right of the icon
-    int textX = iconRect.right() + 10;
-    
+    int textX = iconRect.right() + 12;
+
     // Mod Name
-    QRect nameRect(textX, contentRect.top(), contentRect.right() - textX - 5, 20);
+    QRect nameRect(textX, contentRect.top(), badgeRect.left() - textX - 8, 20);
     QFont nameFont = option.font;
     nameFont.setBold(true);
     nameFont.setPointSize(nameFont.pointSize() + 1);

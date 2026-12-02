@@ -50,9 +50,10 @@ Item {
 
             Label {
                 text: qsTranslate("WorldListPage", "Sort by")
+                color: palette.windowText
             }
 
-            ComboBox {
+            AppComboBox {
                 textRole: "label"
                 valueRole: "value"
                 currentValue: root.pageController.sortMode
@@ -64,7 +65,7 @@ Item {
                 onActivated: root.pageController.sortMode = currentValue
             }
 
-            Button {
+            AppButton {
                 text: root.pageController.sortDescending
                       ? qsTranslate("WorldListPage", "Descending")
                       : qsTranslate("WorldListPage", "Ascending")
@@ -73,7 +74,7 @@ Item {
             }
         }
 
-        TextField {
+        AppTextField {
             id: filterField
             Layout.fillWidth: true
             placeholderText: qsTranslate("WorldListPage", "Filter worlds...")
@@ -240,7 +241,7 @@ Item {
                     { label: qsTranslate("WorldListPage", "Open folder"), action: "folder" }
                 ]
 
-                delegate: Button {
+                delegate: AppButton {
                     required property var modelData
                     text: modelData.label
                     visible: (modelData.action !== "join" &&

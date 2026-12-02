@@ -42,6 +42,7 @@ Item {
                 Text {
                     text: qsTranslate("InstanceSettingsPage", "Instance settings")
                     color: palette.windowText
+                    font.family: Theme.fontDisplay
                     font.pixelSize: 22
                     font.bold: true
                 }
@@ -61,7 +62,7 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("InstanceSettingsPage", "Game window")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("InstanceSettingsPage",
                                       "Override global game window settings")
@@ -76,7 +77,7 @@ Item {
                     enabled: root.settingsController.windowOverride
                     opacity: enabled ? 1 : 0.55
 
-                    CheckBox {
+                    AppCheckBox {
                         text: qsTranslate("InstanceSettingsPage",
                                           "Start Minecraft maximized")
                         checked: root.settingsController.launchMaximized
@@ -93,7 +94,7 @@ Item {
                             color: palette.windowText
                         }
 
-                        SpinBox {
+                        AppSpinBox {
                             from: 1
                             to: 65536
                             editable: true
@@ -112,7 +113,7 @@ Item {
                             color: palette.windowText
                         }
 
-                        SpinBox {
+                        AppSpinBox {
                             from: 1
                             to: 65536
                             editable: true
@@ -127,7 +128,7 @@ Item {
                 Layout.fillWidth: true
                 title: qsTranslate("InstanceSettingsPage", "Console")
 
-                CheckBox {
+                AppCheckBox {
                     Layout.fillWidth: true
                     text: qsTranslate("InstanceSettingsPage",
                                       "Override global console settings")
@@ -142,7 +143,7 @@ Item {
                     enabled: root.settingsController.consoleOverride
                     opacity: enabled ? 1 : 0.55
 
-                    CheckBox {
+                    AppCheckBox {
                         Layout.fillWidth: true
                         text: qsTranslate("InstanceSettingsPage",
                                           "Show console while the game is running")
@@ -150,7 +151,7 @@ Item {
                         onToggled: root.settingsController.showConsole = checked
                     }
 
-                    CheckBox {
+                    AppCheckBox {
                         Layout.fillWidth: true
                         text: qsTranslate("InstanceSettingsPage",
                                           "Automatically close console when the game quits")
@@ -158,7 +159,7 @@ Item {
                         onToggled: root.settingsController.autoCloseConsole = checked
                     }
 
-                    CheckBox {
+                    AppCheckBox {
                         Layout.fillWidth: true
                         text: qsTranslate("InstanceSettingsPage",
                                           "Show console when the game crashes")

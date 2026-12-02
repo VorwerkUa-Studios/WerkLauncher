@@ -1,4 +1,4 @@
-pragma ComponentBehavior: Bound
+﻿pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
@@ -51,7 +51,7 @@ Item {
                 text: qsTranslate("ModFolderPage", "Sort by")
             }
 
-            ComboBox {
+            AppComboBox {
                 id: sortMode
                 textRole: "label"
                 valueRole: "value"
@@ -65,7 +65,7 @@ Item {
                 onActivated: root.pageController.sortMode = currentValue
             }
 
-            Button {
+            AppButton {
                 text: root.pageController.sortDescending
                       ? qsTranslate("ModFolderPage", "Descending")
                       : qsTranslate("ModFolderPage", "Ascending")
@@ -78,14 +78,14 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            TextField {
+            AppTextField {
                 id: filterField
                 Layout.fillWidth: true
                 placeholderText: qsTranslate("ModFolderPage", "Filter by name, description, or author...")
                 onTextChanged: root.pageController.filterText = text
             }
 
-            Button {
+            AppButton {
                 text: qsTranslate("ModFolderPage", "Clear")
                 enabled: filterField.text.length > 0
                 onClicked: filterField.clear()
@@ -165,7 +165,7 @@ Item {
                                         details.push(modDelegate.modelData.authors)
                                     if (modDelegate.modelData.modified.length > 0)
                                         details.push(modDelegate.modelData.modified)
-                                    return details.join("  ·  ")
+                                    return details.join("  В·  ")
                                 }
                                 color: palette.windowText
                                 opacity: 0.68
@@ -191,7 +191,7 @@ Item {
                             color: "#b87800"
                         }
 
-                        Button {
+                        AppButton {
                             visible: modDelegate.modelData.hasUpdate
                             text: qsTranslate("ModFolderPage", "Update")
                             onClicked: root.pageController.installUpdate(
@@ -316,7 +316,7 @@ Item {
                     elide: Text.ElideRight
                 }
 
-                Button {
+                AppButton {
                     Layout.alignment: Qt.AlignLeft
                     visible: String(root.pageController.selectedMod.homepage || "").length > 0
                     text: qsTranslate("ModFolderPage", "Open project page")
