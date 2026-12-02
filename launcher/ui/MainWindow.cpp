@@ -1430,18 +1430,8 @@ void MainWindow::showInstanceView() {
 }
 
 void MainWindow::updateTitleBarText() {
-  QString winTitle = tr("%1 - Version %2", "Launcher - Version X")
-                       .arg(BuildConfig.LAUNCHER_DISPLAYNAME,
-                            BuildConfig.printableVersionString());
-  if (!BuildConfig.BUILD_PLATFORM.isEmpty()) {
-    winTitle += tr(" on %1", "on platform, as in operating system")
-                    .arg(BuildConfig.BUILD_PLATFORM);
-  }
-  if (!m_availableUpdateVersion.isEmpty()) {
-    winTitle += tr(" • Update %1").arg(m_availableUpdateVersion);
-  }
   if (m_titleBar) {
-    m_titleBar->setTitle(winTitle);
+    m_titleBar->setTitle(BuildConfig.LAUNCHER_DISPLAYNAME);
   }
 }
 
@@ -2969,13 +2959,7 @@ void MainWindow::changeEvent(QEvent *event) {
       titleBar->updateMaximizeIcon();
     }
 
-    if (isMaximized()) {
-#ifdef Q_OS_WIN
-      this->setContentsMargins(0, 8, 8, 8);
-#endif
-    } else {
-      this->setContentsMargins(0, 0, 0, 0);
-    }
+    this->setContentsMargins(0, 0, 0, 0);
 
     if (isMinimized()) {
       APPLICATION->trimMemory();
