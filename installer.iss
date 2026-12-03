@@ -3,7 +3,7 @@
 ; Встановіть Inno Setup 6 перед компіляцією цього скрипта
 
 #define MyAppName "WerkLauncher"
-#define MyAppVersion "1.1.5"
+#define MyAppVersion "1.1.22"
 #define MyAppPublisher "Vorwerkua Studio"
 #define MyAppURL "https://werklauncher.com"
 #define MyAppExeName "WerkLauncher.exe"

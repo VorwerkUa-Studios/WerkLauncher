@@ -3,7 +3,11 @@ name: Cross-Platform Build
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -17,7 +21,8 @@ jobs:
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
-        version: '6.6.1'
+        version: '6.8.3'
+        aqtversion: '==3.2.1'
         modules: 'qtnetworkauth qtwebsockets qt5compat qtdeclarative qtquickcontrols2'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
@@ -45,11 +50,11 @@ jobs:
     - name: Install Qt6 and dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y ninja-build cmake build-essential libgl1-mesa-dev zlib1g-dev \
+        sudo apt-get install -y ninja-build cmake build-essential libgl1-mesa-dev zlib1g-dev libssl-dev \
           qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
           qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls \
           qml6-module-qtquick-layouts qml6-module-qt5compat-graphicaleffects \
-          libqt6svg6-dev libqt6networkauth6-dev libqt6core5compat6-dev qt6-image-formats-plugins
+          libqt6svg6-dev libqt6networkauth6-dev libqt6websockets6-dev libqt6core5compat6-dev qt6-image-formats-plugins
     - name: Configure
       run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
@@ -75,9 +80,9 @@ jobs:
       with:
         submodules: recursive
     - name: Install dependencies
-      run: brew install qt@6 ninja cmake
+      run: brew install qt@6 ninja cmake openssl@3
     - name: Configure
-      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
+      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6);$(brew --prefix openssl@3)" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
       run: cmake --build build
     - name: Test
@@ -89,3 +94,23 @@ jobs:
       with:
         name: WerkLauncher-macOS-DMG
         path: build/WerkLauncher.dmg
+
+  release:
+    needs: [build-windows, build-ubuntu, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      with:
+        path: artifacts
+        merge-multiple: true
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        name: WerkLauncher ${{ github.ref_name }}
+        generate_release_notes: true
+        files: |
+          artifacts/*.exe
+          artifacts/*.AppImage
+          artifacts/*.dmg

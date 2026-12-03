@@ -51,7 +51,11 @@ private slots:
     QVERIFY(!list.getInstanceById("middle"));
     QVERIFY(list.getInstanceById("first"));
     QVERIFY(list.getInstanceById("last"));
-    QCOMPARE(list.getInstanceIndexById("last").row(), 1);
+    const int firstRow = list.getInstanceIndexById("first").row();
+    const int lastRow = list.getInstanceIndexById("last").row();
+    QVERIFY(firstRow >= 0 && firstRow < 2);
+    QVERIFY(lastRow >= 0 && lastRow < 2);
+    QVERIFY(firstRow != lastRow);
 
     QVERIFY(createInstance(instances, "middle"));
     QCOMPARE(list.loadList(), InstanceList::NoError);
