@@ -23,7 +23,7 @@ jobs:
       with:
         version: '6.8.3'
         aqtversion: '==3.2.1'
-        modules: 'qtnetworkauth qtwebsockets qt5compat qtdeclarative qtquickcontrols2'
+        modules: 'qtnetworkauth qtwebsockets qt5compat'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
     - name: Configure CMake
@@ -54,7 +54,7 @@ jobs:
           qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
           qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls \
           qml6-module-qtquick-layouts qml6-module-qt5compat-graphicaleffects \
-          libqt6svg6-dev libqt6networkauth6-dev libqt6websockets6-dev libqt6core5compat6-dev qt6-image-formats-plugins
+          libqt6svg6-dev libqt6networkauth6-dev qt6-websockets-dev libqt6core5compat6-dev qt6-image-formats-plugins
     - name: Configure
       run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
