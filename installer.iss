@@ -127,6 +127,7 @@ begin
   WizardForm.InstallingPage.Color := $202020;
   
   WizardForm.MainPanel.Color := $252525;
+  WizardForm.WizardSmallBitmapImage.BackColor := $252525;
   WizardForm.PageNameLabel.Font.Color := clWhite;
   WizardForm.PageDescriptionLabel.Font.Color := $DDDDDD;
   
