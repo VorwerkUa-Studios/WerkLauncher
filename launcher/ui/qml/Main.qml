@@ -28,10 +28,10 @@ Rectangle {
     // Custom background wallpaper support
     Image {
         anchors.fill: parent
-        source: launcherController ? (launcherController.getWallpaper() || "") : "" // Fallback if C++ doesn't supply it yet
+        source: launcherController && mainWindow.iconVersion >= 0 ? (launcherController.getWallpaper() || "") : ""
         fillMode: Image.PreserveAspectCrop
         visible: source.toString() !== ""
-        opacity: 0.2 // subtle background
+        opacity: 0.35
     }
     property int selectedInstanceIndex: -1
     property var instanceGroups: []
@@ -366,7 +366,6 @@ Rectangle {
                                     Flow {
                                         width: parent.width
                                         spacing: 0
-                                        implicitHeight: childrenRect.height
                                         visible: !groupSection.collapsed
 
                                         Repeater {
