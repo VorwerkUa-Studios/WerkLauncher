@@ -23,7 +23,7 @@ jobs:
       with:
         version: '6.8.3'
         aqtversion: '==3.2.1'
-        modules: 'qtnetworkauth qtwebsockets qt5compat'
+        modules: 'qtnetworkauth qtwebsockets qt5compat qtshadertools'
     - name: Install dependencies via vcpkg
       run: vcpkg install zlib:x64-windows
     - name: Configure CMake
