@@ -194,6 +194,7 @@ public slots:
   Q_INVOKABLE void showEmptySpaceContextMenu();
   Q_INVOKABLE void showGroupContextMenu(const QString &group);
   Q_INVOKABLE void showHelpMenu();
+  Q_INVOKABLE void showFriendsDialog();
 
   void updateToolsMenu();
 

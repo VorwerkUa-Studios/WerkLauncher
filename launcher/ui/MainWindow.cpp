@@ -1082,11 +1082,35 @@ MainWindow::MainWindow(QWidget *parent)
 
     // ADD THE QML UI INSTEAD
     auto *qmlWidget = new QQuickWidget(m_instanceViewPage);
+    qmlWidget->setClearColor(QColor("#1a1b1e"));
     qmlWidget->engine()->addImageProvider(QLatin1String("themedicon"), new ThemedIconProvider());
     qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     qmlWidget->rootContext()->setContextProperty("launcherController", this);
     qmlWidget->rootContext()->setContextProperty("instanceModel", static_cast<QObject*>(proxymodel));
     qmlWidget->setSource(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+
+    auto fallbackToClassicUi = [this, qmlWidget]() {
+      qWarning() << "QML UI failed to load; falling back to classic C++ UI.";
+      for (const auto &err : qmlWidget->errors()) {
+        qCritical() << "QML Error:" << err.toString();
+      }
+      qmlWidget->hide();
+      m_searchBar->show();
+      m_sortBox->show();
+      view->show();
+      ui->mainToolBar->show();
+      ui->statusBar->show();
+    };
+    if (qmlWidget->status() == QQuickWidget::Error) {
+      fallbackToClassicUi();
+    } else {
+      connect(qmlWidget, &QQuickWidget::statusChanged, this,
+              [fallbackToClassicUi](QQuickWidget::Status st) {
+                if (st == QQuickWidget::Error) {
+                  fallbackToClassicUi();
+                }
+              });
+    }
     
     // Pass focus and add to layout
     qmlWidget->setFocusPolicy(Qt::StrongFocus);
@@ -1165,10 +1189,8 @@ MainWindow::MainWindow(QWidget *parent)
   friendsButton->setIconSize(QSize(28, 28));
   friendsButton->setIcon(APPLICATION->getThemedIcon("worlds"));
   friendsButton->setToolTip(tr("Friends & Co-op Tunnel"));
-  connect(friendsButton, &QToolButton::clicked, this, [this]() {
-    FriendsDialog dlg(this);
-    dlg.exec();
-  });
+  connect(friendsButton, &QToolButton::clicked, this,
+          &MainWindow::showFriendsDialog);
   auto *friendsAction = new QWidgetAction(this);
   friendsAction->setDefaultWidget(friendsButton);
   ui->mainToolBar->addAction(friendsAction);
@@ -3335,4 +3357,9 @@ void MainWindow::onCatToggled(bool) {
 
 void MainWindow::setCatBackground(bool) {
   // Hidden feature
+}
+
+void MainWindow::showFriendsDialog() {
+  FriendsDialog dlg(this);
+  dlg.exec();
 }

@@ -3,7 +3,7 @@
 ; Встановіть Inno Setup 6 перед компіляцією цього скрипта
 
 #define MyAppName "WerkLauncher"
-#define MyAppVersion "1.1.22"
+#define MyAppVersion "1.1.23"
 #define MyAppPublisher "Vorwerkua Studio"
 #define MyAppURL "https://werklauncher.com"
 #define MyAppExeName "WerkLauncher.exe"
@@ -95,7 +95,10 @@ Source: "{#BuildDir}\styles\*.dll"; DestDir: "{app}\styles"; Flags: ignoreversio
 Source: "{#BuildDir}\tls\*.dll"; DestDir: "{app}\tls"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#BuildDir}\networkinformation\*.dll"; DestDir: "{app}\networkinformation"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#BuildDir}\generic\*.dll"; DestDir: "{app}\generic"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#BuildDir}\vectorimageformats\*.dll"; DestDir: "{app}\vectorimageformats"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#BuildDir}\platforminputcontexts\*.dll"; DestDir: "{app}\platforminputcontexts"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#BuildDir}\qml\*"; DestDir: "{app}\qml"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "{#BuildDir}\translations\*"; DestDir: "{app}\translations"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 
 ; ---- JAR файли ----
 Source: "{#BuildDir}\jars\*.jar"; DestDir: "{app}\jars"; Flags: ignoreversion skipifsourcedoesntexist

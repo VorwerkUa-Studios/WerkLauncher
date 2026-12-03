@@ -55,6 +55,7 @@ int main(int argc, char *argv[]) {
     Q_INIT_RESOURCE(white);
     Q_INIT_RESOURCE(builtin);
     Q_INIT_RESOURCE(skins);
+    Q_INIT_RESOURCE(qml);
 
     int ret = app.exec();
     return ret;

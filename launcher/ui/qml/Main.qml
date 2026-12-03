@@ -132,6 +132,13 @@ Rectangle {
                     // Spacer
                     Item { Layout.fillHeight: true }
 
+                    // Friends & Co-op
+                    ToolbarButton {
+                        iconSource: launcherController ? launcherController.getThemedIconUrl("worlds") : ""
+                        tooltip: qsTranslate("MainWindow", "Friends & Co-op Tunnel")
+                        onClicked: launcherController.showFriendsDialog()
+                    }
+
                     // Accounts (bottom)
                     ToolbarButton {
                         iconSource: launcherController ? (launcherController.accountIconUrl !== "" ? launcherController.accountIconUrl : launcherController.getThemedIconUrl("accounts")) : ""
