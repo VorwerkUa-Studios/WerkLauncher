@@ -42,10 +42,10 @@ Rectangle {
     // Custom background wallpaper support
     Image {
         anchors.fill: parent
-        source: launcherController ? (launcherController.getWallpaper() || "") : ""
+        source: launcherController && mainWindow.iconVersion >= 0 ? (launcherController.getWallpaper() || "") : ""
         fillMode: Image.PreserveAspectCrop
         visible: source.toString() !== ""
-        opacity: mainWindow.isBright ? 0.08 : 0.15
+        opacity: mainWindow.isBright ? 0.18 : 0.30
     }
 
     property int selectedInstanceIndex: -1

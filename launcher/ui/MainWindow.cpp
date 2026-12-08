@@ -1478,7 +1478,18 @@ bool MainWindow::canGoBack() const {
 }
 
 QString MainWindow::getWallpaper() const {
-  return APPLICATION->settings()->get("BackgroundWallpaper").toString();
+  QString bgPath =
+      APPLICATION->settings()->get("CustomBackgroundImage").toString();
+  if (bgPath.isEmpty()) {
+    bgPath = APPLICATION->settings()->get("BackgroundWallpaper").toString();
+  }
+  if (bgPath.isEmpty()) {
+    return QString();
+  }
+  if (bgPath.startsWith("qrc:") || bgPath.startsWith("file:")) {
+    return bgPath;
+  }
+  return QUrl::fromLocalFile(bgPath).toString();
 }
 
 QVariantList MainWindow::getInstanceGroups() const {

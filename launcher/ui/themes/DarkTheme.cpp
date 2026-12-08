@@ -213,7 +213,8 @@ QString DarkTheme::appStyleSheet() {
       "QStatusBar { border-top: 1px solid #333333; }"
       "QStatusBar QLabel#playtimeLabel { padding-right: 20px; "
       "padding-bottom: 6px; }";
-  bool hasBg = !APPLICATION->settings()->get("CustomBackgroundImage").toString().isEmpty();
+  // Keep QWidget pages (Settings, etc.) opaque; wallpaper is rendered on the main QML screen.
+  bool hasBg = false;
   qss = qss.replace("%1", hasBg ? "transparent" : "#1a1a1b");
   qss = qss.replace("%2", hasBg ? "transparent" : "#141415");
   return qss.replace("#ffae00", customAccent);

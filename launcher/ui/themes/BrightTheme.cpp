@@ -207,7 +207,8 @@ QString BrightTheme::appStyleSheet() {
       "QStatusBar QLabel#playtimeLabel { padding-right: 20px; "
       "padding-bottom: 6px; }";
   
-  bool hasBg = !APPLICATION->settings()->get("CustomBackgroundImage").toString().isEmpty();
+  // Keep QWidget pages (Settings, etc.) opaque; wallpaper is rendered on the main QML screen.
+  bool hasBg = false;
   qss = qss.replace("%1", hasBg ? "transparent" : "#f5f5f7");
   qss = qss.replace("%2", hasBg ? "transparent" : "#ffffff");
   return qss.replace("#ffae00", customAccent);
