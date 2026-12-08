@@ -10,7 +10,7 @@ if (-not $Version) {
     if (Test-Path $verFile) {
         $Version = (Get-Content $verFile -Raw).Trim()
     } else {
-        $Version = "1.1.29"
+        $Version = "1.1.30"
     }
 }
 
@@ -56,12 +56,10 @@ if ($LASTEXITCODE -ne 0) { throw "tar.exe failed creating payload.zip" }
 
 Write-Host "==> Deploying Qt runtime for WerkSetup.exe..."
 Copy-Item $WerkSetupExe $BundleDir -Force
-$BuildDlls = Get-ChildItem -Path $BuildDir -Filter "zlib*.dll"
-foreach ($d in $BuildDlls) {
-    Copy-Item $d.FullName $BundleDir -Force
-}
-# Copy quazip / system dlls from build dir if present
-Get-ChildItem -Path $BuildDir -Filter "*quazip*.dll" | ForEach-Object {
+# Copy all non-Qt runtime DLLs (libz.dll, zlib1.dll, icu, quazip, etc.) from BuildDir
+Get-ChildItem -Path $BuildDir -Filter "*.dll" | Where-Object {
+    $_.Name -notmatch "^Qt6.*\.dll$"
+} | ForEach-Object {
     Copy-Item $_.FullName $BundleDir -Force
 }
 
