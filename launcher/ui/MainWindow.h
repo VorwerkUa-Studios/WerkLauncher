@@ -224,6 +224,7 @@ public slots:
 public:
   void showInstanceView();
   Q_INVOKABLE void goBackToInstanceView() { showInstanceView(); }
+  Q_INVOKABLE void showFriendsDialog();
   void showPage(QWidget *page);
 
   void startTask(Task *task);

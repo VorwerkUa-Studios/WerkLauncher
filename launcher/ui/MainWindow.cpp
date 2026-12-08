@@ -3389,3 +3389,8 @@ void MainWindow::onCatToggled(bool) {
 void MainWindow::setCatBackground(bool) {
   // Hidden feature
 }
+
+void MainWindow::showFriendsDialog() {
+  FriendsDialog dlg(this);
+  dlg.exec();
+}

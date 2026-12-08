@@ -130,6 +130,22 @@ Rectangle {
 
         Item { Layout.fillHeight: true }
 
+        // Friends & Co-op Tunnel Button
+        ToolbarButton {
+            id: friendsButton
+            Layout.alignment: Qt.AlignHCenter
+            bright: sidebar.bright
+            accentColor: sidebar.accentColor
+            accentForeground: sidebar.accentForeground
+            iconVersion: sidebar.iconVersion
+            iconSize: 24
+            iconSource: launcherController
+                        ? launcherController.getThemedIconUrl("worlds")
+                        : ""
+            tooltip: qsTranslate("MainWindow", "Friends & Co-op Tunnel")
+            onClicked: if (launcherController) launcherController.showFriendsDialog()
+        }
+
         // User Account Button
         ToolbarButton {
             id: accountsButton

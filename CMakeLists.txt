@@ -88,7 +88,7 @@ set(Launcher_VERSION "" CACHE STRING "Override full version X.Y.Z.")
 # Fallback version when no release tag (vX.Y.Z) is present in git
 set(Launcher_VERSION_MAJOR    1)
 set(Launcher_VERSION_MINOR    1)
-set(Launcher_VERSION_HOTFIX   21)
+set(Launcher_VERSION_HOTFIX   25)
 
 # Build number
 set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number.")

@@ -59,7 +59,7 @@ jobs:
     - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y ninja-build cmake build-essential zlib1g-dev \
+        sudo apt-get install -y ninja-build cmake build-essential zlib1g-dev libssl-dev \
           libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
           libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
           libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xinerama0 \
@@ -71,7 +71,7 @@ jobs:
         host: 'linux'
         target: 'desktop'
         arch: 'linux_gcc_64'
-        modules: 'qtnetworkauth qt5compat qtshadertools'
+        modules: 'qtnetworkauth qtwebsockets qt5compat qtshadertools'
     - name: Resolve Version
       run: |
         VER=""
@@ -108,7 +108,7 @@ jobs:
         submodules: recursive
         fetch-depth: 0
     - name: Install dependencies
-      run: brew install qt@6 ninja cmake
+      run: brew install qt@6 ninja cmake openssl@3
     - name: Resolve Version
       run: |
         VER=""
@@ -117,7 +117,7 @@ jobs:
         fi
         echo "LAUNCHER_VERSION=$VER" >> "$GITHUB_ENV"
     - name: Configure
-      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)" -DLauncher_VERSION="${{ env.LAUNCHER_VERSION }}" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
+      run: cmake -S . -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6);$(brew --prefix openssl@3)" -DLauncher_VERSION="${{ env.LAUNCHER_VERSION }}" -DLauncher_CURSEFORGE_API_KEY="${{ secrets.CURSEFORGE_API_KEY }}"
     - name: Build
       run: cmake --build build
     - name: Test
