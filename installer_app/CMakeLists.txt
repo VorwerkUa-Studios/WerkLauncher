@@ -11,6 +11,7 @@ add_executable(WerkSetup WIN32
     InstallerController.h
     InstallerController.cpp
     installer.rc
+    installer.manifest
     ${INSTALLER_QRC}
 )
 
@@ -23,6 +24,9 @@ set_target_properties(WerkSetup PROPERTIES
 
 target_compile_definitions(WerkSetup PRIVATE
     WERK_INSTALLER_VERSION="${Launcher_RELEASE_VERSION_NAME}"
+    WERK_VERSION_MAJOR=${Launcher_VERSION_MAJOR}
+    WERK_VERSION_MINOR=${Launcher_VERSION_MINOR}
+    WERK_VERSION_HOTFIX=${Launcher_VERSION_HOTFIX}
 )
 
 target_link_libraries(WerkSetup PRIVATE
@@ -42,12 +46,20 @@ target_link_libraries(WerkSetup PRIVATE
 add_executable(WerkSFX WIN32
     sfx_main.cpp
     installer.rc
+    installer.manifest
 )
 
 set_target_properties(WerkSFX PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/installer_bin"
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/installer_bin"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/installer_bin"
+)
+
+target_compile_definitions(WerkSFX PRIVATE
+    WERK_SFX_TARGET=1
+    WERK_VERSION_MAJOR=${Launcher_VERSION_MAJOR}
+    WERK_VERSION_MINOR=${Launcher_VERSION_MINOR}
+    WERK_VERSION_HOTFIX=${Launcher_VERSION_HOTFIX}
 )
 
 if(MSVC)

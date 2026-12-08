@@ -1,3 +1,59 @@
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 
+#ifndef WERK_VERSION_MAJOR
+#define WERK_VERSION_MAJOR 1
+#endif
+#ifndef WERK_VERSION_MINOR
+#define WERK_VERSION_MINOR 1
+#endif
+#ifndef WERK_VERSION_HOTFIX
+#define WERK_VERSION_HOTFIX 29
+#endif
+
+#define WERK_STR_HELPER(x) #x
+#define WERK_STR(x) WERK_STR_HELPER(x)
+#define WERK_VERSION_STR WERK_STR(WERK_VERSION_MAJOR) "." WERK_STR(WERK_VERSION_MINOR) "." WERK_STR(WERK_VERSION_HOTFIX) ".0"
+
+#ifdef WERK_SFX_TARGET
+#define WERK_INST_DESC     "WerkLauncher Installer"
+#define WERK_INST_INTERNAL "WerkSFX"
+#define WERK_INST_ORIGNAME "WerkLauncher_Setup.exe"
+#else
+#define WERK_INST_DESC     "WerkLauncher Setup & Uninstaller"
+#define WERK_INST_INTERNAL "WerkSetup"
+#define WERK_INST_ORIGNAME "WerkSetup.exe"
+#endif
+
 IDI_ICON1 ICON "../branding/WerkLauncher.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     WERK_VERSION_MAJOR,WERK_VERSION_MINOR,WERK_VERSION_HOTFIX,0
+PRODUCTVERSION  WERK_VERSION_MAJOR,WERK_VERSION_MINOR,WERK_VERSION_HOTFIX,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "Vorwerkua Studio"
+            VALUE "FileDescription",  WERK_INST_DESC
+            VALUE "FileVersion",      WERK_VERSION_STR
+            VALUE "InternalName",     WERK_INST_INTERNAL
+            VALUE "LegalCopyright",   "Copyright (C) 2021-2026 Vorwerkua Studio"
+            VALUE "OriginalFilename", WERK_INST_ORIGNAME
+            VALUE "ProductName",      "WerkLauncher"
+            VALUE "ProductVersion",   WERK_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 0x04b0
+    END
+END

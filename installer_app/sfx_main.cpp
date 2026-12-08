@@ -16,6 +16,127 @@ struct Footer {
     char magic[8];
 };
 
+bool readAtOffset(HANDLE file, uint64_t offset, void* dst, DWORD size)
+{
+    LARGE_INTEGER pos{};
+    pos.QuadPart = static_cast<LONGLONG>(offset);
+    if (!SetFilePointerEx(file, pos, nullptr, FILE_BEGIN)) {
+        return false;
+    }
+    DWORD got = 0;
+    return ReadFile(file, dst, size, &got, nullptr) && got == size;
+}
+
+// Authenticode signatures (WIN_CERTIFICATE) are appended after any SFX overlay at the end of the PE file.
+// Returning the PE Certificate Table offset lets us locate the SFX footer cleanly on both signed and unsigned builds.
+uint64_t getOverlayEndOffset(HANDLE file, uint64_t fileSize)
+{
+    IMAGE_DOS_HEADER dos{};
+    if (!readAtOffset(file, 0, &dos, sizeof(dos)) || dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < static_cast<LONG>(sizeof(dos))) {
+        return fileSize;
+    }
+
+    const uint64_t ntOffset = static_cast<uint64_t>(dos.e_lfanew);
+    if (ntOffset + sizeof(DWORD) + sizeof(IMAGE_FILE_HEADER) + sizeof(WORD) > fileSize) {
+        return fileSize;
+    }
+
+    DWORD peSig = 0;
+    IMAGE_FILE_HEADER fileHeader{};
+    WORD optMagic = 0;
+    if (!readAtOffset(file, ntOffset, &peSig, sizeof(peSig)) || peSig != IMAGE_NT_SIGNATURE) {
+        return fileSize;
+    }
+    if (!readAtOffset(file, ntOffset + sizeof(DWORD), &fileHeader, sizeof(fileHeader))) {
+        return fileSize;
+    }
+    const uint64_t optOffset = ntOffset + sizeof(DWORD) + sizeof(IMAGE_FILE_HEADER);
+    if (!readAtOffset(file, optOffset, &optMagic, sizeof(optMagic))) {
+        return fileSize;
+    }
+
+    IMAGE_DATA_DIRECTORY securityDir{};
+    if (optMagic == IMAGE_NT_OPTIONAL_HDR64_MAGIC) {
+        IMAGE_OPTIONAL_HEADER64 opt64{};
+        if (optOffset + sizeof(opt64) > fileSize || !readAtOffset(file, optOffset, &opt64, sizeof(opt64))) {
+            return fileSize;
+        }
+        if (opt64.NumberOfRvaAndSizes <= IMAGE_DIRECTORY_ENTRY_SECURITY) {
+            return fileSize;
+        }
+        securityDir = opt64.DataDirectory[IMAGE_DIRECTORY_ENTRY_SECURITY];
+    } else if (optMagic == IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
+        IMAGE_OPTIONAL_HEADER32 opt32{};
+        if (optOffset + sizeof(opt32) > fileSize || !readAtOffset(file, optOffset, &opt32, sizeof(opt32))) {
+            return fileSize;
+        }
+        if (opt32.NumberOfRvaAndSizes <= IMAGE_DIRECTORY_ENTRY_SECURITY) {
+            return fileSize;
+        }
+        securityDir = opt32.DataDirectory[IMAGE_DIRECTORY_ENTRY_SECURITY];
+    } else {
+        return fileSize;
+    }
+
+    // Unlike other data directories, IMAGE_DIRECTORY_ENTRY_SECURITY.VirtualAddress is a raw file offset.
+    if (securityDir.VirtualAddress > sizeof(Footer) &&
+        securityDir.Size > 0 &&
+        static_cast<uint64_t>(securityDir.VirtualAddress) + securityDir.Size <= fileSize) {
+        return static_cast<uint64_t>(securityDir.VirtualAddress);
+    }
+    return fileSize;
+}
+
+bool locateFooter(HANDLE file, uint64_t overlayEnd, Footer& outFooter, uint64_t& outFooterOffset)
+{
+    // signtool pads the overlay with 0..7 zero bytes to 8-byte-align WIN_CERTIFICATE.
+    for (uint64_t pad = 0; pad <= 7; ++pad) {
+        if (overlayEnd < sizeof(Footer) + pad) {
+            break;
+        }
+        const uint64_t candidateOffset = overlayEnd - sizeof(Footer) - pad;
+        uint8_t buf[sizeof(Footer) + 7]{};
+        if (!readAtOffset(file, candidateOffset, buf, static_cast<DWORD>(sizeof(Footer) + pad))) {
+            continue;
+        }
+
+        bool paddingZero = true;
+        for (uint64_t i = 0; i < pad; ++i) {
+            if (buf[sizeof(Footer) + i] != 0) {
+                paddingZero = false;
+                break;
+            }
+        }
+        if (!paddingZero) {
+            continue;
+        }
+
+        Footer candidate{};
+        std::memcpy(&candidate, buf, sizeof(Footer));
+        if (std::memcmp(candidate.magic, kMagic, sizeof(kMagic)) == 0 &&
+            candidate.payloadSize > 0 &&
+            candidate.payloadSize <= candidateOffset) {
+            outFooter = candidate;
+            outFooterOffset = candidateOffset;
+            return true;
+        }
+    }
+    return false;
+}
+
+std::wstring resolveSystemTarPath()
+{
+    wchar_t sysDir[MAX_PATH]{};
+    UINT len = GetSystemDirectoryW(sysDir, MAX_PATH);
+    if (len > 0 && len < MAX_PATH) {
+        std::wstring candidate = std::wstring(sysDir) + L"\\tar.exe";
+        if (GetFileAttributesW(candidate.c_str()) != INVALID_FILE_ATTRIBUTES) {
+            return candidate;
+        }
+    }
+    return L"tar.exe";
+}
+
 void removeDirRecursive(const std::wstring& dir)
 {
     std::wstring search = dir + L"\\*";
@@ -60,16 +181,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
         return 1;
     }
 
-    LARGE_INTEGER footerOffset{};
-    footerOffset.QuadPart = fileSize.QuadPart - static_cast<LONGLONG>(sizeof(Footer));
-    SetFilePointerEx(hSelf, footerOffset, nullptr, FILE_BEGIN);
-
+    const uint64_t overlayEnd = getOverlayEndOffset(hSelf, static_cast<uint64_t>(fileSize.QuadPart));
     Footer footer{};
-    DWORD readBytes = 0;
-    if (!ReadFile(hSelf, &footer, sizeof(footer), &readBytes, nullptr) || readBytes != sizeof(footer) ||
-        std::memcmp(footer.magic, kMagic, sizeof(kMagic)) != 0 ||
-        footer.payloadSize == 0 ||
-        footer.payloadSize > static_cast<uint64_t>(footerOffset.QuadPart)) {
+    uint64_t footerOffset = 0;
+    if (!locateFooter(hSelf, overlayEnd, footer, footerOffset)) {
         CloseHandle(hSelf);
         MessageBoxW(nullptr, L"Installer payload is corrupted.", L"WerkLauncher Setup", MB_ICONERROR);
         return 1;
@@ -90,7 +205,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     }
 
     LARGE_INTEGER payloadStart{};
-    payloadStart.QuadPart = footerOffset.QuadPart - static_cast<LONGLONG>(footer.payloadSize);
+    payloadStart.QuadPart = static_cast<LONGLONG>(footerOffset - footer.payloadSize);
     SetFilePointerEx(hSelf, payloadStart, nullptr, FILE_BEGIN);
 
     std::vector<char> buffer(1024 * 1024);
@@ -109,13 +224,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     CloseHandle(hSelf);
 
     // Extract bundle.tar.gz silently using built-in Windows tar.exe
-    std::wstring tarCmd = L"tar.exe -xf \"" + archivePath + L"\" -C \"" + tempDir + L"\"";
+    const std::wstring tarExe = resolveSystemTarPath();
+    std::wstring tarCmd = L"\"" + tarExe + L"\" -xf \"" + archivePath + L"\" -C \"" + tempDir + L"\"";
     STARTUPINFOW siTar{};
     siTar.cb = sizeof(siTar);
     siTar.dwFlags = STARTF_USESHOWWINDOW;
     siTar.wShowWindow = SW_HIDE;
     PROCESS_INFORMATION piTar{};
-    if (!CreateProcessW(nullptr, tarCmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, tempDir.c_str(), &siTar, &piTar)) {
+    const wchar_t* tarApp = (tarExe != L"tar.exe") ? tarExe.c_str() : nullptr;
+    if (!CreateProcessW(tarApp, tarCmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, tempDir.c_str(), &siTar, &piTar)) {
         removeDirRecursive(tempDir);
         MessageBoxW(nullptr, L"Failed to extract setup archive.", L"WerkLauncher Setup", MB_ICONERROR);
         return 1;

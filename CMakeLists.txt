@@ -88,7 +88,7 @@ set(Launcher_VERSION "" CACHE STRING "Override full version X.Y.Z.")
 # Fallback version when no release tag (vX.Y.Z) is present in git
 set(Launcher_VERSION_MAJOR    1)
 set(Launcher_VERSION_MINOR    1)
-set(Launcher_VERSION_HOTFIX   30)
+set(Launcher_VERSION_HOTFIX   31)
 
 # Build number
 set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number.")
@@ -253,6 +253,7 @@ set(Launcher_Git "https://github.com/VorwerkUa-Studios/WerkLauncher")
 
 set(Launcher_Branding_ICNS "${PROJECT_SOURCE_DIR}/branding/${Launcher_CommonName}.icns")
 set(Launcher_Branding_WindowsRC "${PROJECT_SOURCE_DIR}/branding/werklauncher.rc")
+set(Launcher_Branding_WindowsManifest "${PROJECT_SOURCE_DIR}/branding/WerkLauncher.manifest")
 set(Launcher_Branding_LogoQRC "${PROJECT_SOURCE_DIR}/branding/logo.qrc")
 
 set(Launcher_META_URL "https://meta.multimc.org/v1/") # TODO: migrate to own meta server

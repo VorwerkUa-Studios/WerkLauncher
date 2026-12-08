@@ -1,6 +1,12 @@
 param(
     [string]$BuildDir = "build",
-    [string]$Version = ""
+    [string]$Version = "",
+    [string]$LauncherExe = "",
+    [string]$SetupExe = "",
+    [string]$PfxPath = "",
+    [string]$PfxPassword = "",
+    [string]$TimestampUrl = "http://timestamp.digicert.com",
+    [switch]$SkipTimestamp
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,16 +16,34 @@ if (-not $Version) {
     if (Test-Path $verFile) {
         $Version = (Get-Content $verFile -Raw).Trim()
     } else {
-        $Version = "1.1.30"
+        $Version = "1.1.31"
     }
 }
 
 $InstallerBin = Join-Path $BuildDir "installer_bin"
-$WerkSetupExe = Join-Path $InstallerBin "WerkSetup.exe"
+$WerkSetupExe = if ($SetupExe) { $SetupExe } else { Join-Path $InstallerBin "WerkSetup.exe" }
 $WerkSfxExe   = Join-Path $InstallerBin "WerkSFX.exe"
+$SourceLauncherExe = if ($LauncherExe) { $LauncherExe } else { Join-Path $BuildDir "WerkLauncher.exe" }
 
+if (-not (Test-Path $SourceLauncherExe)) {
+    throw "WerkLauncher.exe not found at $SourceLauncherExe"
+}
 if (-not (Test-Path $WerkSetupExe) -or -not (Test-Path $WerkSfxExe)) {
-    throw "WerkSetup.exe or WerkSFX.exe not found in $InstallerBin"
+    throw "WerkSetup.exe or WerkSFX.exe not found ($WerkSetupExe / $WerkSfxExe)"
+}
+
+$SignScript = Join-Path $PSScriptRoot "scripts\Sign-WindowsBinaries.ps1"
+$ShouldSign = [bool]$PfxPath
+if ($ShouldSign -and -not (Test-Path $SignScript)) {
+    throw "Signing script not found: $SignScript"
+}
+
+function Invoke-SignFiles([string[]]$TargetFiles) {
+    if (-not $ShouldSign) { return }
+    & $SignScript -Files $TargetFiles -PfxPath $PfxPath -PfxPassword $PfxPassword -TimestampUrl $TimestampUrl -SkipTimestamp:$SkipTimestamp
+    if ($LASTEXITCODE -ne 0) {
+        throw "Code signing failed with exit code $LASTEXITCODE"
+    }
 }
 
 $WorkRoot    = Join-Path $BuildDir "installer_staging"
@@ -31,7 +55,7 @@ if (Test-Path $WorkRoot) { Remove-Item $WorkRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $PayloadDir, $BundleDir, $OutDir -Force | Out-Null
 
 Write-Host "==> Staging WerkLauncher payload ($Version)..."
-Copy-Item (Join-Path $BuildDir "WerkLauncher.exe") $PayloadDir -Force
+Copy-Item $SourceLauncherExe (Join-Path $PayloadDir "WerkLauncher.exe") -Force
 New-Item -ItemType Directory -Path (Join-Path $PayloadDir "branding") -Force | Out-Null
 Copy-Item "branding\WerkLauncher.ico" (Join-Path $PayloadDir "branding") -Force
 
@@ -48,6 +72,8 @@ foreach ($dir in $subDirs) {
         Copy-Item $src (Join-Path $PayloadDir $dir) -Recurse -Force
     }
 }
+
+Invoke-SignFiles (@((Join-Path $PayloadDir "WerkLauncher.exe")) + (Get-ChildItem -Path $PayloadDir -Filter "Launcher_*.dll" | ForEach-Object { $_.FullName }))
 
 Write-Host "==> Compressing payload.zip..."
 $PayloadZip = Join-Path $BundleDir "payload.zip"
@@ -75,6 +101,8 @@ if (-not $windeployqt) { throw "windeployqt.exe not found" }
 & $windeployqt --no-translations --no-opengl-sw --no-system-d3d-compiler --qmldir "installer_app\qml" (Join-Path $BundleDir "WerkSetup.exe")
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
 
+Invoke-SignFiles @((Join-Path $BundleDir "WerkSetup.exe"))
+
 Write-Host "==> Packing bundle.tar.gz..."
 $BundleArchive = Join-Path $WorkRoot "bundle.tar.gz"
 & tar.exe -czf $BundleArchive -C $BundleDir .
@@ -96,5 +124,7 @@ try {
 } finally {
     $fs.Dispose()
 }
+
+Invoke-SignFiles @($OutExe)
 
 Write-Host "==> Custom QML Installer ready: $OutExe"

@@ -882,7 +882,7 @@ qt6_add_resources(LAUNCHER_RESOURCES
 
 ######## Windows resource files ########
 if(WIN32)
-    set(LAUNCHER_RCS ${Launcher_Branding_WindowsRC})
+    set(LAUNCHER_RCS ${Launcher_Branding_WindowsRC} ${Launcher_Branding_WindowsManifest})
 endif()
 
 # Add executable
@@ -928,6 +928,13 @@ endif()
 
 add_executable(${Launcher_Name} MACOSX_BUNDLE WIN32 main.cpp ${LAUNCHER_RCS})
 target_link_libraries(${Launcher_Name} Launcher_logic)
+if(WIN32)
+    target_compile_definitions(${Launcher_Name} PRIVATE
+        WERK_VERSION_MAJOR=${Launcher_VERSION_MAJOR}
+        WERK_VERSION_MINOR=${Launcher_VERSION_MINOR}
+        WERK_VERSION_HOTFIX=${Launcher_VERSION_HOTFIX}
+    )
+endif()
 if(TARGET DeployCommonDependencies)
     add_dependencies(${Launcher_Name} DeployCommonDependencies)
 endif()

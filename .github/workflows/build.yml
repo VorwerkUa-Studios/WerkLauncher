@@ -9,6 +9,8 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
+    outputs:
+      installer_artifact_id: ${{ steps.upload-installer.outputs.artifact-id }}
     steps:
     - uses: actions/checkout@v4
       with:
@@ -40,14 +42,55 @@ jobs:
       run: ctest --test-dir build -C Release --output-on-failure
     - name: Build Installer
       shell: pwsh
+      env:
+        SIGNING_CERT_PFX_BASE64: ${{ secrets.SIGNING_CERT_PFX_BASE64 }}
+        SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
       run: |
         $ver = (Get-Content build/version.txt).Trim()
-        & pwsh -ExecutionPolicy Bypass -File build_installer.ps1 -BuildDir build -Version "$ver"
+        $pfxPath = ""
+        try {
+          if ("${{ vars.SIGNPATH_ENABLED }}" -ne "true" -and $env:SIGNING_CERT_PFX_BASE64) {
+            $pfxPath = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+            [System.IO.File]::WriteAllBytes($pfxPath, [System.Convert]::FromBase64String($env:SIGNING_CERT_PFX_BASE64))
+          }
+          if ($pfxPath) {
+            & pwsh -ExecutionPolicy Bypass -File build_installer.ps1 -BuildDir build -Version "$ver" -PfxPath $pfxPath -PfxPassword $env:SIGNING_CERT_PASSWORD
+          } else {
+            & pwsh -ExecutionPolicy Bypass -File build_installer.ps1 -BuildDir build -Version "$ver"
+          }
+        } finally {
+          if ($pfxPath -and (Test-Path $pfxPath)) {
+            Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+          }
+        }
     - name: Upload Artifact
+      id: upload-installer
       uses: actions/upload-artifact@v4
       with:
         name: WerkLauncher-Windows-Installer
         path: out/installer/*.exe
+
+  sign-windows:
+    needs: [build-windows]
+    if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Submit signing request to SignPath
+      uses: signpath/github-action-submit-signing-request@v3
+      with:
+        api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+        organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+        project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'werklauncher' }}
+        signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+        artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'windows-installer' }}
+        github-artifact-id: ${{ needs.build-windows.outputs.installer_artifact_id }}
+        wait-for-completion: true
+        output-artifact-directory: signed-installer/
+    - name: Upload Signed Windows Installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: WerkLauncher-Windows-Installer-Signed
+        path: signed-installer/*.exe
 
   build-ubuntu:
     runs-on: ubuntu-latest
@@ -136,17 +179,45 @@ jobs:
         path: out/installer/*.dmg
 
   release:
-    needs: [build-windows, build-ubuntu, build-macos]
-    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build-windows.result == 'success' || needs.build-ubuntu.result == 'success')
+    needs: [build-windows, sign-windows, build-ubuntu, build-macos]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build-windows.result == 'success' || needs.build-ubuntu.result == 'success') && (needs.sign-windows.result == 'success' || needs.sign-windows.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
-    - name: Download all artifacts
+    - name: Download Signed Windows Installer
+      if: needs.sign-windows.result == 'success'
       uses: actions/download-artifact@v4
       with:
+        name: WerkLauncher-Windows-Installer-Signed
         path: release-assets
-        merge-multiple: true
+    - name: Download Unsigned Windows Installer
+      if: needs.build-windows.result == 'success' && needs.sign-windows.result != 'success'
+      uses: actions/download-artifact@v4
+      with:
+        name: WerkLauncher-Windows-Installer
+        path: release-assets
+    - name: Download Linux Packages
+      if: needs.build-ubuntu.result == 'success'
+      uses: actions/download-artifact@v4
+      with:
+        name: WerkLauncher-Linux-Packages
+        path: release-assets
+    - name: Download macOS DMG
+      if: needs.build-macos.result == 'success'
+      uses: actions/download-artifact@v4
+      with:
+        name: WerkLauncher-macOS-DMG
+        path: release-assets
+    - name: Generate SHA256SUMS
+      working-directory: release-assets
+      run: sha256sum * > SHA256SUMS.txt
+    - name: Attest Build Provenance
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: 'release-assets/*'
     - name: Publish GitHub Release
       uses: softprops/action-gh-release@v2
       with:
