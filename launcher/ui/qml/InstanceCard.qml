@@ -20,10 +20,9 @@ Item {
     readonly property bool isRunning: instanceData && instanceData.isRunning ? true : false
     readonly property string gameVer: instanceData && instanceData.gameVersion ? instanceData.gameVersion : ""
     readonly property string modLoader: instanceData && instanceData.loader ? instanceData.loader : ""
-    readonly property string playDuration: instanceData && instanceData.playTime ? instanceData.playTime : ""
     readonly property string coverUrl: instanceData && instanceData.screenshot ? instanceData.screenshot : ""
 
-    scale: cardMouse.pressed ? 0.98 : (cardHover.hovered ? 1.025 : 1.0)
+    scale: cardMouse.pressed ? 0.985 : (cardHover.hovered ? 1.015 : 1.0)
     Behavior on scale {
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
@@ -39,30 +38,20 @@ Item {
                ? Theme.bgCardSelected
                : (cardHover.hovered ? Theme.bgCardHover : Theme.bgCard)
 
-        border.color: isRunning
-                      ? Theme.statusRunning
-                      : (selected
-                             ? Theme.accent
-                             : (cardHover.hovered ? Theme.borderHover : Theme.borderSubtle))
-        border.width: isRunning || selected ? 2 : 1
+        border.color: selected
+                      ? Theme.accent
+                      : (cardHover.hovered ? Theme.borderHover : Theme.borderSubtle)
+        border.width: selected ? 1.5 : 1
 
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
-
-        // Running pulse animation on border
-        SequentialAnimation on border.color {
-            running: root.isRunning
-            loops: Animation.Infinite
-            ColorAnimation { from: Theme.statusRunning; to: Theme.alpha(Theme.statusRunning, 0.4); duration: 1000; easing.type: Easing.InOutQuad }
-            ColorAnimation { from: Theme.alpha(Theme.statusRunning, 0.4); to: Theme.statusRunning; duration: 1000; easing.type: Easing.InOutQuad }
-        }
 
         // --- HERO COVER BACKGROUND (if instance has screenshot) ---
         Item {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 50
+            height: 64
             visible: root.coverUrl !== ""
             clip: true
 
@@ -70,7 +59,7 @@ Item {
                 anchors.fill: parent
                 source: root.coverUrl
                 fillMode: Image.PreserveAspectCrop
-                opacity: cardHover.hovered ? 0.45 : 0.28
+                opacity: cardHover.hovered ? 0.5 : 0.32
                 Behavior on opacity { NumberAnimation { duration: Theme.animNormal } }
             }
 
@@ -78,7 +67,7 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "transparent" }
-                    GradientStop { position: 0.7; color: Theme.alpha(card.color, 0.6) }
+                    GradientStop { position: 0.65; color: Theme.alpha(card.color, 0.65) }
                     GradientStop { position: 1.0; color: card.color }
                 }
             }
@@ -107,65 +96,23 @@ Item {
             }
         }
 
-        // --- RUNNING BADGE ---
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.margins: 10
-            height: 20
-            radius: Theme.radiusPill
-            color: Theme.alpha(Theme.statusRunning, 0.2)
-            border.color: Theme.alpha(Theme.statusRunning, 0.6)
-            border.width: 1
-            visible: root.isRunning
-            z: 2
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 8
-                spacing: 5
-
-                Rectangle {
-                    width: 7
-                    height: 7
-                    radius: 4
-                    color: Theme.statusRunning
-
-                    SequentialAnimation on opacity {
-                        loops: Animation.Infinite
-                        NumberAnimation { from: 1.0; to: 0.3; duration: 800; easing.type: Easing.InOutQuad }
-                        NumberAnimation { from: 0.3; to: 1.0; duration: 800; easing.type: Easing.InOutQuad }
-                    }
-                }
-
-                Text {
-                    text: qsTranslate("MainWindow", "Running")
-                    color: Theme.statusRunning
-                    font.pixelSize: 10
-                    font.family: Theme.fontFamily
-                    font.bold: true
-                }
-            }
-        }
-
         // --- MAIN CONTENT ---
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 4
+            anchors.margins: 12
+            spacing: 8
 
             // Icon Container
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 54
+                Layout.preferredHeight: 60
                 Layout.alignment: Qt.AlignHCenter
 
                 Rectangle {
                     id: iconBg
                     anchors.centerIn: parent
-                    width: 50
-                    height: 50
+                    width: 56
+                    height: 56
                     radius: Theme.radiusMd
                     color: root.bright ? "#f4f4f5" : "#14171d"
                     border.color: root.selected ? Theme.accent : Theme.borderSubtle
@@ -181,12 +128,34 @@ Item {
                                 : (root.instanceData.iconKey
                                    ? "image://themedicon/" + root.instanceData.iconKey + "?v=" + root.iconVersion
                                    : "")
-                        width: 40
-                        height: 40
+                        width: 42
+                        height: 42
                         fillMode: Image.PreserveAspectFit
                         sourceSize.width: 96
                         sourceSize.height: 96
                         smooth: true
+                    }
+
+                    // Subtle live status dot when instance is running
+                    Rectangle {
+                        width: 11
+                        height: 11
+                        radius: 6
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.rightMargin: -2
+                        anchors.bottomMargin: -2
+                        color: Theme.statusRunning
+                        border.color: card.color
+                        border.width: 2
+                        visible: root.isRunning
+
+                        SequentialAnimation on opacity {
+                            running: root.isRunning
+                            loops: Animation.Infinite
+                            NumberAnimation { from: 1.0; to: 0.45; duration: 900; easing.type: Easing.InOutQuad }
+                            NumberAnimation { from: 0.45; to: 1.0; duration: 900; easing.type: Easing.InOutQuad }
+                        }
                     }
                 }
             }
@@ -194,12 +163,12 @@ Item {
             // Instance Name
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 26
+                Layout.preferredHeight: 34
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
                 font.pixelSize: 13
-                font.family: Theme.fontDisplay
-                font.bold: true
+                font.family: Theme.fontFamily
+                font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.WordWrap
@@ -215,8 +184,8 @@ Item {
 
                 // Loader / Version Badge
                 Rectangle {
-                    Layout.preferredHeight: 16
-                    implicitWidth: verText.implicitWidth + 8
+                    Layout.preferredHeight: 20
+                    implicitWidth: verText.implicitWidth + 14
                     radius: Theme.radiusPill
                     color: Theme.bgPill
                     border.color: Theme.borderSubtle
@@ -227,18 +196,20 @@ Item {
                         anchors.centerIn: parent
                         text: (root.modLoader ? root.modLoader + " " : "") + root.gameVer
                         color: Theme.textSecondary
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.family: Theme.fontFamily
-                        font.bold: true
+                        font.weight: Font.Medium
                     }
                 }
             }
 
+            Item { Layout.fillHeight: true }
+
             // Action Buttons Overlay
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 26
-                spacing: 4
+                Layout.preferredHeight: 30
+                spacing: 6
                 opacity: cardHover.hovered || root.selected ? 1 : 0
                 enabled: cardHover.hovered || root.selected
 
@@ -248,20 +219,20 @@ Item {
                 Button {
                     id: playButton
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 26
+                    Layout.preferredHeight: 30
                     padding: 0
-                    leftPadding: 6
-                    rightPadding: 6
+                    leftPadding: 8
+                    rightPadding: 8
                     background: Rectangle {
                         color: playButton.hovered
                                ? Theme.accent
-                               : (root.bright ? "#e5e7eb" : "#2a2e39")
+                               : (root.bright ? "#e5e7eb" : "#252933")
                         radius: Theme.radiusSm
                         border.color: playButton.hovered ? Theme.accent : Theme.borderSubtle
                         Behavior on color { ColorAnimation { duration: 100 } }
                     }
                     contentItem: RowLayout {
-                        spacing: 4
+                        spacing: 5
                         Item { Layout.fillWidth: true }
                         Image {
                             id: playImage
@@ -281,9 +252,9 @@ Item {
                         Text {
                             text: qsTranslate("MainWindow", "Play")
                             color: playButton.hovered ? Theme.textOnAccent : Theme.textPrimary
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             font.family: Theme.fontFamily
-                            font.bold: true
+                            font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
                         Item { Layout.fillWidth: true }
@@ -297,20 +268,21 @@ Item {
                 // Edit Button
                 Button {
                     id: settingsButton
-                    Layout.preferredWidth: 26
-                    Layout.preferredHeight: 26
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
                     background: Rectangle {
-                        color: settingsButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#2a2e39")
+                        color: settingsButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#252933")
                         border.color: Theme.borderSubtle
                         radius: Theme.radiusSm
+                        Behavior on color { ColorAnimation { duration: 100 } }
                     }
                     contentItem: Item {
                         Image {
                             id: settingsImage
                             anchors.centerIn: parent
                             source: root.controller ? root.controller.getThemedIconUrl("settings") + "?v=" + root.iconVersion : ""
-                            width: 12
-                            height: 12
+                            width: 13
+                            height: 13
                             sourceSize: Qt.size(24, 24)
                             smooth: true
                             visible: false
@@ -347,20 +319,21 @@ Item {
                 // Folder Button
                 Button {
                     id: folderButton
-                    Layout.preferredWidth: 26
-                    Layout.preferredHeight: 26
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
                     background: Rectangle {
-                        color: folderButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#2a2e39")
+                        color: folderButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#252933")
                         border.color: Theme.borderSubtle
                         radius: Theme.radiusSm
+                        Behavior on color { ColorAnimation { duration: 100 } }
                     }
                     contentItem: Item {
                         Image {
                             id: folderImage
                             anchors.centerIn: parent
                             source: root.controller ? root.controller.getThemedIconUrl("viewfolder") + "?v=" + root.iconVersion : ""
-                            width: 12
-                            height: 12
+                            width: 13
+                            height: 13
                             sourceSize: Qt.size(24, 24)
                             smooth: true
                             visible: false

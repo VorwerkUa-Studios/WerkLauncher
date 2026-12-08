@@ -51,8 +51,8 @@ Rectangle {
     property int selectedInstanceIndex: -1
     property var instanceGroups: []
     property bool initializingSortMode: true
-    property int instanceCardWidth: Math.max(130, Math.min(160, (width - 80) / Math.max(1, Math.floor((width - 80) / 140))))
-    property int instanceCardHeight: 160
+    property int instanceCardWidth: Math.max(168, Math.min(196, (width - 80) / Math.max(1, Math.floor((width - 80) / 180))))
+    property int instanceCardHeight: 188
 
     function openMenuAt(menu, x, y) {
         const menuWidth = menu.implicitWidth > 0 ? menu.implicitWidth : menu.width
@@ -324,7 +324,7 @@ Rectangle {
                     Flickable {
                         id: instanceGroupsView
                         anchors.fill: parent
-                        anchors.margins: 16
+                        anchors.margins: 20
                         clip: true
                         contentWidth: width
                         contentHeight: groupsColumn.implicitHeight
@@ -443,7 +443,7 @@ Rectangle {
 
                                     Flow {
                                         width: parent.width
-                                        spacing: 14
+                                        spacing: 16
                                         height: childrenRect.height
                                         visible: !groupSection.collapsed
 
