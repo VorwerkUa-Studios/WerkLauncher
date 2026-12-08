@@ -21,6 +21,7 @@
         <file alias="AboutDialog.qml">../ui/qml/AboutDialog.qml</file>
         <file alias="CopyInstanceDialog.qml">../ui/qml/CopyInstanceDialog.qml</file>
         <file alias="CreateShortcutDialog.qml">../ui/qml/CreateShortcutDialog.qml</file>
+        <file alias="FriendsDialog.qml">../ui/qml/FriendsDialog.qml</file>
         <file alias="GameOptionsPage.qml">../ui/qml/GameOptionsPage.qml</file>
         <file alias="GroupInputDialog.qml">../ui/qml/GroupInputDialog.qml</file>
         <file alias="IconPickerDialog.qml">../ui/qml/IconPickerDialog.qml</file>

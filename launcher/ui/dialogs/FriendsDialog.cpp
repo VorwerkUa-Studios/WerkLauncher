@@ -2,409 +2,305 @@
 
 #include "Application.h"
 #include "social/CoopTunnel.h"
+#include "ui/GuiUtil.h"
+#include "ui/widgets/CustomTitleBar.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QDateTime>
-#include <QGroupBox>
-#include <QHBoxLayout>
-#include <QMessageBox>
-#include <QSplitter>
+#include <QQuickWidget>
+#include <QUrl>
 #include <QVBoxLayout>
 
 FriendsDialog::FriendsDialog(QWidget *parent) : QDialog(parent) {
+  setWindowFlags(Qt::FramelessWindowHint | windowFlags());
   setWindowTitle(tr("Friends & Co-op Tunnel"));
-  resize(820, 560);
+  resize(880, 600);
 
-  auto *root = new QVBoxLayout(this);
+  auto *mainLayout = new QVBoxLayout(this);
+  mainLayout->setContentsMargins(0, 0, 0, 0);
+  mainLayout->setSpacing(0);
 
-  // Top Co-op Host & Status bar
-  auto *coopBox = new QGroupBox(tr("Co-op Tunnel (No Radmin / Tailscale needed)"), this);
-  auto *coopLayout = new QVBoxLayout(coopBox);
+  auto *titleBar = new CustomTitleBar(this);
+  titleBar->setTitle(tr("Friends & Co-op Tunnel"));
+  mainLayout->addWidget(titleBar);
 
-  auto *topRow = new QHBoxLayout();
-  m_statusLabel = new QLabel(this);
-  topRow->addWidget(m_statusLabel, 1);
-  coopLayout->addLayout(topRow);
+  auto *qmlWidget = GuiUtil::createQuickWidget(this);
+  qmlWidget->setObjectName(QStringLiteral("friendsDialogQml"));
+  qmlWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
+  qmlWidget->setInitialProperties(
+      {{QStringLiteral("dialogController"),
+        QVariant::fromValue(static_cast<QObject *>(this))}});
 
-  auto *hostRow = new QHBoxLayout();
-  hostRow->addWidget(new QLabel(tr("Minecraft LAN Port:"), this));
-  m_lanPortSpin = new QSpinBox(this);
-  m_lanPortSpin->setRange(1024, 65535);
-  m_lanPortSpin->setValue(25565);
-  hostRow->addWidget(m_lanPortSpin);
+  connect(qmlWidget, &QQuickWidget::statusChanged, this,
+          [qmlWidget](QQuickWidget::Status status) {
+            if (status == QQuickWidget::Error) {
+              for (const auto &err : qmlWidget->errors()) {
+                qCritical() << "FriendsDialog QML error:" << err.toString();
+              }
+            }
+          });
 
-  hostRow->addWidget(new QLabel(tr("Max:"), this));
-  m_maxPlayersSpin = new QSpinBox(this);
-  m_maxPlayersSpin->setRange(1, 50);
-  m_maxPlayersSpin->setValue(10);
-  hostRow->addWidget(m_maxPlayersSpin);
-
-  m_worldNameEdit = new QLineEdit(this);
-  m_worldNameEdit->setPlaceholderText(tr("World / Modpack name (optional)"));
-  m_worldNameEdit->setText(tr("My Minecraft World"));
-  hostRow->addWidget(m_worldNameEdit, 1);
-
-  m_hostToggleBtn = new QPushButton(tr("Open World to Friends"), this);
-  hostRow->addWidget(m_hostToggleBtn);
-  coopLayout->addLayout(hostRow);
-
-  m_hostInfoLabel = new QLabel(this);
-  m_hostInfoLabel->setVisible(false);
-  coopLayout->addWidget(m_hostInfoLabel);
-
-  m_clientTunnelLabel = new QLabel(this);
-  m_clientTunnelLabel->setVisible(false);
-  m_clientTunnelLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-  coopLayout->addWidget(m_clientTunnelLabel);
-
-  root->addWidget(coopBox);
-
-  // Main splitter: Friends (left) | Chat (right)
-  auto *splitter = new QSplitter(Qt::Horizontal, this);
-
-  auto *leftWidget = new QWidget(this);
-  auto *leftLayout = new QVBoxLayout(leftWidget);
-  leftLayout->setContentsMargins(0, 0, 0, 0);
-
-  auto *addRow = new QHBoxLayout();
-  m_addFriendEdit = new QLineEdit(this);
-  m_addFriendEdit->setPlaceholderText(tr("Friend's nickname..."));
-  m_addFriendBtn = new QPushButton(tr("Add"), this);
-  addRow->addWidget(m_addFriendEdit, 1);
-  addRow->addWidget(m_addFriendBtn);
-  leftLayout->addLayout(addRow);
-
-  leftLayout->addWidget(new QLabel(tr("Friend Requests:"), this));
-  m_requestsList = new QListWidget(this);
-  m_requestsList->setMaximumHeight(110);
-  leftLayout->addWidget(m_requestsList);
-
-  leftLayout->addWidget(new QLabel(tr("Friends:"), this));
-  m_friendsList = new QListWidget(this);
-  leftLayout->addWidget(m_friendsList, 1);
-
-  splitter->addWidget(leftWidget);
-
-  auto *rightWidget = new QWidget(this);
-  auto *rightLayout = new QVBoxLayout(rightWidget);
-  rightLayout->setContentsMargins(0, 0, 0, 0);
-
-  auto *chatTop = new QHBoxLayout();
-  m_chatHeader = new QLabel(tr("Select a friend to chat or join"), this);
-  m_joinBtn = new QPushButton(tr("Join World"), this);
-  m_joinBtn->setVisible(false);
-  m_inviteBtn = new QPushButton(tr("Invite to World"), this);
-  m_inviteBtn->setVisible(false);
-  chatTop->addWidget(m_chatHeader, 1);
-  chatTop->addWidget(m_joinBtn);
-  chatTop->addWidget(m_inviteBtn);
-  rightLayout->addLayout(chatTop);
-
-  m_chatView = new QTextBrowser(this);
-  rightLayout->addWidget(m_chatView, 1);
-
-  auto *sendRow = new QHBoxLayout();
-  m_chatInput = new QLineEdit(this);
-  m_chatInput->setPlaceholderText(tr("Write a message..."));
-  m_sendBtn = new QPushButton(tr("Send"), this);
-  sendRow->addWidget(m_chatInput, 1);
-  sendRow->addWidget(m_sendBtn);
-  rightLayout->addLayout(sendRow);
-
-  splitter->addWidget(rightWidget);
-  splitter->setStretchFactor(0, 2);
-  splitter->setStretchFactor(1, 3);
-  root->addWidget(splitter, 1);
+  qmlWidget->setSource(QUrl(QStringLiteral("qrc:/qml/FriendsDialog.qml")));
+  mainLayout->addWidget(qmlWidget, 1);
 
   auto *social = APPLICATION->socialClient();
   auto *host = APPLICATION->coopHost();
   auto *client = APPLICATION->coopClient();
 
-  connect(m_addFriendBtn, &QPushButton::clicked, this,
-          &FriendsDialog::onAddFriend);
-  connect(m_addFriendEdit, &QLineEdit::returnPressed, this,
-          &FriendsDialog::onAddFriend);
-  connect(m_friendsList, &QListWidget::itemSelectionChanged, this,
-          &FriendsDialog::onFriendSelected);
-  connect(m_sendBtn, &QPushButton::clicked, this,
-          &FriendsDialog::onSendMessage);
-  connect(m_chatInput, &QLineEdit::returnPressed, this,
-          &FriendsDialog::onSendMessage);
-  connect(m_hostToggleBtn, &QPushButton::clicked, this,
-          &FriendsDialog::onHostToggle);
-  connect(m_inviteBtn, &QPushButton::clicked, this,
-          &FriendsDialog::onInviteToRoom);
-  connect(m_joinBtn, &QPushButton::clicked, this, [this]() {
-    if (!m_selectedPeerRoomId.isEmpty()) {
-      onJoinRoom(m_selectedPeerRoomId, m_selectedPeerName);
-    }
-  });
-
   if (social) {
     connect(social, &SocialClient::connectionChanged, this,
-            &FriendsDialog::refreshUI);
+            &FriendsDialog::rebuildModels);
     connect(social, &SocialClient::friendsUpdated, this,
-            &FriendsDialog::refreshUI);
+            &FriendsDialog::rebuildModels);
     connect(social, &SocialClient::messagesLoaded, this,
             &FriendsDialog::onMessagesLoaded);
     connect(social, &SocialClient::messageReceived, this,
             &FriendsDialog::onMessageReceived);
     connect(social, &SocialClient::actionStatus, this,
             [this](const QString &msg, bool isError) {
-              if (isError) {
-                QMessageBox::warning(this, tr("Friends"), msg);
-              } else {
-                QMessageBox::information(this, tr("Friends"), msg);
-              }
+              setNotice(msg, isError);
             });
     social->refreshFriends();
   }
 
   if (host) {
     connect(host, &CoopTunnelHost::started, this, [this](const QString &) {
-      refreshUI();
+      rebuildModels();
     });
-    connect(host, &CoopTunnelHost::stopped, this, [this]() { refreshUI(); });
+    connect(host, &CoopTunnelHost::stopped, this,
+            &FriendsDialog::rebuildModels);
     connect(host, &CoopTunnelHost::guestCountChanged, this,
-            [this](int) { refreshUI(); });
+            [this](int) { rebuildModels(); });
     connect(host, &CoopTunnelHost::errorOccurred, this,
             [this](const QString &err) {
-              QMessageBox::critical(this, tr("Co-op Host Error"), err);
-              refreshUI();
+              setNotice(err, true);
+              rebuildModels();
             });
   }
 
   if (client) {
     connect(client, &CoopTunnelClient::ready, this,
             [this](const QString &addr) {
-              QApplication::clipboard()->setText(addr);
-              m_clientTunnelLabel->setText(
-                  tr("Connected to friend's tunnel! Paste in Minecraft Direct Connect: <b>%1</b> (copied to clipboard)")
-                      .arg(addr));
-              m_clientTunnelLabel->setVisible(true);
+              copyText(addr);
+              setNotice(tr("Tunnel ready: %1 (copied to clipboard)").arg(addr));
+              rebuildModels();
             });
-    connect(client, &CoopTunnelClient::stopped, this, [this]() {
-      m_clientTunnelLabel->setVisible(false);
-    });
+    connect(client, &CoopTunnelClient::stopped, this,
+            &FriendsDialog::rebuildModels);
+    connect(client, &CoopTunnelClient::errorOccurred, this,
+            [this](const QString &err) { setNotice(err, true); });
   }
 
-  refreshUI();
+  rebuildModels();
+  GuiUtil::fitWindowToAvailableScreen(this, size());
 }
 
-void FriendsDialog::refreshUI() {
-  auto *social = APPLICATION->socialClient();
-  auto *host = APPLICATION->coopHost();
-  auto *client = APPLICATION->coopClient();
+bool FriendsDialog::hasCredentials() const {
+  auto *s = APPLICATION->socialClient();
+  return s && s->hasCredentials();
+}
 
-  if (!social || !social->hasCredentials()) {
-    m_statusLabel->setText(
-        tr("<b>Status:</b> Log in with an Oracle account to use Friends & Co-op."));
-    m_addFriendBtn->setEnabled(false);
-    m_hostToggleBtn->setEnabled(false);
-    m_sendBtn->setEnabled(false);
-    return;
-  }
+bool FriendsDialog::isConnected() const {
+  auto *s = APPLICATION->socialClient();
+  return s && s->isConnected();
+}
 
-  m_addFriendBtn->setEnabled(true);
-  m_hostToggleBtn->setEnabled(true);
-  m_sendBtn->setEnabled(!m_selectedPeerId.isEmpty());
+QString FriendsDialog::currentUsername() const {
+  auto *s = APPLICATION->socialClient();
+  return s ? s->currentUsername() : QString();
+}
 
-  m_statusLabel->setText(
-      social->isConnected()
-          ? tr("<b>Status:</b> Online as <b>%1</b>")
-                .arg(social->currentUsername().toHtmlEscaped())
-          : tr("<b>Status:</b> Reconnecting to Oracle social server..."));
+bool FriendsDialog::isHosting() const {
+  auto *h = APPLICATION->coopHost();
+  return h && h->isActive();
+}
 
-  if (host && host->isActive()) {
-    m_hostToggleBtn->setText(tr("Stop Hosting"));
-    m_lanPortSpin->setEnabled(false);
-    m_maxPlayersSpin->setEnabled(false);
-    m_worldNameEdit->setEnabled(false);
-    m_hostInfoLabel->setText(
-        tr("Hosting LAN port <b>%1</b> | Room: <code>%2</code> | Connected guests: <b>%3</b>")
-            .arg(host->lanPort())
-            .arg(host->roomId())
-            .arg(host->connectedGuests()));
-    m_hostInfoLabel->setVisible(true);
-  } else {
-    m_hostToggleBtn->setText(tr("Open World to Friends"));
-    m_lanPortSpin->setEnabled(true);
-    m_maxPlayersSpin->setEnabled(true);
-    m_worldNameEdit->setEnabled(true);
-    m_hostInfoLabel->setVisible(false);
-  }
+int FriendsDialog::hostPort() const {
+  auto *h = APPLICATION->coopHost();
+  return h ? h->lanPort() : 25565;
+}
 
-  if (client && client->isActive()) {
-    m_clientTunnelLabel->setText(
-        tr("Connected to friend's tunnel! Minecraft Direct Connect: <b>%1</b>")
-            .arg(client->localAddress()));
-    m_clientTunnelLabel->setVisible(true);
-  }
+QString FriendsDialog::hostRoomId() const {
+  auto *h = APPLICATION->coopHost();
+  return h ? h->roomId() : QString();
+}
 
-  // Incoming requests
-  m_requestsList->clear();
-  for (const auto &req : social->incomingRequests()) {
-    auto *item = new QListWidgetItem(m_requestsList);
-    auto *rowWidget = new QWidget(m_requestsList);
-    auto *rowLayout = new QHBoxLayout(rowWidget);
-    rowLayout->setContentsMargins(4, 2, 4, 2);
-    rowLayout->addWidget(new QLabel(req.username, rowWidget), 1);
-    auto *acceptBtn = new QPushButton(tr("Accept"), rowWidget);
-    auto *declineBtn = new QPushButton(tr("Decline"), rowWidget);
-    rowLayout->addWidget(acceptBtn);
-    rowLayout->addWidget(declineBtn);
+int FriendsDialog::hostGuestCount() const {
+  auto *h = APPLICATION->coopHost();
+  return h ? h->connectedGuests() : 0;
+}
 
-    QString uid = req.userId;
-    connect(acceptBtn, &QPushButton::clicked, this, [social, uid]() {
-      social->respondFriendRequest(uid, "accept");
-    });
-    connect(declineBtn, &QPushButton::clicked, this, [social, uid]() {
-      social->respondFriendRequest(uid, "decline");
-    });
+bool FriendsDialog::isClientActive() const {
+  auto *c = APPLICATION->coopClient();
+  return c && c->isActive();
+}
 
-    item->setSizeHint(rowWidget->sizeHint());
-    m_requestsList->setItemWidget(item, rowWidget);
-  }
+QString FriendsDialog::clientLocalAddress() const {
+  auto *c = APPLICATION->coopClient();
+  return (c && c->isActive()) ? c->localAddress() : QString();
+}
 
-  // Friends list
-  m_friendsList->clear();
-  m_selectedPeerRoomId.clear();
-  for (const auto &f : social->friends()) {
-    QString badge = tr("Offline");
-    if (f.online) {
-      if (!f.coopRoomId.isEmpty()) {
-        badge = tr("Hosting: %1 [JOINABLE]").arg(f.instanceName);
-      } else if (f.status == "playing" && !f.instanceName.isEmpty()) {
-        badge = tr("Playing %1").arg(f.instanceName);
-      } else {
-        badge = tr("Online");
+void FriendsDialog::setNotice(const QString &msg, bool isError) {
+  m_statusNotice = msg;
+  m_statusNoticeError = isError;
+  emit noticeChanged();
+}
+
+void FriendsDialog::rebuildModels() {
+  m_friends.clear();
+  m_requests.clear();
+
+  if (auto *social = APPLICATION->socialClient()) {
+    for (const auto &r : social->incomingRequests()) {
+      QVariantMap item;
+      item["userId"] = r.userId;
+      item["username"] = r.username;
+      m_requests.append(item);
+    }
+
+    m_selectedPeerRoomId.clear();
+    for (const auto &f : social->friends()) {
+      QVariantMap item;
+      item["userId"] = f.userId;
+      item["username"] = f.username;
+      item["online"] = f.online;
+      item["status"] = f.status;
+      item["instanceName"] = f.instanceName;
+      item["coopRoomId"] = f.coopRoomId;
+      m_friends.append(item);
+
+      if (f.userId == m_selectedPeerId) {
+        m_selectedPeerRoomId = f.coopRoomId;
       }
     }
-    auto *item =
-        new QListWidgetItem(QString("%1  (%2)").arg(f.username, badge), m_friendsList);
-    item->setData(Qt::UserRole, f.userId);
-    item->setData(Qt::UserRole + 1, f.username);
-    item->setData(Qt::UserRole + 2, f.coopRoomId);
-    if (f.userId == m_selectedPeerId) {
-      item->setSelected(true);
-      m_selectedPeerRoomId = f.coopRoomId;
+  }
+
+  emit stateChanged();
+  emit selectionChanged();
+}
+
+void FriendsDialog::sendFriendRequest(const QString &username) {
+  if (auto *s = APPLICATION->socialClient()) {
+    s->sendFriendRequest(username.trimmed());
+  }
+}
+
+void FriendsDialog::respondFriendRequest(const QString &userId,
+                                         const QString &action) {
+  if (auto *s = APPLICATION->socialClient()) {
+    s->respondFriendRequest(userId, action);
+  }
+}
+
+void FriendsDialog::removeFriend(const QString &userId) {
+  if (auto *s = APPLICATION->socialClient()) {
+    s->removeFriend(userId);
+    if (m_selectedPeerId == userId) {
+      m_selectedPeerId.clear();
+      m_selectedPeerName.clear();
+      m_selectedPeerRoomId.clear();
+      m_messages.clear();
+      emit selectionChanged();
+      emit messagesChanged();
     }
   }
-
-  m_joinBtn->setVisible(!m_selectedPeerRoomId.isEmpty());
-  m_inviteBtn->setVisible(!m_selectedPeerId.isEmpty() && host && host->isActive());
 }
 
-void FriendsDialog::onAddFriend() {
-  auto *social = APPLICATION->socialClient();
-  if (!social)
-    return;
-  QString name = m_addFriendEdit->text().trimmed();
-  if (name.isEmpty())
-    return;
-  social->sendFriendRequest(name);
-  m_addFriendEdit->clear();
-}
+void FriendsDialog::selectPeer(const QString &userId, const QString &username,
+                               const QString &roomId) {
+  m_selectedPeerId = userId;
+  m_selectedPeerName = username;
+  m_selectedPeerRoomId = roomId;
+  m_messages.clear();
+  emit selectionChanged();
+  emit messagesChanged();
 
-void FriendsDialog::onFriendSelected() {
-  auto items = m_friendsList->selectedItems();
-  if (items.isEmpty()) {
-    return;
-  }
-  auto *item = items.first();
-  m_selectedPeerId = item->data(Qt::UserRole).toString();
-  m_selectedPeerName = item->data(Qt::UserRole + 1).toString();
-  m_selectedPeerRoomId = item->data(Qt::UserRole + 2).toString();
-
-  m_chatHeader->setText(
-      tr("Chat with <b>%1</b>").arg(m_selectedPeerName.toHtmlEscaped()));
-  m_sendBtn->setEnabled(true);
-  m_joinBtn->setVisible(!m_selectedPeerRoomId.isEmpty());
-  auto *host = APPLICATION->coopHost();
-  m_inviteBtn->setVisible(host && host->isActive());
-
-  m_chatView->clear();
-  if (auto *social = APPLICATION->socialClient()) {
-    social->fetchMessages(m_selectedPeerId);
+  if (auto *s = APPLICATION->socialClient()) {
+    s->fetchMessages(userId);
   }
 }
 
-void FriendsDialog::onSendMessage() {
-  auto *social = APPLICATION->socialClient();
-  if (!social || m_selectedPeerId.isEmpty())
+void FriendsDialog::sendMessage(const QString &text) {
+  QString trimmed = text.trimmed();
+  if (trimmed.isEmpty() || m_selectedPeerId.isEmpty())
     return;
-  QString text = m_chatInput->text().trimmed();
-  if (text.isEmpty())
-    return;
-  social->sendMessage(m_selectedPeerId, text);
-  m_chatInput->clear();
+  if (auto *s = APPLICATION->socialClient()) {
+    s->sendMessage(m_selectedPeerId, trimmed);
+  }
 }
 
-void FriendsDialog::onHostToggle() {
+void FriendsDialog::toggleHost(int lanPort, const QString &worldName,
+                               int maxPlayers) {
   auto *host = APPLICATION->coopHost();
   if (!host)
     return;
   if (host->isActive()) {
     host->stop();
   } else {
-    host->start(static_cast<quint16>(m_lanPortSpin->value()),
-                m_worldNameEdit->text().trimmed(), "1.21",
-                m_maxPlayersSpin->value());
+    host->start(static_cast<quint16>(lanPort), worldName.trimmed(), "1.21",
+                maxPlayers);
   }
 }
 
-void FriendsDialog::onInviteToRoom() {
-  auto *social = APPLICATION->socialClient();
-  auto *host = APPLICATION->coopHost();
-  if (!social || !host || !host->isActive() || m_selectedPeerId.isEmpty())
+void FriendsDialog::inviteSelectedPeer(const QString &worldName) {
+  auto *s = APPLICATION->socialClient();
+  auto *h = APPLICATION->coopHost();
+  if (!s || !h || !h->isActive() || m_selectedPeerId.isEmpty())
     return;
-  social->sendMessage(
-      m_selectedPeerId,
-      tr("Join my Minecraft world (%1)!").arg(m_worldNameEdit->text().trimmed()),
-      "coop_invite", host->roomId());
+  s->sendMessage(m_selectedPeerId,
+                 tr("Join my Minecraft world (%1)!").arg(worldName.trimmed()),
+                 "coop_invite", h->roomId());
 }
 
-void FriendsDialog::onJoinRoom(const QString &roomId, const QString &hostName) {
-  auto *client = APPLICATION->coopClient();
-  if (!client)
+void FriendsDialog::joinRoom(const QString &roomId, const QString &hostName) {
+  auto *c = APPLICATION->coopClient();
+  if (!c || roomId.isEmpty())
     return;
-  if (client->start(roomId)) {
-    QMessageBox::information(
-        this, tr("Co-op Tunnel Ready"),
-        tr("Tunnel to %1 is open!\n\nLocal address: %2\n(Already copied to clipboard — paste it in Minecraft -> Multiplayer -> Direct Connection)")
-            .arg(hostName, client->localAddress()));
+  if (c->start(roomId)) {
+    copyText(c->localAddress());
+    setNotice(tr("Connected to %1! Paste in Direct Connect: %2")
+                  .arg(hostName, c->localAddress()));
+    rebuildModels();
   }
 }
 
-void FriendsDialog::appendMessageToView(const SocialMessage &msg) {
-  auto *social = APPLICATION->socialClient();
-  bool isMe = social && (msg.senderId == social->currentUserId());
-  QString sender = isMe ? tr("You") : m_selectedPeerName;
-  QString timeStr =
-      QDateTime::fromSecsSinceEpoch(msg.createdAt).toString("HH:mm");
-  QString bodyHtml = msg.body.toHtmlEscaped();
-  if (msg.msgType == "coop_invite" && !msg.roomId.isEmpty()) {
-    bodyHtml += QString(" <i>[Co-op Room: %1]</i>")
-                    .arg(msg.roomId.toHtmlEscaped());
+void FriendsDialog::stopClientTunnel() {
+  if (auto *c = APPLICATION->coopClient()) {
+    c->stop();
   }
-  m_chatView->append(QString("<span style='color:#888'>[%1]</span> <b>%2:</b> %3")
-                         .arg(timeStr, sender.toHtmlEscaped(), bodyHtml));
+}
+
+void FriendsDialog::copyText(const QString &text) {
+  QApplication::clipboard()->setText(text);
+}
+
+QVariantMap FriendsDialog::messageToMap(const SocialMessage &m) const {
+  auto *s = APPLICATION->socialClient();
+  QVariantMap map;
+  map["isMe"] = s && (m.senderId == s->currentUserId());
+  map["body"] = m.body;
+  map["msgType"] = m.msgType;
+  map["roomId"] = m.roomId;
+  map["time"] = QDateTime::fromSecsSinceEpoch(m.createdAt).toString("HH:mm");
+  return map;
 }
 
 void FriendsDialog::onMessagesLoaded(const QString &peerId,
                                      const QVector<SocialMessage> &messages) {
   if (peerId != m_selectedPeerId)
     return;
-  m_chatView->clear();
+  m_messages.clear();
   for (const auto &m : messages) {
-    appendMessageToView(m);
+    m_messages.append(messageToMap(m));
   }
+  emit messagesChanged();
 }
 
 void FriendsDialog::onMessageReceived(const QString &peerId,
                                       const SocialMessage &message,
                                       const QString &) {
-  if (peerId == m_selectedPeerId) {
-    appendMessageToView(message);
-  }
+  if (peerId != m_selectedPeerId)
+    return;
+  m_messages.append(messageToMap(message));
+  emit messagesChanged();
 }

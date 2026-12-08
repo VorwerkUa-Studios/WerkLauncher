@@ -76,23 +76,24 @@ LanguageWizardPage::LanguageWizardPage(QWidget *parent)
       return btn;
   };
 
-  btnEn = createLangButton(QString::fromUtf8("EN  English"), "en_US");
   btnUk = createLangButton(QString::fromUtf8("UK  \xD0\xA3\xD0\xBA\xD1\x80\xD0\xB0\xD1\x97\xD0\xBD\xD1\x81\xD1\x8C\xD0\xBA\xD0\xB0"), "uk");
+  btnEn = createLangButton(QString::fromUtf8("EN  English"), "en_US");
 
-  btnLayout->addWidget(btnEn);
   btnLayout->addWidget(btnUk);
+  btnLayout->addWidget(btnEn);
   
   layout->addLayout(btnLayout);
   layout->addStretch(2);
 
-  // Set default
+  // Set default (Ukrainian first)
   auto settings = APPLICATION->settings();
   m_selectedLanguageKey = settings->get("Language").toString();
-  if (m_selectedLanguageKey == "uk") {
-      btnUk->setChecked(true);
-  } else {
+  if (m_selectedLanguageKey == "en_US") {
       btnEn->setChecked(true);
-      m_selectedLanguageKey = "en_US";
+  } else {
+      btnUk->setChecked(true);
+      m_selectedLanguageKey = "uk";
+      languageClicked("uk");
   }
 
   retranslate();

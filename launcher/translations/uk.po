@@ -6353,3 +6353,143 @@ msgstr "Не знайдено пакунок оновлення для вашо�
 msgctxt "GoUpdate::DownloadTask|"
 msgid "Couldn't create temporary folder for update download."
 msgstr "Не вдалося створити тимчасову теку для завантаження оновлення."
+
+msgctxt "MainWindow|"
+msgid "Friends & Co-op Tunnel"
+msgstr "Друзі та Co-op тунель"
+
+msgctxt "FriendsDialog|"
+msgid "Friends & Co-op Tunnel"
+msgstr "Друзі та Co-op тунель"
+
+msgctxt "FriendsDialog|"
+msgid "Log in with an Oracle account to use Friends & Co-op"
+msgstr "Увійдіть в Oracle-акаунт, щоб користуватися Друзями та Co-op"
+
+msgctxt "FriendsDialog|"
+msgid "Online as %1"
+msgstr "В мережі як %1"
+
+msgctxt "FriendsDialog|"
+msgid "Connecting to Oracle social server..."
+msgstr "Підключення до сервера друзів..."
+
+msgctxt "FriendsDialog|"
+msgid "Hosting • %1 guests"
+msgstr "Хостинг • гравців: %1"
+
+msgctxt "FriendsDialog|"
+msgid "LAN Port:"
+msgstr "LAN-порт:"
+
+msgctxt "FriendsDialog|"
+msgid "Max:"
+msgstr "Макс:"
+
+msgctxt "FriendsDialog|"
+msgid "World name (optional)"
+msgstr "Назва світу (необов'язково)"
+
+msgctxt "FriendsDialog|"
+msgid "My Minecraft World"
+msgstr "Мій світ Minecraft"
+
+msgctxt "FriendsDialog|"
+msgid "Stop Hosting"
+msgstr "Зупинити хост"
+
+msgctxt "FriendsDialog|"
+msgid "Open World to Friends"
+msgstr "Відкрити світ друзям"
+
+msgctxt "FriendsDialog|"
+msgid "Tunnel active • Direct Connect: %1"
+msgstr "Тунель активний • Пряме підключення: %1"
+
+msgctxt "FriendsDialog|"
+msgid "Copy IP"
+msgstr "Копіювати IP"
+
+msgctxt "FriendsDialog|"
+msgid "Disconnect"
+msgstr "Відключитися"
+
+msgctxt "FriendsDialog|"
+msgid "Friend's nickname..."
+msgstr "Нікнейм друга..."
+
+msgctxt "FriendsDialog|"
+msgid "Add"
+msgstr "Додати"
+
+msgctxt "FriendsDialog|"
+msgid "Friend Requests"
+msgstr "Запити в друзі"
+
+msgctxt "FriendsDialog|"
+msgid "Accept"
+msgstr "Прийняти"
+
+msgctxt "FriendsDialog|"
+msgid "Decline"
+msgstr "Відхилити"
+
+msgctxt "FriendsDialog|"
+msgid "Friends"
+msgstr "Друзі"
+
+msgctxt "FriendsDialog|"
+msgid "No friends yet"
+msgstr "Поки що немає друзів"
+
+msgctxt "FriendsDialog|"
+msgid "Offline"
+msgstr "Не в мережі"
+
+msgctxt "FriendsDialog|"
+msgid "Online"
+msgstr "В мережі"
+
+msgctxt "FriendsDialog|"
+msgid "Hosting: %1"
+msgstr "Хостить: %1"
+
+msgctxt "FriendsDialog|"
+msgid "Playing %1"
+msgstr "Грає в %1"
+
+msgctxt "FriendsDialog|"
+msgid "Join"
+msgstr "Увійти"
+
+msgctxt "FriendsDialog|"
+msgid "Select a friend to chat or join"
+msgstr "Оберіть друга для чату або входу в гру"
+
+msgctxt "FriendsDialog|"
+msgid "Join World"
+msgstr "Приєднатися до світу"
+
+msgctxt "FriendsDialog|"
+msgid "Invite to World"
+msgstr "Запросити у світ"
+
+msgctxt "FriendsDialog|"
+msgid "Write a message..."
+msgstr "Написати повідомлення..."
+
+msgctxt "FriendsDialog|"
+msgid "Send"
+msgstr "Надіслати"
+
+msgctxt "FriendsDialog|"
+msgid "Tunnel ready: %1 (copied to clipboard)"
+msgstr "Тунель готовий: %1 (скопійовано в буфер)"
+
+msgctxt "FriendsDialog|"
+msgid "Join my Minecraft world (%1)!"
+msgstr "Приєднуйся до мого світу Minecraft (%1)!"
+
+msgctxt "FriendsDialog|"
+msgid "Connected to %1! Paste in Direct Connect: %2"
+msgstr "Підключено до %1! Вставте у Пряме підключення: %2"
