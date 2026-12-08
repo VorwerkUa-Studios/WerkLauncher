@@ -211,9 +211,13 @@ jobs:
       with:
         name: WerkLauncher-macOS-DMG
         path: release-assets
-    - name: Generate SHA256SUMS
+    - name: Flatten release assets and generate SHA256SUMS
       working-directory: release-assets
-      run: sha256sum * > SHA256SUMS.txt
+      run: |
+        find . -mindepth 2 -type f -exec mv -t . {} +
+        find . -mindepth 1 -type d -delete
+        sha256sum * > "${RUNNER_TEMP}/SHA256SUMS.txt"
+        mv "${RUNNER_TEMP}/SHA256SUMS.txt" .
     - name: Attest Build Provenance
       uses: actions/attest-build-provenance@v4
       with:
