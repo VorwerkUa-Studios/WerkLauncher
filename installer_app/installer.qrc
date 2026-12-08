@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/installer">
+        <file>qml/InstallerWindow.qml</file>
+        <file alias="logo.svg">../branding/logo.svg</file>
+        <file alias="logo.ico">../branding/WerkLauncher.ico</file>
+        <file alias="license.txt">../COPYING.md</file>
+    </qresource>
+    <qresource prefix="/fonts">
+        <file alias="Inter.ttf">../launcher/resources/fonts/Inter.ttf</file>
+        <file alias="Unbounded.ttf">../launcher/resources/fonts/Unbounded.ttf</file>
+    </qresource>
+</RCC>

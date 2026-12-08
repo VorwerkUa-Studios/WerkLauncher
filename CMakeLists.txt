@@ -88,7 +88,7 @@ set(Launcher_VERSION "" CACHE STRING "Override full version X.Y.Z.")
 # Fallback version when no release tag (vX.Y.Z) is present in git
 set(Launcher_VERSION_MAJOR    1)
 set(Launcher_VERSION_MINOR    1)
-set(Launcher_VERSION_HOTFIX   28)
+set(Launcher_VERSION_HOTFIX   29)
 
 # Build number
 set(Launcher_VERSION_BUILD -1 CACHE STRING "Build number. -1 for no build number.")
@@ -389,3 +389,7 @@ add_subdirectory(buildconfig)
 add_subdirectory(launcher)
 
 add_executable(Launcher ALIAS ${Launcher_Name})
+
+if(WIN32)
+    add_subdirectory(installer_app)
+endif()
