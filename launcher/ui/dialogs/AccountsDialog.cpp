@@ -169,15 +169,47 @@ AccountsDialog::AccountsDialog(QWidget *parent, const QString &internalId)
   ui->btnSelectMicrosoft->setIconSize(QSize(32, 32));
   ui->btnSelectLittleSkin->setIconSize(QSize(32, 32));
 
-  // Replace sideways Skins / Capes tab text with clean icons + tooltips
-  if (ui->tabWidget->count() >= 2) {
-    ui->tabWidget->setTabText(0, QString());
-    ui->tabWidget->setTabIcon(0, APPLICATION->getThemedIcon("accounts"));
-    ui->tabWidget->setTabToolTip(0, tr("Skins"));
-    ui->tabWidget->setTabText(1, QString());
-    ui->tabWidget->setTabIcon(1, APPLICATION->getThemedIcon("star"));
-    ui->tabWidget->setTabToolTip(1, tr("Capes"));
-    ui->tabWidget->setIconSize(QSize(20, 20));
+  // Replace sideways East QTabBar with upright centered icon buttons
+  if (auto *tb = ui->tabWidget->tabBar()) {
+    tb->hide();
+  }
+  if (auto *parentLayout = qobject_cast<QHBoxLayout *>(
+          ui->tabWidget->parentWidget() ? ui->tabWidget->parentWidget()->layout() : nullptr)) {
+    auto *tabStrip = new QVBoxLayout();
+    tabStrip->setContentsMargins(0, 4, 0, 0);
+    tabStrip->setSpacing(6);
+
+    auto makeTabBtn = [&](const QString &iconName, const QString &tip, int tabIndex) {
+      auto *btn = new QPushButton(ui->tabWidget->parentWidget());
+      btn->setCheckable(true);
+      btn->setAutoExclusive(true);
+      btn->setFixedSize(40, 40);
+      btn->setIcon(APPLICATION->getThemedIcon(iconName));
+      btn->setIconSize(QSize(20, 20));
+      btn->setToolTip(tip);
+      btn->setCursor(Qt::PointingHandCursor);
+      btn->setChecked(ui->tabWidget->currentIndex() == tabIndex);
+      btn->setStyleSheet(
+          "QPushButton { background: #1e222b; border: 1px solid #2e3442; border-radius: 8px; padding: 0px; }"
+          "QPushButton:hover { background: #282d38; border-color: #4b5563; }"
+          "QPushButton:checked { background: #f59e0b; border-color: #f59e0b; }");
+      connect(btn, &QPushButton::clicked, this, [this, tabIndex]() {
+        ui->tabWidget->setCurrentIndex(tabIndex);
+      });
+      tabStrip->addWidget(btn);
+      return btn;
+    };
+
+    auto *skinsTabBtn = makeTabBtn("accounts", tr("Skins"), 0);
+    auto *capesTabBtn = makeTabBtn("star", tr("Capes"), 1);
+    tabStrip->addStretch();
+    parentLayout->addLayout(tabStrip);
+
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this,
+            [skinsTabBtn, capesTabBtn](int idx) {
+              skinsTabBtn->setChecked(idx == 0);
+              capesTabBtn->setChecked(idx == 1);
+            });
   }
 
   connect(ui->btnSelectMicrosoft, &QCommandLinkButton::clicked, this,
@@ -314,9 +346,17 @@ void AccountsDialog::onApplyChangesClicked(bool) {
                                       error.toString());
               }
             });
+    connect(task.get(), &AccountTask::failed,
+            [this, account](const QString &reason) {
+              if (m_currentAccount == account) {
+                CustomMessageBox::critical(this, tr("Failed to apply skin"),
+                                           reason);
+              }
+            });
     connect(task.get(), &AccountTask::succeeded, [this, account]() {
       if (m_currentAccount == account) {
         revertEdits();
+        updateStates();
       }
     });
     task->start();
@@ -489,6 +529,13 @@ void AccountsDialog::editModel(Skins::Model model) {
   if (!startSkinEdit())
     return;
   m_skinEdit->model = model;
+  if (m_currentAccount && m_currentAccount->getSkin().isEmpty() &&
+      m_skinEdit->skinEntry.getTextureIDFor(model) == "default") {
+    QImage defImg(model == Skins::Model::Slim
+                      ? QStringLiteral(":/skins/textures/Alex_Slim.png")
+                      : QStringLiteral(":/skins/textures/Steve_Classic.png"));
+    m_skinEdit->skinEntry = Skins::SkinEntry("player", "", defImg, "default", QByteArray());
+  }
   updateSkinDisplay();
 }
 

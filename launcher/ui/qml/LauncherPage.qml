@@ -120,6 +120,13 @@ Item {
                             }
                         }
                     }
+
+                    AppButton {
+                        Layout.preferredHeight: 34
+                        text: qsTranslate("LauncherPage", "Reset")
+                        enabled: !!root.pageController.customAccentColor
+                        onClicked: root.pageController.resetAccentColor()
+                    }
                 }
 
                 RowLayout {

@@ -8,15 +8,15 @@
 #include <QFileDialog>
 #include "ui/GuiUtil.h"
 #include <QFileInfo>
-#include "ui/GuiUtil.h"
+#include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
-#include "ui/GuiUtil.h"
+#include <QLineEdit>
 #include <QMessageBox>
-#include "ui/GuiUtil.h"
 #include <QPointer>
-#include "ui/GuiUtil.h"
+#include <QPushButton>
 #include <QQuickWidget>
-#include "ui/GuiUtil.h"
+#include <QSlider>
 #include <QStackedLayout>
 #include "ui/GuiUtil.h"
 #include <QUrl>
@@ -386,27 +386,167 @@ void LauncherPage::openSkinsDir() {
 void LauncherPage::pickAccentColor() {
     auto s = APPLICATION->settings();
     QString currentColorStr = s->get("CustomAccentColor").toString();
-    QColor currentColor(currentColorStr);
+    QColor currentColor = QColor::isValidColorName(currentColorStr) ? QColor(currentColorStr) : QColor("#ffae00");
 
-    QColorDialog colorDlg(currentColor, this);
-    colorDlg.setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
-    colorDlg.setOptions(QColorDialog::DontUseNativeDialog);
+    QDialog dlg(this);
+    dlg.setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
+    dlg.setModal(true);
+    dlg.setMinimumWidth(420);
 
-    auto titleBar = new CustomTitleBar(&colorDlg);
-    if (auto layout = qobject_cast<QVBoxLayout*>(colorDlg.layout())) {
-        layout->insertWidget(0, titleBar);
-        layout->setContentsMargins(0, 0, 0, 0);
+    auto *rootLayout = new QVBoxLayout(&dlg);
+    rootLayout->setContentsMargins(0, 0, 0, 0);
+    rootLayout->setSpacing(0);
+
+    auto *titleBar = new CustomTitleBar(&dlg);
+    titleBar->setTitle(tr("Select Accent Color"));
+    rootLayout->addWidget(titleBar);
+
+    auto *body = new QWidget(&dlg);
+    auto *bodyLayout = new QVBoxLayout(body);
+    bodyLayout->setContentsMargins(18, 16, 18, 18);
+    bodyLayout->setSpacing(14);
+    rootLayout->addWidget(body);
+
+    QColor selectedColor = currentColor;
+    bool resetRequested = false;
+
+    // Preview + Hex row
+    auto *topRow = new QHBoxLayout();
+    topRow->setSpacing(12);
+    auto *previewBox = new QLabel(&dlg);
+    previewBox->setFixedSize(48, 48);
+    auto *hexEdit = new QLineEdit(selectedColor.name(), &dlg);
+    hexEdit->setMaxLength(7);
+    hexEdit->setPlaceholderText("#ffae00");
+    hexEdit->setMinimumHeight(34);
+    topRow->addWidget(previewBox);
+    topRow->addWidget(new QLabel("HEX:", &dlg));
+    topRow->addWidget(hexEdit, 1);
+    bodyLayout->addLayout(topRow);
+
+    // RGB sliders
+    auto *rgbGrid = new QGridLayout();
+    rgbGrid->setSpacing(8);
+    auto makeSliderRow = [&](int row, const QString &label, int initial) {
+        auto *lbl = new QLabel(label, &dlg);
+        auto *slider = new QSlider(Qt::Horizontal, &dlg);
+        slider->setRange(0, 255);
+        slider->setValue(initial);
+        auto *valLbl = new QLabel(QString::number(initial), &dlg);
+        valLbl->setMinimumWidth(32);
+        valLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        rgbGrid->addWidget(lbl, row, 0);
+        rgbGrid->addWidget(slider, row, 1);
+        rgbGrid->addWidget(valLbl, row, 2);
+        return std::pair<QSlider *, QLabel *>(slider, valLbl);
+    };
+    auto [rSlider, rVal] = makeSliderRow(0, tr("Red"), selectedColor.red());
+    auto [gSlider, gVal] = makeSliderRow(1, tr("Green"), selectedColor.green());
+    auto [bSlider, bVal] = makeSliderRow(2, tr("Blue"), selectedColor.blue());
+    bodyLayout->addLayout(rgbGrid);
+
+    // Preset swatches
+    auto *swatchGrid = new QGridLayout();
+    swatchGrid->setSpacing(6);
+    const QList<QColor> presets = {
+        QColor("#ffae00"), QColor("#f59e0b"), QColor("#ef4444"), QColor("#ec4899"),
+        QColor("#a855f7"), QColor("#6366f1"), QColor("#3b82f6"), QColor("#06b6d4"),
+        QColor("#10b981"), QColor("#22c55e"), QColor("#84cc16"), QColor("#ffffff")
+    };
+
+    bool updating = false;
+    auto syncUi = [&](const QColor &c) {
+        updating = true;
+        selectedColor = c;
+        previewBox->setStyleSheet(QString("background-color: %1; border-radius: 8px; border: 1px solid #4b5563;").arg(c.name()));
+        if (hexEdit->text().toLower() != c.name().toLower()) {
+            hexEdit->setText(c.name());
+        }
+        rSlider->setValue(c.red());
+        gSlider->setValue(c.green());
+        bSlider->setValue(c.blue());
+        rVal->setText(QString::number(c.red()));
+        gVal->setText(QString::number(c.green()));
+        bVal->setText(QString::number(c.blue()));
+        updating = false;
+    };
+    syncUi(selectedColor);
+
+    for (int i = 0; i < presets.size(); ++i) {
+        auto *sw = new QPushButton(&dlg);
+        sw->setFixedSize(26, 26);
+        sw->setCursor(Qt::PointingHandCursor);
+        sw->setStyleSheet(QString("QPushButton { background-color: %1; border-radius: 6px; border: 1px solid #4b5563; }"
+                                  "QPushButton:hover { border: 2px solid #ffffff; }").arg(presets[i].name()));
+        QColor pc = presets[i];
+        connect(sw, &QPushButton::clicked, &dlg, [&, pc]() { syncUi(pc); });
+        swatchGrid->addWidget(sw, i / 6, i % 6);
     }
+    bodyLayout->addLayout(swatchGrid);
 
-    if (colorDlg.exec() != QDialog::Accepted) {
+    auto onSliderChanged = [&]() {
+        if (!updating) {
+            syncUi(QColor(rSlider->value(), gSlider->value(), bSlider->value()));
+        }
+    };
+    connect(rSlider, &QSlider::valueChanged, &dlg, onSliderChanged);
+    connect(gSlider, &QSlider::valueChanged, &dlg, onSliderChanged);
+    connect(bSlider, &QSlider::valueChanged, &dlg, onSliderChanged);
+    connect(hexEdit, &QLineEdit::textEdited, &dlg, [&](const QString &txt) {
+        if (!updating && QColor::isValidColorName(txt)) {
+            syncUi(QColor(txt));
+        }
+    });
+
+    // Bottom buttons: Reset | stretch | Cancel | OK
+    auto *btnRow = new QHBoxLayout();
+    btnRow->setSpacing(8);
+    auto *resetBtn = new QPushButton(tr("Reset"), &dlg);
+    auto *cancelBtn = new QPushButton(tr("Cancel"), &dlg);
+    auto *okBtn = new QPushButton(tr("OK"), &dlg);
+    okBtn->setDefault(true);
+    btnRow->addWidget(resetBtn);
+    btnRow->addStretch();
+    btnRow->addWidget(cancelBtn);
+    btnRow->addWidget(okBtn);
+    bodyLayout->addLayout(btnRow);
+
+    connect(resetBtn, &QPushButton::clicked, &dlg, [&]() {
+        resetRequested = true;
+        dlg.accept();
+    });
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
+    connect(okBtn, &QPushButton::clicked, &dlg, &QDialog::accept);
+
+    if (dlg.exec() != QDialog::Accepted) {
         return;
     }
 
-    QColor newColor = colorDlg.currentColor();
-    if (!newColor.isValid() || newColor.name() == currentColor.name())
+    if (resetRequested) {
+        resetAccentColor();
+        return;
+    }
+
+    if (!selectedColor.isValid() || selectedColor.name() == currentColor.name())
         return;
 
-    s->set("CustomAccentColor", newColor.name());
+    s->set("CustomAccentColor", selectedColor.name());
+    emit customAccentColorChanged();
+
+    QPointer<LauncherPage> safeThis(this);
+    QTimer::singleShot(100, this, [safeThis]() {
+        if (!safeThis)
+            return;
+        APPLICATION->setApplicationTheme(safeThis->m_applicationTheme, false);
+    });
+}
+
+void LauncherPage::resetAccentColor() {
+    auto s = APPLICATION->settings();
+    if (s->get("CustomAccentColor").toString().isEmpty()) {
+        return;
+    }
+    s->set("CustomAccentColor", QString());
     emit customAccentColorChanged();
 
     QPointer<LauncherPage> safeThis(this);

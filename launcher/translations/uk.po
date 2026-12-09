@@ -6553,3 +6553,31 @@ msgstr "Потрібен пароль"
 msgctxt "AccountsDialog|"
 msgid "Please enter your password."
 msgstr "Будь ласка, введіть ваш пароль."
+
+msgctxt "LauncherPage|"
+msgid "Select Accent Color"
+msgstr "Вибір акцентного кольору"
+
+msgctxt "LauncherPage|"
+msgid "Red"
+msgstr "Червоний"
+
+msgctxt "LauncherPage|"
+msgid "Green"
+msgstr "Зелений"
+
+msgctxt "LauncherPage|"
+msgid "Blue"
+msgstr "Синій"
+
+msgctxt "LauncherPage|"
+msgid "Reset"
+msgstr "Скинути"
+
+msgctxt "LauncherPage|"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "LauncherPage|"
+msgid "OK"
+msgstr "ОК"

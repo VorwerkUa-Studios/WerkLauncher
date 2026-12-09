@@ -108,6 +108,7 @@ public:
     Q_INVOKABLE void openSkinsDir();
 
     Q_INVOKABLE void pickAccentColor();
+    Q_INVOKABLE void resetAccentColor();
     Q_INVOKABLE void chooseBackgroundImage();
     Q_INVOKABLE void clearBackgroundImage();
     Q_INVOKABLE void resetNotifications();

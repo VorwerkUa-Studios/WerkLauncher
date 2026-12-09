@@ -181,9 +181,9 @@ QByteArray MinecraftAccount::getSkin() const {
 }
 
 Skins::Model MinecraftAccount::getSkinModel() const {
-  if (data.minecraftProfile.skin.variant == "CLASSIC")
-    return Skins::Model::Classic;
-  return Skins::Model::Slim;
+  if (data.minecraftProfile.skin.variant.compare("SLIM", Qt::CaseInsensitive) == 0)
+    return Skins::Model::Slim;
+  return Skins::Model::Classic;
 }
 
 QPixmap MinecraftAccount::getFace() const {
