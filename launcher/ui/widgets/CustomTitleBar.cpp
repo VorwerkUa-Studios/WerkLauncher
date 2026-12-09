@@ -95,17 +95,21 @@ void CustomTitleBar::updateStyles() {
   QString hoverBg = isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.05)";
 
   m_titleLabel->setStyleSheet(
-      QString("color: %1; font-family: 'Unbounded', 'Inter'; font-size: 11px; font-weight: 600; margin-left: 5px;")
+      QString("color: %1; font-family: 'Unbounded', 'Inter'; font-size: 11px; font-weight: 600; margin-left: 6px;")
           .arg(textColor));
+  m_titleLabel->setMinimumWidth(0);
 
-  auto btnStyle = QString("QPushButton { border: none; background: transparent; } "
+  auto btnStyle = QString("QPushButton { border: none; background: transparent; padding: 0px; margin: 0px; } "
                           "QPushButton:hover { background: %1; } "
-                          "QPushButton:pressed { background: rgba(255, 255, 255, 0.1); }")
+                          "QPushButton:pressed { background: rgba(255, 255, 255, 0.14); }")
                       .arg(hoverBg);
+  auto closeBtnStyle = QString("QPushButton { border: none; background: transparent; padding: 0px; margin: 0px; } "
+                               "QPushButton:hover { background: #e81123; } "
+                               "QPushButton:pressed { background: #c50f1f; }");
 
   m_minButton->setStyleSheet(btnStyle);
   m_maxButton->setStyleSheet(btnStyle);
-  m_closeButton->setStyleSheet(btnStyle);
+  m_closeButton->setStyleSheet(closeBtnStyle);
 
   m_minButton->setFixedSize(48, 38);
   m_maxButton->setFixedSize(48, 38);

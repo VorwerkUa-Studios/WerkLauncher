@@ -52,16 +52,14 @@ void LaunchController::decideAccount() {
   auto accounts = APPLICATION->accounts();
   if (!accounts->anyAccount()) {
     // Tell the user they need to log in at least one account in order to play.
-    auto reply =
-        CustomMessageBox::selectable(m_parentWidget, tr("No Accounts"),
-                                     tr("In order to play Minecraft, you must "
-                                        "have at least one Mojang or Minecraft "
-                                        "account logged in."
-                                        "Would you like to open the account "
-                                        "manager to add an account now?"),
-                                     QMessageBox::Information,
-                                     QMessageBox::Yes | QMessageBox::No)
-            ->exec();
+    auto reply = CustomMessageBox::information(
+        m_parentWidget, tr("No Accounts"),
+        tr("In order to play Minecraft, you must "
+           "have at least one Mojang or Minecraft "
+           "account logged in."
+           "Would you like to open the account "
+           "manager to add an account now?"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
 
     if (reply == QMessageBox::Yes) {
       // Open the account manager.

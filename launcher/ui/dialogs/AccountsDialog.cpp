@@ -53,7 +53,7 @@ QUrl skinHistoryUrl(const MinecraftAccountPtr &account, const QString &path) {
     syncUrl = APPLICATION->settings()->get("GlobalSkinSyncUrl").toString();
   }
   if (syncUrl.isEmpty()) {
-    syncUrl = "https://vorwerkua.alwaysdata.net/api/yggdrasil";
+    syncUrl = AccountData::defaultSyncUrl();
   }
 
   QUrl url(syncUrl);
@@ -168,6 +168,17 @@ AccountsDialog::AccountsDialog(QWidget *parent, const QString &internalId)
   ui->btnSelectLittleSkin->setIcon(APPLICATION->getThemedIcon("account_offline"));
   ui->btnSelectMicrosoft->setIconSize(QSize(32, 32));
   ui->btnSelectLittleSkin->setIconSize(QSize(32, 32));
+
+  // Replace sideways Skins / Capes tab text with clean icons + tooltips
+  if (ui->tabWidget->count() >= 2) {
+    ui->tabWidget->setTabText(0, QString());
+    ui->tabWidget->setTabIcon(0, APPLICATION->getThemedIcon("accounts"));
+    ui->tabWidget->setTabToolTip(0, tr("Skins"));
+    ui->tabWidget->setTabText(1, QString());
+    ui->tabWidget->setTabIcon(1, APPLICATION->getThemedIcon("star"));
+    ui->tabWidget->setTabToolTip(1, tr("Capes"));
+    ui->tabWidget->setIconSize(QSize(20, 20));
+  }
 
   connect(ui->btnSelectMicrosoft, &QCommandLinkButton::clicked, this,
           &AccountsDialog::onSelectMicrosoftClicked);
@@ -796,6 +807,13 @@ void AccountsDialog::onLittleSkinLoginClicked(bool) {
   QString email = ui->lsEmailEdit->text().trimmed();
   QString password = ui->lsPasswordEdit->text();
   if (email.isEmpty()) {
+    CustomMessageBox::warning(this, tr("Nickname Required"),
+                              tr("Please enter your nickname."));
+    return;
+  }
+  if (password.isEmpty()) {
+    CustomMessageBox::warning(this, tr("Password Required"),
+                              tr("Please enter your password."));
     return;
   }
 

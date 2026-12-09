@@ -6493,3 +6493,63 @@ msgstr "Приєднуйся до мого світу Minecraft (%1)!"
 msgctxt "FriendsDialog|"
 msgid "Connected to %1! Paste in Direct Connect: %2"
 msgstr "Підключено до %1! Вставте у Пряме підключення: %2"
+
+msgctxt "PageDialog|"
+msgid "Settings"
+msgstr "Налаштування"
+
+msgctxt "StatisticsDialog|"
+msgid "Playtime Statistics"
+msgstr "Статистика часу гри"
+
+msgctxt "UpdateDialog|"
+msgid "Update"
+msgstr "Оновлення"
+
+msgctxt "OfflineNameDialog|"
+msgid "Player name"
+msgstr "Ім'я гравця"
+
+msgctxt "ProfileSelectDialog|"
+msgid "Select Profile"
+msgstr "Вибір профілю"
+
+msgctxt "ProgressDialog|"
+msgid "Progress"
+msgstr "Виконання"
+
+msgctxt "NotificationDialog|"
+msgid "Notification"
+msgstr "Сповіщення"
+
+msgctxt "ModrinthExportDialog|"
+msgid "Export Modrinth modpack"
+msgstr "Експорт модпаку Modrinth"
+
+msgctxt "NewComponentDialog|"
+msgid "Add Empty Component"
+msgstr "Додати порожній компонент"
+
+msgctxt "AccountsDialog|"
+msgid "Skins"
+msgstr "Скіни"
+
+msgctxt "AccountsDialog|"
+msgid "Capes"
+msgstr "Плащі"
+
+msgctxt "AccountsDialog|"
+msgid "Nickname Required"
+msgstr "Потрібен нікнейм"
+
+msgctxt "AccountsDialog|"
+msgid "Please enter your nickname."
+msgstr "Будь ласка, введіть ваш нікнейм."
+
+msgctxt "AccountsDialog|"
+msgid "Password Required"
+msgstr "Потрібен пароль"
+
+msgctxt "AccountsDialog|"
+msgid "Please enter your password."
+msgstr "Будь ласка, введіть ваш пароль."

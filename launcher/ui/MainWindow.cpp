@@ -1492,6 +1492,18 @@ QString MainWindow::getWallpaper() const {
   return QUrl::fromLocalFile(bgPath).toString();
 }
 
+double MainWindow::getWallpaperOpacity() const {
+  double op = APPLICATION->settings()->get("CustomBackgroundOpacity").toDouble();
+  if (op <= 0.0) {
+    return 0.35;
+  }
+  return qBound(0.05, op, 1.0);
+}
+
+bool MainWindow::getWallpaperBlur() const {
+  return APPLICATION->settings()->get("CustomBackgroundBlur").toBool();
+}
+
 QVariantList MainWindow::getInstanceGroups() const {
   QVariantList result;
   if (!proxymodel || !APPLICATION->instances()) {
@@ -2953,43 +2965,14 @@ void MainWindow::on_actionViewSelectedModsFolder_triggered() {
 }
 
 void MainWindow::updateCachedBackground() {
-  auto bgPath = APPLICATION->settings()->get("CustomBackgroundImage").toString();
-  if (bgPath.isEmpty() || !QFile::exists(bgPath)) {
-    m_cachedBackground = QPixmap();
-    return;
-  }
-  
-  QPixmap pix(bgPath);
-  if (pix.isNull()) {
-    m_cachedBackground = QPixmap();
-    return;
-  }
-  
-  // Scale to window size
-  m_cachedBackground = pix.scaled(this->size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-  
-  // Blur if enabled (using fast downscale/upscale trick)
-  if (APPLICATION->settings()->get("CustomBackgroundBlur").toBool()) {
-    m_cachedBackground = m_cachedBackground.scaled(m_cachedBackground.size() / 16, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
-                                           .scaled(m_cachedBackground.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-  }
+  // Wallpaper is rendered exclusively in Main.qml behind the instance grid,
+  // never on the QMainWindow/Settings QWidget canvas.
+  m_cachedBackground = QPixmap();
+  emit wallpaperChanged();
 }
 
 void MainWindow::paintEvent(QPaintEvent *event) {
   QMainWindow::paintEvent(event);
-  if (!m_cachedBackground.isNull()) {
-    QPainter painter(this);
-    // Center crop the background
-    int x = (m_cachedBackground.width() - this->width()) / 2;
-    int y = (m_cachedBackground.height() - this->height()) / 2;
-    painter.drawPixmap(0, 0, m_cachedBackground, x, y, this->width(), this->height());
-    
-    // Apply dimming overlay
-    double opacity = APPLICATION->settings()->get("CustomBackgroundOpacity").toDouble();
-    QColor overlayColor = palette().color(QPalette::Window).lightness() < 128 ? QColor(26, 26, 27) : QColor(255, 255, 255);
-    overlayColor.setAlphaF(1.0 - opacity);
-    painter.fillRect(this->rect(), overlayColor);
-  }
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event) {

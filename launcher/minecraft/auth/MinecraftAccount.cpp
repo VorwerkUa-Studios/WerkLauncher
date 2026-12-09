@@ -98,11 +98,11 @@ MinecraftAccount::createLittleSkin(const QString &username,
   hash[8] = (hash[8] & 0x3f) | 0x80;
   account->data.minecraftProfile.id = hash.toHex();
 
-  account->data.yggdrasilToken.token = "0";
+  account->data.yggdrasilToken.token.clear();
   account->data.minecraftEntitlement.canPlayMinecraft = true;
   account->data.minecraftEntitlement.ownsMinecraft = true;
-  account->data.validity_ = Katabasis::Validity::Certain;
-  account->data.accountState = AccountState::Online;
+  account->data.validity_ = Katabasis::Validity::None;
+  account->data.accountState = AccountState::Unchecked;
 
   return account;
 }

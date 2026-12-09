@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 
 Rectangle {
     id: mainWindow
@@ -41,18 +42,27 @@ Rectangle {
 
     // Custom background wallpaper support
     Image {
+        id: wallpaperImage
         anchors.fill: parent
-        source: launcherController && mainWindow.iconVersion >= 0 ? (launcherController.getWallpaper() || "") : ""
+        source: launcherController ? (launcherController.wallpaperUrl || "") : ""
         fillMode: Image.PreserveAspectCrop
-        visible: source.toString() !== ""
-        opacity: mainWindow.isBright ? 0.18 : 0.30
+        visible: source.toString() !== "" && !(launcherController && launcherController.wallpaperBlur)
+        opacity: launcherController ? launcherController.wallpaperOpacity : 0.35
+    }
+
+    FastBlur {
+        anchors.fill: wallpaperImage
+        source: wallpaperImage
+        radius: 32
+        visible: wallpaperImage.source.toString() !== "" && (launcherController && launcherController.wallpaperBlur)
+        opacity: launcherController ? launcherController.wallpaperOpacity : 0.35
     }
 
     property int selectedInstanceIndex: -1
     property var instanceGroups: []
     property bool initializingSortMode: true
     property int instanceCardWidth: Math.max(168, Math.min(196, (width - 80) / Math.max(1, Math.floor((width - 80) / 180))))
-    property int instanceCardHeight: 188
+    property int instanceCardHeight: 204
 
     function openMenuAt(menu, x, y) {
         const menuWidth = menu.implicitWidth > 0 ? menu.implicitWidth : menu.width

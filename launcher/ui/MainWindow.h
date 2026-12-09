@@ -56,6 +56,9 @@ class MainWindow : public QMainWindow {
   Q_PROPERTY(QString themeName READ getThemeName NOTIFY accentColorChanged)
   Q_PROPERTY(QString accountIconUrl READ getAccountIconUrl NOTIFY accountIconChanged)
   Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY navigationChanged)
+  Q_PROPERTY(QString wallpaperUrl READ getWallpaper NOTIFY wallpaperChanged)
+  Q_PROPERTY(double wallpaperOpacity READ getWallpaperOpacity NOTIFY wallpaperChanged)
+  Q_PROPERTY(bool wallpaperBlur READ getWallpaperBlur NOTIFY wallpaperChanged)
 
   class Ui;
 
@@ -102,6 +105,7 @@ signals:
   void accentColorChanged();
   void accountIconChanged();
   void navigationChanged();
+  void wallpaperChanged();
 
 protected:
   QMenu *createPopupMenu() override;
@@ -195,6 +199,8 @@ public slots:
   void iconUpdated(QString);
 
   Q_INVOKABLE QString getWallpaper() const;
+  double getWallpaperOpacity() const;
+  bool getWallpaperBlur() const;
   Q_INVOKABLE QVariantList getInstanceGroups() const;
   Q_INVOKABLE int getSortModeIndex() const;
   Q_INVOKABLE void searchTextChanged(const QString &text);
