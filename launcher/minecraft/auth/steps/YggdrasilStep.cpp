@@ -201,6 +201,8 @@ void YggdrasilLoginStep::onRequestDone(QNetworkReply::NetworkError error,
 
   if (error != QNetworkReply::NoError) {
     if (isTransientNetworkError(error) && !m_data->minecraftProfile.id.isEmpty() &&
+        !m_data->yggdrasilToken.token.isEmpty() &&
+        m_data->yggdrasilToken.token != "0" &&
         !m_registerAccount) {
       m_data->yggdrasilToken.token = "offline_fallback_token";
       m_data->yggdrasilToken.validity = Katabasis::Validity::Certain;

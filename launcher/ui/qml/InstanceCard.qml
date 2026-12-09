@@ -99,13 +99,13 @@ Item {
         // --- MAIN CONTENT ---
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 8
+            anchors.margins: 10
+            spacing: 6
 
             // Icon Container
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 60
+                Layout.preferredHeight: 54
                 Layout.alignment: Qt.AlignHCenter
 
                 Rectangle {
@@ -163,7 +163,7 @@ Item {
             // Instance Name
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 34
+                Layout.preferredHeight: 30
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
                 font.pixelSize: 13
@@ -176,11 +176,11 @@ Item {
                 elide: Text.ElideRight
             }
 
-            // Subtitle Pill (Version / Loader)
+            // Subtitle Pill (Version / Loader) — skip if vanilla instance is named identically to its version
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 4
-                visible: root.gameVer !== ""
+                visible: root.gameVer !== "" && !(root.modLoader === "" && root.gameVer === (root.instanceData.display || "").trim())
 
                 // Loader / Version Badge
                 Rectangle {

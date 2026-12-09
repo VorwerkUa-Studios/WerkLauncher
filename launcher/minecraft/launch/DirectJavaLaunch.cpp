@@ -88,8 +88,6 @@ void DirectJavaLaunch::executeTask() {
   };
 
   if (m_session && !m_session->sync_url.isEmpty() &&
-      m_session->auth_server_online &&
-      m_session->status != AuthSession::PlayableOffline &&
       AccountData::isSecureSyncUrl(QUrl(m_session->sync_url))) {
     // Quick DNS check: if the auth server host can't be resolved, skip injector
     QUrl syncUrl(m_session->sync_url);
