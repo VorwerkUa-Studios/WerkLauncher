@@ -61,8 +61,8 @@ Rectangle {
     property int selectedInstanceIndex: -1
     property var instanceGroups: []
     property bool initializingSortMode: true
-    property int instanceCardWidth: Math.max(168, Math.min(196, (width - 80) / Math.max(1, Math.floor((width - 80) / 180))))
-    property int instanceCardHeight: 204
+    property int instanceCardWidth: Math.max(146, Math.min(172, (width - 80) / Math.max(1, Math.floor((width - 80) / 158))))
+    property int instanceCardHeight: 172
 
     function openMenuAt(menu, x, y) {
         const menuWidth = menu.implicitWidth > 0 ? menu.implicitWidth : menu.width

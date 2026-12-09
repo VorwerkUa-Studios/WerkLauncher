@@ -100,19 +100,19 @@ Item {
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 10
-            spacing: 6
+            spacing: 5
 
             // Icon Container
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 54
+                Layout.preferredHeight: 66
                 Layout.alignment: Qt.AlignHCenter
 
                 Rectangle {
                     id: iconBg
                     anchors.centerIn: parent
-                    width: 56
-                    height: 56
+                    width: 64
+                    height: 64
                     radius: Theme.radiusMd
                     color: root.bright ? "#f4f4f5" : "#14171d"
                     border.color: root.selected ? Theme.accent : Theme.borderSubtle
@@ -128,11 +128,11 @@ Item {
                                 : (root.instanceData.iconKey
                                    ? "image://themedicon/" + root.instanceData.iconKey + "?v=" + root.iconVersion
                                    : "")
-                        width: 42
-                        height: 42
+                        width: 50
+                        height: 50
                         fillMode: Image.PreserveAspectFit
-                        sourceSize.width: 96
-                        sourceSize.height: 96
+                        sourceSize.width: 112
+                        sourceSize.height: 112
                         smooth: true
                     }
 
@@ -163,7 +163,7 @@ Item {
             // Instance Name
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
+                Layout.preferredHeight: 26
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
                 font.pixelSize: 13
@@ -184,12 +184,11 @@ Item {
 
                 // Loader / Version Badge
                 Rectangle {
-                    Layout.preferredHeight: 20
-                    implicitWidth: verText.implicitWidth + 14
+                    Layout.preferredHeight: 18
+                    implicitWidth: verText.implicitWidth + 12
                     radius: Theme.radiusPill
                     color: Theme.bgPill
                     border.color: Theme.borderSubtle
-                    visible: root.gameVer !== ""
 
                     Text {
                         id: verText
@@ -208,8 +207,8 @@ Item {
             // Action Buttons Overlay
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                spacing: 6
+                Layout.preferredHeight: 28
+                spacing: 5
                 opacity: cardHover.hovered || root.selected ? 1 : 0
                 enabled: cardHover.hovered || root.selected
 
@@ -219,7 +218,7 @@ Item {
                 Button {
                     id: playButton
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
+                    Layout.preferredHeight: 28
                     padding: 0
                     leftPadding: 8
                     rightPadding: 8
@@ -268,8 +267,8 @@ Item {
                 // Edit Button
                 Button {
                     id: settingsButton
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
                     background: Rectangle {
                         color: settingsButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#252933")
                         border.color: Theme.borderSubtle
@@ -298,12 +297,14 @@ Item {
                         if (root.controller) root.controller.on_actionEditInstance_triggered()
                     }
                     ToolTip {
+                        id: settingsToolTip
                         visible: settingsButton.hovered
+                        delay: 350
                         text: qsTranslate("MainWindow", "Edit Instance")
                         contentItem: Text {
-                            text: parent.text
+                            text: settingsToolTip.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: "#111827"
                         }
@@ -311,7 +312,7 @@ Item {
                             color: Theme.accent
                             border.color: "#000000"
                             border.width: 1
-                            radius: 8
+                            radius: 6
                         }
                     }
                 }
@@ -319,8 +320,8 @@ Item {
                 // Folder Button
                 Button {
                     id: folderButton
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
                     background: Rectangle {
                         color: folderButton.hovered ? (root.bright ? "#d1d5db" : "#323744") : (root.bright ? "#e5e7eb" : "#252933")
                         border.color: Theme.borderSubtle
@@ -349,12 +350,14 @@ Item {
                         if (root.controller) root.controller.on_actionViewSelectedMCFolder_triggered()
                     }
                     ToolTip {
+                        id: folderToolTip
                         visible: folderButton.hovered
+                        delay: 350
                         text: qsTranslate("MainWindow", "Folder")
                         contentItem: Text {
-                            text: parent.text
+                            text: folderToolTip.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: "#111827"
                         }
@@ -362,7 +365,7 @@ Item {
                             color: Theme.accent
                             border.color: "#000000"
                             border.width: 1
-                            radius: 8
+                            radius: 6
                         }
                     }
                 }
