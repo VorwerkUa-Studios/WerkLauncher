@@ -44,7 +44,7 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                AppButton {
                     text: root.dialogController.skipButtonText || qsTranslate("ProgressDialog", "Abort")
                     onClicked: root.dialogController.abortTask()
                 }

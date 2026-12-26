@@ -45,10 +45,6 @@ StatisticsDialog::StatisticsDialog(QWidget *parent)
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     contentLayout->addWidget(m_table);
 
-    m_closeButton = new QPushButton(tr("Close"), this);
-    connect(m_closeButton, &QPushButton::clicked, this, &QDialog::accept);
-    contentLayout->addWidget(m_closeButton, 0, Qt::AlignRight);
-
     populate();
 }
 

@@ -142,12 +142,12 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                AppButton {
                     text: qsTranslate("CopyInstanceDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("CopyInstanceDialog", "Copy")
                     highlighted: true
                     enabled: root.dialogController.canAccept

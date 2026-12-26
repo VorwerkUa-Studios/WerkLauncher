@@ -222,6 +222,10 @@ void CustomTitleBar::mouseDoubleClickEvent(QMouseEvent *event) {
 void CustomTitleBar::paintEvent(QPaintEvent *event) {
   QPainter painter(this);
   bool isDark = palette().color(QPalette::WindowText).lightness() >= 128;
-  QColor bg = isDark ? QColor(26, 26, 27) : QColor(245, 245, 247);
+  // Match Theme.bgSidebar (#14171d dark / #eaebee light) so title bar and sidebar form a single seamless frame
+  QColor bg = isDark ? QColor(20, 23, 29) : QColor(234, 235, 238);
   painter.fillRect(rect(), bg);
+  // Subtle bottom hairline matching Theme.borderSubtle
+  QColor border = isDark ? QColor(255, 255, 255, 15) : QColor(0, 0, 0, 15);
+  painter.fillRect(0, height() - 1, width(), 1, border);
 }

@@ -72,12 +72,12 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("GroupInputDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("GroupInputDialog", "OK")
                     highlighted: true
                     enabled: root.dialogController.canAccept

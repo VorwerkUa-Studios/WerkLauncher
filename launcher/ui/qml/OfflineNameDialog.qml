@@ -69,7 +69,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 10
 
-                Button {
+                AppButton {
                     text: qsTranslate("OfflineNameDialog", "Retry Online")
                     onClicked: root.dialogController.retryOnline()
                 }
@@ -78,12 +78,12 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("OfflineNameDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("OfflineNameDialog", "OK")
                     highlighted: true
                     enabled: root.dialogController.canAccept

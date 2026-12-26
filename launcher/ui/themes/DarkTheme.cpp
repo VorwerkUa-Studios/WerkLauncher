@@ -14,8 +14,8 @@ bool DarkTheme::hasColorScheme() { return true; }
 
 QPalette DarkTheme::colorScheme() {
   QPalette darkPalette;
-  QColor windowColor(26, 26, 27);
-  QColor baseColor(37, 37, 38);
+  QColor windowColor(15, 17, 21);
+  QColor baseColor(28, 32, 41);
   QString customAccent =
       APPLICATION->settings()->get("CustomAccentColor").toString();
   QColor accentColor(customAccent);
@@ -38,7 +38,7 @@ QPalette DarkTheme::colorScheme() {
 
 double DarkTheme::fadeAmount() { return 0.5; }
 
-QColor DarkTheme::fadeColor() { return QColor(26, 26, 27); }
+QColor DarkTheme::fadeColor() { return QColor(15, 17, 21); }
 
 bool DarkTheme::hasStyleSheet() { return true; }
 
@@ -47,7 +47,7 @@ QString DarkTheme::appStyleSheet() {
       APPLICATION->settings()->get("CustomAccentColor").toString();
   QString qss =
       "QWidget { background: transparent; border: none; font-family: 'Inter'; }"
-      "QWizard#SetupWizard { background-color: #1a1a1b; border: 1px solid #333844; }"
+      "QWizard#SetupWizard { background-color: #0f1115; border: 1px solid #252a36; }"
       "QMainWindow { background-color: %1; }"
       "QDialog, QDockWidget { background-color: #1a1a1b; border: 1px solid #333844; }"
       "QDockWidget::title { background-color: #1a1a1b; "
@@ -214,7 +214,7 @@ QString DarkTheme::appStyleSheet() {
       "padding-bottom: 6px; }";
   // Keep QWidget pages (Settings, etc.) opaque; wallpaper is rendered on the main QML screen.
   bool hasBg = false;
-  qss = qss.replace("%1", hasBg ? "transparent" : "#1a1a1b");
-  qss = qss.replace("%2", hasBg ? "transparent" : "#141415");
+  qss = qss.replace("%1", hasBg ? "transparent" : "#0f1115");
+  qss = qss.replace("%2", hasBg ? "transparent" : "#14171d");
   return qss.replace("#ffae00", customAccent);
 }

@@ -72,7 +72,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
 
-                Button {
+                AppButton {
                     text: root.dialogController.dontShowAgainCountdown > 0 ? qsTranslate("NotificationDialog", "Don't show again") + " (" + root.dialogController.dontShowAgainCountdown + ")" : qsTranslate("NotificationDialog", "Don't show again")
                     enabled: root.dialogController.dontShowAgainCountdown === 0
                     onClicked: root.dialogController.dontShowAgain()
@@ -80,7 +80,7 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                AppButton {
                     text: root.dialogController.closeCountdown > 0 ? qsTranslate("NotificationDialog", "Close") + " (" + root.dialogController.closeCountdown + ")" : qsTranslate("NotificationDialog", "Close")
                     enabled: root.dialogController.closeCountdown === 0
                     highlighted: true

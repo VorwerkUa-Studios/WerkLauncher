@@ -119,12 +119,12 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                AppButton {
                     text: qsTranslate("ProfileSelectDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("ProfileSelectDialog", "OK")
                     highlighted: true
                     enabled: root.dialogController.canAccept

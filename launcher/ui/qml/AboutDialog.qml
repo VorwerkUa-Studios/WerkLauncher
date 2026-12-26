@@ -170,18 +170,12 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
 
-                Button {
+                AppButton {
                     text: qsTranslate("AboutDialog", "About Qt")
                     onClicked: root.dialogController.showAboutQt()
                 }
 
                 Item { Layout.fillWidth: true }
-
-                Button {
-                    text: qsTranslate("AboutDialog", "Close")
-                    highlighted: true
-                    onClicked: root.dialogController.closeDialog()
-                }
             }
         }
     }

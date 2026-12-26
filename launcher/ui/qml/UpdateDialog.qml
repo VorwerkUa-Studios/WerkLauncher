@@ -76,12 +76,13 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
-                    text: root.dialogController.hasUpdate ? qsTranslate("UpdateDialog", "Update Later") : qsTranslate("UpdateDialog", "Close")
+                AppButton {
+                    visible: root.dialogController.hasUpdate
+                    text: qsTranslate("UpdateDialog", "Update Later")
                     onClicked: root.dialogController.updateLater()
                 }
 
-                Button {
+                AppButton {
                     visible: root.dialogController.hasUpdate
                     text: qsTranslate("UpdateDialog", "Update Now")
                     highlighted: true

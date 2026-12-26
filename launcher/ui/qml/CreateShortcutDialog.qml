@@ -48,7 +48,7 @@ Item {
                             onTextChanged: root.dialogController.shortcutPath = text
                         }
 
-                        Button {
+                        AppButton {
                             text: qsTranslate("CreateShortcutDialog", "Browse...")
                             onClicked: root.dialogController.browseShortcutPath()
                         }
@@ -208,12 +208,12 @@ Item {
 
                     Item { Layout.fillWidth: true }
 
-                    Button {
+                    AppButton {
                         text: qsTranslate("CreateShortcutDialog", "Cancel")
                         onClicked: root.dialogController.cancelAction()
                     }
 
-                    Button {
+                    AppButton {
                         text: qsTranslate("CreateShortcutDialog", "Create")
                         highlighted: true
                         enabled: root.dialogController.canCreate

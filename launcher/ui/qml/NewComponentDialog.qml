@@ -96,12 +96,12 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("NewComponentDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("NewComponentDialog", "OK")
                     highlighted: true
                     enabled: root.dialogController.canAccept

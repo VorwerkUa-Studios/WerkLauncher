@@ -80,30 +80,30 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Button {
+                AppButton {
                     text: qsTranslate("IconPickerDialog", "Add Icon")
                     onClicked: root.dialogController.addNewIcon()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("IconPickerDialog", "Remove Icon")
                     enabled: root.dialogController.canRemove
                     onClicked: root.dialogController.removeSelectedIcon()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("IconPickerDialog", "Open Folder")
                     onClicked: root.dialogController.openFolder()
                 }
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                AppButton {
                     text: qsTranslate("IconPickerDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("IconPickerDialog", "OK")
                     highlighted: true
                     onClicked: root.dialogController.acceptDialog()

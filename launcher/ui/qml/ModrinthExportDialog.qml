@@ -156,7 +156,7 @@ Item {
                                     onTextChanged: root.dialogController.exportPath = text
                                 }
 
-                                Button {
+                                AppButton {
                                     text: qsTranslate("ModrinthExportDialog", "Browse...")
                                     onClicked: root.dialogController.browseExportPath()
                                 }
@@ -235,7 +235,7 @@ Item {
                                     onTextChanged: root.dialogController.datapacksPath = text
                                 }
 
-                                Button {
+                                AppButton {
                                     text: qsTranslate("ModrinthExportDialog", "Browse...")
                                     onClicked: root.dialogController.browseDatapacksPath()
                                 }
@@ -254,12 +254,12 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("ModrinthExportDialog", "Cancel")
                     onClicked: root.dialogController.rejectDialog()
                 }
 
-                Button {
+                AppButton {
                     text: qsTranslate("ModrinthExportDialog", "Export")
                     highlighted: true
                     enabled: root.dialogController.canAccept
