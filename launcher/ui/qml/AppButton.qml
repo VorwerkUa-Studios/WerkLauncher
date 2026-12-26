@@ -3,11 +3,13 @@ import QtQuick.Controls
 
 Button {
     id: control
+    property string size: "md" // "sm" (28), "md" (34), "lg" (38)
     font.family: Theme.fontFamily
-    font.pixelSize: 13
-    implicitHeight: 34
-    leftPadding: 14
-    rightPadding: 14
+    font.pixelSize: size === "sm" ? 12 : 13
+    font.weight: highlighted ? Font.DemiBold : Font.Medium
+    implicitHeight: size === "sm" ? Theme.controlHeightSm : (size === "lg" ? Theme.controlHeightLg : Theme.controlHeightMd)
+    leftPadding: size === "sm" ? 10 : Theme.controlPaddingX
+    rightPadding: size === "sm" ? 10 : Theme.controlPaddingX
 
     contentItem: Text {
         text: control.text

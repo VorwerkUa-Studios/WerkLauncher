@@ -160,13 +160,13 @@ Rectangle {
                         }
 
                         AppButton {
-                            implicitHeight: 26
+                            size: "sm"
                             text: qsTranslate("FriendsDialog", "Copy IP")
                             onClicked: dialogController.copyText(dialogController.clientLocalAddress)
                         }
 
                         AppButton {
-                            implicitHeight: 26
+                            size: "sm"
                             text: qsTranslate("FriendsDialog", "Disconnect")
                             onClicked: dialogController.stopClientTunnel()
                         }
@@ -273,13 +273,13 @@ Rectangle {
                                     elide: Text.ElideRight
                                 }
                                 AppButton {
-                                    implicitHeight: 26
+                                    size: "sm"
                                     highlighted: true
                                     text: qsTranslate("FriendsDialog", "Accept")
                                     onClicked: dialogController.respondFriendRequest(modelData.userId, "accept")
                                 }
                                 AppButton {
-                                    implicitHeight: 26
+                                    size: "sm"
                                     text: qsTranslate("FriendsDialog", "Decline")
                                     onClicked: dialogController.respondFriendRequest(modelData.userId, "decline")
                                 }

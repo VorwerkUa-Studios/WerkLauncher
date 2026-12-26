@@ -49,6 +49,12 @@ QtObject {
     readonly property int fontSizeHeading: 18
     readonly property int fontSizeTitle: 22
 
+    // Control sizing tokens (unified proportions across all screens)
+    readonly property int controlHeightSm: 28
+    readonly property int controlHeightMd: 34
+    readonly property int controlHeightLg: 38
+    readonly property int controlPaddingX: 14
+
     // Radii
     readonly property int radiusXs: 4
     readonly property int radiusSm: 6
