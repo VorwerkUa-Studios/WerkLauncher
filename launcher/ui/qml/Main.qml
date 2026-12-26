@@ -61,8 +61,17 @@ Rectangle {
     property int selectedInstanceIndex: -1
     property var instanceGroups: []
     property bool initializingSortMode: true
-    property int instanceCardWidth: Math.max(146, Math.min(172, (width - 80) / Math.max(1, Math.floor((width - 80) / 158))))
-    property int instanceCardHeight: 172
+    property int instanceCardWidth: Math.max(152, Math.min(176, (width - 80) / Math.max(1, Math.floor((width - 80) / 164))))
+    property int instanceCardHeight: 168
+
+    Shortcut {
+        sequence: StandardKey.Find
+        context: Qt.ApplicationShortcut
+        onActivated: {
+            searchInput.forceActiveFocus()
+            searchInput.selectAll()
+        }
+    }
 
     function openMenuAt(menu, x, y) {
         const menuWidth = menu.implicitWidth > 0 ? menu.implicitWidth : menu.width
@@ -357,7 +366,10 @@ Rectangle {
 
                         TapHandler {
                             acceptedButtons: Qt.LeftButton
-                            onTapped: searchInput.focus = false
+                            onTapped: {
+                                searchInput.focus = false
+                                mainWindow.selectedInstanceIndex = -1
+                            }
                         }
 
                         MouseArea {

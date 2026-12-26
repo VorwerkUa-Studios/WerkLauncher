@@ -99,9 +99,24 @@ Item {
                 id: modList
                 anchors.fill: parent
                 clip: true
-                spacing: 6
+                spacing: 5
+                rightMargin: 10
                 focus: true
                 model: root.pageController.items
+
+                ScrollBar.vertical: ScrollBar {
+                    id: modScroll
+                    policy: ScrollBar.AsNeeded
+                    width: 8
+                    contentItem: Rectangle {
+                        implicitWidth: 6
+                        radius: 3
+                        color: modScroll.hovered || modScroll.pressed
+                               ? Theme.accent
+                               : Theme.borderHover
+                    }
+                    background: Rectangle { color: "transparent" }
+                }
 
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Delete) {
@@ -116,8 +131,8 @@ Item {
                 delegate: ItemDelegate {
                     id: modDelegate
                     required property var modelData
-                    width: modList.width
-                    height: 92
+                    width: modList.width - modList.rightMargin
+                    height: 66
                     highlighted: modelData.selected
 
                     background: Rectangle {

@@ -124,6 +124,7 @@ Rectangle {
                     }
 
                     AppButton {
+                        size: "sm"
                         highlighted: !(dialogController && dialogController.isHosting)
                         enabled: dialogController && dialogController.hasCredentials
                         text: (dialogController && dialogController.isHosting)
@@ -224,6 +225,7 @@ Rectangle {
                         }
 
                         AppButton {
+                            size: "sm"
                             highlighted: true
                             enabled: dialogController && dialogController.hasCredentials && addFriendField.text.trim() !== ""
                             text: qsTranslate("FriendsDialog", "Add")

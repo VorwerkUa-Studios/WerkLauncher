@@ -17,20 +17,22 @@ Item {
     }
 
     ScrollView {
+        id: scrollView
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
         ColumnLayout {
-            width: Math.max(0, Math.min(860, parent.width - 40))
+            width: Math.max(0, Math.min(820, parent.width - 32))
             x: (parent.width - width) / 2
-            spacing: 16
+            spacing: 12
 
-            Item { Layout.fillWidth: true; Layout.preferredHeight: 8 }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: 6 }
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: memoryContent.implicitHeight + 32
+                implicitHeight: memoryContent.implicitHeight + 24
                 radius: 10
                 color: palette.base
                 border.color: palette.mid
@@ -38,13 +40,13 @@ Item {
                 ColumnLayout {
                     id: memoryContent
                     anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 10
+                    anchors.margins: 12
+                    spacing: 8
 
                     Text {
                         text: qsTranslate("JavaPage", "Memory")
-                        color: palette.windowText
-                        font.pixelSize: 17
+                        color: Theme.textPrimary
+                        font.pixelSize: 15
                         font.bold: true
                     }
 
@@ -81,13 +83,13 @@ Item {
                         Layout.fillWidth: true
                         Text {
                             text: "512 MiB"
-                            color: palette.placeholderText
+                            color: Theme.textSecondary
                             font.pixelSize: 11
                         }
                         Item { Layout.fillWidth: true }
                         Text {
                             text: Math.max(1024, root.pageController.memoryMaximum) + " MiB (" + (Math.max(1024, root.pageController.memoryMaximum) / 1024).toFixed(1) + " GiB)"
-                            color: palette.placeholderText
+                            color: Theme.textSecondary
                             font.pixelSize: 11
                         }
                     }

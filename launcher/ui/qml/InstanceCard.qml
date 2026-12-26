@@ -163,7 +163,7 @@ Item {
             // Instance Name
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 26
+                Layout.preferredHeight: 32
                 text: root.instanceData.display || ""
                 color: Theme.textPrimary
                 font.pixelSize: 13
@@ -174,32 +174,6 @@ Item {
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-            }
-
-            // Subtitle Pill (Version / Loader) — skip if vanilla instance is named identically to its version
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 4
-                visible: root.gameVer !== "" && !(root.modLoader === "" && root.gameVer === (root.instanceData.display || "").trim())
-
-                // Loader / Version Badge
-                Rectangle {
-                    Layout.preferredHeight: 18
-                    implicitWidth: verText.implicitWidth + 12
-                    radius: Theme.radiusPill
-                    color: Theme.bgPill
-                    border.color: Theme.borderSubtle
-
-                    Text {
-                        id: verText
-                        anchors.centerIn: parent
-                        text: (root.modLoader ? root.modLoader + " " : "") + root.gameVer
-                        color: Theme.textSecondary
-                        font.pixelSize: 10
-                        font.family: Theme.fontFamily
-                        font.weight: Font.Medium
-                    }
-                }
             }
 
             Item { Layout.fillHeight: true }

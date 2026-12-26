@@ -140,7 +140,7 @@ Rectangle {
             iconVersion: sidebar.iconVersion
             iconSize: 24
             iconSource: launcherController
-                        ? launcherController.getThemedIconUrl("worlds")
+                        ? launcherController.getThemedIconUrl("coop")
                         : ""
             tooltip: qsTranslate("MainWindow", "Friends & Co-op Tunnel")
             onClicked: if (launcherController) launcherController.showFriendsDialog()

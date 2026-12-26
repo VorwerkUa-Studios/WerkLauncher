@@ -27,24 +27,12 @@ Item {
         ColumnLayout {
             id: mainContent
             x: (scrollView.availableWidth - width) / 2
-            width: Math.max(0, Math.min(860, scrollView.availableWidth - 40))
-            spacing: 16
+            width: Math.max(0, Math.min(820, scrollView.availableWidth - 32))
+            spacing: 12
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 16
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                Text {
-                    text: qsTranslate("MinecraftPage", "Minecraft")
-                    color: palette.windowText
-                    font.pixelSize: 22
-                    font.bold: true
-                }
+                Layout.preferredHeight: 6
             }
 
             SettingCard {

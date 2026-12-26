@@ -20,42 +20,43 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 14
+        anchors.margins: 14
+        spacing: 10
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: 10
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 3
+                spacing: 2
 
                 Text {
                     text: qsTranslate("VersionPage", "Version components")
-                    color: palette.windowText
+                    color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 22
+                    font.pixelSize: 16
                     font.bold: true
                 }
 
                 Text {
                     text: qsTranslate("VersionPage",
                                       "Review and manage the components used by this instance.")
-                    color: palette.windowText
-                    opacity: 0.72
-                    font.pixelSize: 13
+                    color: Theme.textSecondary
+                    font.pixelSize: 12
                     wrapMode: Text.WordWrap
                 }
             }
 
             AppButton {
+                size: "sm"
                 text: qsTranslate("VersionPage", "Download all")
                 enabled: root.versionController.actionStates.downloadAll
                 onClicked: root.versionController.triggerAction("actionDownload_All")
             }
 
             AppButton {
+                size: "sm"
                 text: qsTranslate("VersionPage", "Reload")
                 enabled: root.versionController.actionStates.reload
                 onClicked: root.versionController.triggerAction("actionReload")
@@ -74,14 +75,29 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 6
+            spacing: 5
+            rightMargin: 10
             model: root.versionController.components
+
+            ScrollBar.vertical: ScrollBar {
+                id: componentScroll
+                policy: ScrollBar.AsNeeded
+                width: 8
+                contentItem: Rectangle {
+                    implicitWidth: 6
+                    radius: 3
+                    color: componentScroll.hovered || componentScroll.pressed
+                           ? Theme.accent
+                           : Theme.borderHover
+                }
+                background: Rectangle { color: "transparent" }
+            }
 
             delegate: ItemDelegate {
                 id: componentDelegate
                 required property var modelData
-                width: componentList.width
-                height: 66
+                width: componentList.width - componentList.rightMargin
+                height: 48
                 highlighted: modelData.sourceRow
                              === root.versionController.selectedComponentIndex
                 onClicked: root.versionController.selectComponent(modelData.sourceRow)
@@ -204,6 +220,7 @@ Item {
 
                 delegate: AppButton {
                     required property var modelData
+                    size: "sm"
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]
                     onClicked: root.versionController.triggerAction(modelData.action)
@@ -227,6 +244,7 @@ Item {
 
                 delegate: AppButton {
                     required property var modelData
+                    size: "sm"
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]
                     onClicked: root.versionController.triggerAction(modelData.action)
@@ -249,6 +267,7 @@ Item {
 
                 delegate: AppButton {
                     required property var modelData
+                    size: "sm"
                     text: modelData.label
                     enabled: root.versionController.actionStates[modelData.state]
                     onClicked: root.versionController.triggerAction(modelData.action)
